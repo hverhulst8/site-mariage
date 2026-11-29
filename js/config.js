@@ -1,11 +1,11 @@
 /* =========================================================
-   Collegamento al Google Sheet (vedi apps-script/GUIDA.md, passo 5).
+   Lien vers le Google Sheet (voir apps-script/GUIDE.md, étape 5).
 
-   endpoint vuoto  → MODALITÀ DI PROVA: il modulo funziona con 4 invitati
-                     finti e le risposte restano solo in questo browser.
-   endpoint pieno  → le risposte vanno nel vostro Google Sheet.
+   endpoint vide   → MODE TEST : le formulaire fonctionne avec 4 invités
+                     fictifs et les réponses restent dans ce navigateur.
+   endpoint rempli → les réponses arrivent dans votre Google Sheet.
    ========================================================= */
 
 window.RSVP_CONFIG = {
-  endpoint: "https://script.google.com/macros/s/AKfycbxwLz1Hx73wcOQtGQdcCOK7nOjv7N1a4Jv9vuILEX0J4i_zeDZgBoY14-SGdWXNwSg/exec"
+  endpoint: ""
 };

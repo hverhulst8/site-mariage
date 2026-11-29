@@ -1,17 +1,17 @@
 /* =========================================================
-   Save the date — si carica DOPO css/style.css e ne riusa
-   colori, font, pulsanti e campi. Qui solo quello che è nuovo.
+   Save the date — se charge APRÈS css/style.css et en réutilise
+   les couleurs, polices, boutons et champs. Ici, seulement ce qui est nouveau.
    ========================================================= */
 
-/* ---------- Banda fissa in alto (A & M + lingue) ---------- */
+/* ---------- Barre fixe en haut (A & M + langues) ---------- */
 .std-bar {
   position: sticky; top: 0; z-index: 10;
-  background: rgba(251, 247, 238, .94); /* --cream, appena trasparente */
+  background: rgba(251, 247, 238, .94); /* --cream, à peine transparent */
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
 .std-bar .top { padding-top: 10px; padding-bottom: 10px; flex-wrap: nowrap; }
-/* quando la pagina scorre fino a un campo (errore, "Modifica i contatti"), la banda non lo copre */
+/* quand la page défile jusqu'à un champ (erreur, « Modifier les coordonnées »), la barre ne le cache pas */
 html { scroll-padding-top: 88px; }
 
 /* ---------- Hero ---------- */
@@ -22,14 +22,14 @@ html { scroll-padding-top: 88px; }
   font-size: clamp(36px, 6vw, 56px); line-height: 1.1; letter-spacing: .06em;
 }
 
-/* ---------- Foto + modulo ---------- */
+/* ---------- Photo + formulaire ---------- */
 .std {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 64px; align-items: start;
   max-width: 1080px; padding-top: 16px; padding-bottom: 88px;
 }
 
-/* colonna di sinistra: programma, poi la foto */
+/* colonne de gauche : programme, puis la photo */
 .std-side { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
 .std-events { display: flex; flex-direction: column; gap: 16px; }
 .std-events h2 { font-style: italic; font-size: 44px; line-height: 1.15; margin-bottom: 4px; }
@@ -41,7 +41,7 @@ html { scroll-padding-top: 88px; }
 .std-event h3 { font-style: italic; font-size: 28px; line-height: 1.15; margin: 2px 0 4px; }
 .std-event .facts { font-size: 15px; }
 
-/* eventi collaterali del sabato: uno di fianco all'altro, sotto la festa */
+/* événements annexes du samedi : côte à côte, sous la fête */
 .std-before { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .std-before-note { margin: 0 0 10px; font-style: italic; color: var(--navy-soft); line-height: 1.5; }
 .std-before-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -53,16 +53,16 @@ html { scroll-padding-top: 88px; }
 .std-mini .facts { font-size: 15px; margin: 0; }
 .std-mini .map-link { padding-bottom: 0; }
 
-/* la frase sotto la festa di domenica */
+/* la phrase sous la fête du dimanche */
 .std-joy { margin: 4px 0 0; line-height: 1.6; }
 
-/* colonna di destra: il NB per gli invitati, poi il modulo */
+/* colonne de droite : le NB pour les invités, puis le formulaire */
 .std-main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .std-message p { margin: 0; line-height: 1.6; }
 .std-nb { font-size: 15px; color: var(--navy-soft); }
 .std-nb strong { font-weight: 500; color: var(--navy); }
 
-/* foto in bianco e nero con una cornice gialla spostata */
+/* photo en noir et blanc avec un cadre jaune décalé */
 .std-photo { position: relative; margin: 0 20px 20px 0; }
 .std-photo::before {
   content: ""; position: absolute; inset: 0;
@@ -79,11 +79,11 @@ html { scroll-padding-top: 88px; }
 .std-intro { margin: 10px 0 28px; }
 
 .help { margin: 0; font-size: 14px; line-height: 1.5; color: var(--navy-soft); }
-/* descrizione di un campo: in corsivo, tra l'etichetta e la casella */
+/* description d'un champ : en italique, entre l'étiquette et la case */
 .field .help { font-style: italic; margin: -2px 0 2px; }
 .privacy { font-style: italic; }
 
-/* prefisso + numero sulla stessa riga */
+/* indicatif + numéro sur la même ligne */
 .phone { display: flex; gap: 8px; }
 .phone input { flex: 1 1 auto; min-width: 0; }
 .cc {
@@ -93,7 +93,7 @@ html { scroll-padding-top: 88px; }
 }
 .cc:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
 
-/* campi facoltativi raggruppati, separati da una linea */
+/* champs facultatifs regroupés, séparés par une ligne */
 .optional { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .optional legend {
   float: left; width: 100%; margin: 0;
@@ -102,7 +102,7 @@ html { scroll-padding-top: 88px; }
 }
 .field input[aria-invalid="true"] { border-color: var(--error); }
 
-/* indirizzo: CAP stretto e città sulla stessa riga; il paese come gli altri menu */
+/* adresse : code postal étroit et ville sur la même ligne ; le pays comme les autres menus */
 .addr-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
 .country {
   min-height: 48px; padding: 0 10px; width: 100%;
@@ -116,11 +116,11 @@ html { scroll-padding-top: 88px; }
 #send-error { text-align: center; }
 .demo-note { margin-bottom: 0; }
 
-/* ---------- Grazie / contatti già salvati ---------- */
+/* ---------- Merci / coordonnées déjà enregistrées ---------- */
 .std-thanks { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 0 0; }
 .std-thanks h2:focus { outline: none; }
 .std-thanks p { margin: 0; max-width: 420px; overflow-wrap: anywhere; }
-/* la mail di conferma e lo spam: in evidenza, come un post-it giallo */
+/* l'e-mail de confirmation et les spams : mis en avant, comme un post-it jaune */
 .std-thanks .mail-hint {
   max-width: none; align-self: stretch; text-align: left;
   background: #fdf3cf; border-left: 3px solid var(--lemon); border-radius: 4px;
@@ -137,7 +137,7 @@ html { scroll-padding-top: 88px; }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
 .summary dd span { display: block; }
 
-/* ---------- Tablet e telefono: foto sopra il modulo ---------- */
+/* ---------- Tablette et téléphone : photo au-dessus du formulaire ---------- */
 @media (max-width: 860px) {
   .std { grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 620px; }
 }

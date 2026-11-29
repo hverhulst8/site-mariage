@@ -1,170 +1,187 @@
-# Max & Alice · Lerici · 18–19 settembre 2027
+# Site de mariage · save the date + RSVP
 
-Sito del matrimonio, con le informazioni per gli ospiti e un RSVP personalizzato, in italiano, francese e inglese.
-Lo stile è "Limoni": crema, blu mare, accento giallo limone, font Cormorant Garamond e Jost, acquerelli di Lerici.
+Site de mariage avec les informations pour les invités et un RSVP personnalisé, en français (langue par défaut) et en anglais.
+Il est adapté du site d'Alice & Max ([abiolchi/matrimonio-sito](https://github.com/abiolchi/matrimonio-sito)) : les textes, les dates, les lieux et les photos sont encore les leurs, à remplacer par les vôtres (voir « À personnaliser » ci-dessous).
+Le style est « Citrons » : crème, bleu mer, accent jaune citron, polices Cormorant Garamond et Jost, aquarelles de Lerici.
 
-- **Sabato 18/9:** matrimonio civile a Lerici / Tellaro (mattina) e aperitivo di benvenuto (sera)
-- **Domenica 19/9:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte
+Programme actuel (celui d'Alice & Max) :
+- **Samedi 18/9 :** mariage civil à Lerici / Tellaro (matin) et apéritif de bienvenue (soir)
+- **Dimanche 19/9 :** cérémonie symbolique et réception, Villa Marigola, de l'après-midi jusque tard dans la nuit
 
 
-## Per ora: pagina "Save the date"
+## À personnaliser
 
-Al momento `index.html` è una pagina **save the date** che raccoglie i contatti, un modulo per invito (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp e, facoltativi, una seconda email e un secondo cellulare per l'altra persona della coppia, e l'indirizzo di casa. I contatti finiscono nella scheda **Contatti** del Google Sheet, e lo script manda subito una **mail di conferma** (dal Gmail di Alice, con Max in copia; dettagli in `apps-script/GUIDA.md`, «Mail di conferma»).
-Dopo l'invio i dati restano anche nel browser dell'ospite: tornando sulla pagina dallo stesso dispositivo vede cosa ha salvato e può correggerlo.
-Il sito completo (programma, viaggio, RSVP) è in `sito-completo.html`, uguale a prima salvo il civile spostato a sabato 18/9 e il nuovo acquerello di Villa Marigola: non ha link dalla nuova pagina, ma chi conosce l'indirizzo può ancora aprirlo.
+| Quoi | Où |
+|---|---|
+| Prénoms, dates, lieux, programme, textes | `js/save-the-date-i18n.js` et `js/i18n.js` (en français **et** en anglais), plus les quelques textes écrits en dur dans `index.html` et `site-complet.html` (prénoms, date, lieux, liens Google Maps, `<title>`) |
+| Photos et aquarelles | `assets/img/` (garder les mêmes noms, ou changer les chemins dans le HTML et `css/style.css`) |
+| Adresse de votre Google Sheet | `js/config.js` **et** `PRODUCTION_ENDPOINT` dans `tests/controle_site.py` (vides pour l'instant = mode test) |
+| Nom de l'expéditeur, copie et textes des e-mails de confirmation | en haut de `apps-script/Code.gs` (`CONFIRM_SENDER_NAME`, `CONFIRM_CC`, `CONFIRM_TEXTS`) |
+| Domaine | fichier `CNAME`, `SITE_DOMAIN` dans `tests/controle_site.py`, `SITE_URL` dans `Code.gs` (`marauxethenri2027.fr`) |
+| Lien « Le code sur GitHub » du pied de page | `index.html` et `site-complet.html` |
+
+
+## Pour l'instant : page « Save the date »
+
+Pour le moment, `index.html` est une page **save the date** qui recueille les coordonnées, avec un formulaire par invitation (personne seule, couple ou famille) : noms, e-mail, portable WhatsApp et, en option, un deuxième e-mail et un deuxième portable pour l'autre personne du couple, ainsi que l'adresse postale. Les coordonnées arrivent dans l'onglet **Contacts** du Google Sheet, et le script envoie tout de suite un **e-mail de confirmation** (depuis le Gmail de la personne qui a publié le script ; détails dans `apps-script/GUIDE.md`, « E-mail de confirmation »).
+Après l'envoi, les données restent aussi dans le navigateur de l'invité : en revenant sur la page depuis le même appareil, il voit ce qu'il a enregistré et peut le corriger.
+Le site complet (programme, voyage, RSVP) est dans `site-complet.html` : il n'a pas de lien depuis la save the date, mais qui connaît l'adresse peut encore l'ouvrir.
 
 ```
-index.html                 save the date: hero, programma + foto, modulo contatti
-css/save-the-date.css      stile in più (si carica dopo css/style.css)
-js/save-the-date-i18n.js   testi della save the date nelle tre lingue
-js/save-the-date.js        cambio lingua + controllo dei numeri + invio
-assets/img/alice-max.jpg   la nostra foto (bianco e nero, 900×724)
-sito-completo.html         il sito completo, identico a prima
+index.html                 save the date : hero, programme + photo, formulaire de coordonnées
+css/save-the-date.css      style en plus (se charge après css/style.css)
+js/save-the-date-i18n.js   textes de la save the date en français et en anglais
+js/save-the-date.js        changement de langue + vérification des numéros + envoi
+assets/img/alice-max.jpg   la photo du couple (noir et blanc, 900×724)
+site-complet.html          le site complet
 ```
 
-### Tornare al sito completo
+### Revenir au site complet
 
-Quando è il momento di aprire l'RSVP:
+Quand c'est le moment d'ouvrir le RSVP :
 
 ```bash
 git mv index.html save-the-date.html
-git mv sito-completo.html index.html
+git mv site-complet.html index.html
 ```
 
-Poi commit e push. Non serve cambiare nient'altro: il sito completo è già aggiornato con il civile di sabato, e lo script Google gestisce sia l'RSVP sia i contatti.
+Puis commit et push. Il n'y a rien d'autre à changer : le script Google gère à la fois le RSVP et les coordonnées.
 
-## Come funziona l'RSVP
-
-```
-Sito statico (GitHub Pages)  ──codice invito──▶  Google Apps Script  ──▶  Google Sheet
-     index.html, css, js      ◀── nomi, risposte ──   (apps-script/Code.gs)     Invitati / Risposte / Riepilogo
-```
-
-- Ogni invito ha un **codice personale** (es. `LIMONE-4K7`) che fa da password.
-- Con il codice, il modulo saluta per nome e chiede una risposta per ogni persona. La Parte 2 (civile) compare solo per gli inviti che la prevedono.
-- Chi ha già risposto ritrova le sue risposte e può modificarle.
-- La lista invitati sta **solo nel Google Sheet**, mai nel codice del sito.
-
-## Struttura
+## Comment fonctionne le RSVP
 
 ```
-index.html                 per ora la save the date (vedi sopra)
-sito-completo.html         sito completo: hero, programma, viaggio, RSVP
-css/style.css              stile; colori e font in :root
-js/config.js               indirizzo dello script Google (vuoto = modalità di prova)
-js/i18n.js                 TUTTI i testi nelle tre lingue
-js/main.js                 cambio lingua + logica RSVP
-assets/img/                acquerelli ottimizzati per il web
+Site statique (GitHub Pages)  ──code invitation──▶  Google Apps Script  ──▶  Google Sheet
+     index.html, css, js      ◀── noms, réponses ──   (apps-script/Code.gs)     Invités / Réponses / Récapitulatif
+```
+
+- Chaque invitation a un **code personnel** (par ex. `CITRON-4K7`) qui sert de mot de passe.
+- Avec le code, le formulaire salue les invités par leur prénom et demande une réponse pour chaque personne. La Partie 2 (civil) n'apparaît que pour les invitations qui la prévoient.
+- Qui a déjà répondu retrouve ses réponses et peut les modifier.
+- La liste des invités est **seulement dans le Google Sheet**, jamais dans le code du site.
+
+## Structure
+
+```
+index.html                 pour l'instant la save the date (voir ci-dessus)
+site-complet.html          site complet : hero, programme, voyage, RSVP
+css/style.css              style ; couleurs et polices dans :root
+js/config.js               adresse du script Google (vide = mode test)
+js/i18n.js                 TOUS les textes du site complet, en français et en anglais
+js/main.js                 changement de langue + logique du RSVP
+assets/img/                aquarelles optimisées pour le web
 assets/favicon.svg
-apps-script/Code.gs        script da incollare nel Google Sheet
-apps-script/GUIDA.md       guida passo passo per collegare il foglio
-tests/controlla_sito.py    controlli automatici (li lancia GitHub a ogni Pull Request)
-tests/promemoria.py        promemoria «Da ricordare» scritto nelle Pull Request
-.github/workflows/         la pipeline di GitHub Actions
+apps-script/Code.gs        script à coller dans le Google Sheet
+apps-script/GUIDE.md       guide pas à pas pour brancher le Sheet
+tests/controle_site.py     contrôles automatiques (GitHub les lance à chaque Pull Request)
+tests/rappels.py           rappels « À retenir » écrits dans les Pull Requests
+.github/workflows/         le pipeline GitHub Actions
 ```
 
-Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (la save the date) o `sito-completo.html` nel browser.
+Aucun build n'est nécessaire. Pour voir le site sur votre ordinateur, il suffit d'ouvrir `index.html` (la save the date) ou `site-complet.html` dans le navigateur.
 
-## Modalità di prova
+## Mode test
 
-Finché `js/config.js` ha `endpoint: ""`, la save the date finge di salvare i contatti (non li manda a nessuno) e il modulo RSVP usa 4 invitati finti, con le risposte che restano nel browser:
+Tant que `js/config.js` contient `endpoint: ""`, la save the date fait semblant d'enregistrer les coordonnées (elle ne les envoie à personne) et le formulaire RSVP utilise des invités fictifs, avec des réponses qui restent dans le navigateur :
 
-| Codice | Invitati | Lingua | Civile |
+| Code | Invités | Langue | Civil |
 |---|---|---|---|
-| `LIMONE-4K7` | Giulia, Marco | it | sì |
-| `ONDA-9RT` | Claire | fr | sì |
-| `VELA-3MX` | Luca, Sara, Tommaso | it | sì |
-| `SOLE-8PW` | Emma, James | en | sì |
+| `CITRON-4K7` | Giulia, Marco | fr | oui |
+| `VAGUE-9RT` | Claire | fr | oui |
+| `VILLA-2G3` | Alice | en | non |
+| `VOILE-3MX` | Luca, Sara, Tommaso | fr | oui |
+| `SOLEIL-8PW` | Emma, James | en | oui |
 
-Per collegare il Google Sheet vero, segui **`apps-script/GUIDA.md`**.
+Pour brancher votre vrai Google Sheet, suivez **`apps-script/GUIDE.md`**.
 
-## Modificare i testi
+## Modifier les textes
 
-I testi della save the date stanno in `js/save-the-date-i18n.js`, quelli del sito completo in `js/i18n.js`. Ogni elemento in `index.html` con `data-i18n="chiave"` prende il testo da lì nella lingua scelta. Una chiave nuova va aggiunta in **tutte e tre** le lingue. Le chiavi `…_one` sono la versione per una persona sola.
+Les textes de la save the date sont dans `js/save-the-date-i18n.js`, ceux du site complet dans `js/i18n.js`. Chaque élément du HTML avec `data-i18n="clé"` y prend son texte, dans la langue choisie. Une nouvelle clé doit être ajoutée en **français et en anglais**. Les clés `…_one` sont la version pour une seule personne (facultatives).
 
-La lingua iniziale viene scelta in quest'ordine:
+La langue de départ est choisie dans cet ordre :
 
-1. `?lang=fr` nell'indirizzo;
-2. la scelta fatta dall'ospite con i pulsanti, durante la stessa visita;
-3. la lingua dell'invito, dopo aver inserito il codice (anche se in una visita precedente aveva scelto un'altra lingua);
-4. l'ultima lingua usata su quel browser, poi la lingua del browser;
-5. l'italiano.
+1. `?lang=en` dans l'adresse ;
+2. le choix fait par l'invité avec les boutons, pendant la même visite ;
+3. la langue de l'invitation, après avoir saisi le code (même si l'invité avait choisi une autre langue lors d'une visite précédente) ;
+4. la dernière langue utilisée dans ce navigateur, puis la langue du navigateur ;
+5. le français.
 
-**Link personale da mandare agli ospiti:** `https://alicemaxlerici.it/?code=LIMONE-4K7#rsvp`
+**Lien personnel à envoyer aux invités :** `https://<votre-domaine>/?code=CITRON-4K7#rsvp`
 
-## Controllo automatico delle Pull Request
+## Contrôle automatique des Pull Requests
 
-A ogni Pull Request verso `main`, GitHub lancia **«Controllo del sito»** (`.github/workflows/controllo-sito.yml`), che apre le pagine in un browser vero e controlla:
+À chaque Pull Request vers `main`, GitHub lance le **« Contrôle du site »** (`.github/workflows/controle-site.yml`), qui ouvre les pages dans un vrai navigateur et vérifie :
 
-- che `js/config.js` contenga l'indirizzo del deployment **vero** dello script Google (non vuoto, non quello di una copia di prova);
-- che ogni immagine, CSS e script citato esista, e che ogni testo abbia la traduzione in IT, FR ed EN;
-- save the date e sito completo in tre lingue, su desktop e su telefono: nessun errore JavaScript, nessun testo vuoto, immagini caricate, niente scroll orizzontale;
-- il modulo dei contatti (numeri di prova di vari paesi, errori, invio, riepilogo alla visita successiva);
-- l'RSVP del sito completo con un invitato finto;
-- che `apps-script/Code.gs` non abbia errori di sintassi, «Controlla i contatti» sui casi tipici e le mail di conferma (a chi partono, Max in copia, limite di Gmail, menu delle mail mancanti).
+- que `js/config.js` contient l'adresse du **vrai** déploiement du script Google (la même que `PRODUCTION_ENDPOINT`, vide pour l'instant) ;
+- que chaque image, CSS et script cité existe, et que chaque texte existe en français et en anglais ;
+- la save the date et le site complet dans les deux langues, sur ordinateur et sur téléphone : aucune erreur JavaScript, aucun texte vide, images chargées, pas de défilement horizontal ;
+- le formulaire de coordonnées (numéros de test de plusieurs pays, erreurs, envoi, récapitulatif à la visite suivante) ;
+- le RSVP du site complet avec un invité fictif ;
+- que `apps-script/Code.gs` n'a pas d'erreur de syntaxe, « Vérifier les contacts » sur les cas typiques et les e-mails de confirmation (à qui ils partent, copie, limite de Gmail, menu des e-mails manquants).
 
-La rete verso Google è finta: **nessun dato arriva al foglio vero** e **nessuna mail parte davvero**. Spunta verde = si può unire; rossa = nella pagina della Pull Request, **Checks → Controllo del sito**, c'è l'elenco con ✗ di cosa non va.
+Le réseau vers Google est simulé : **aucune donnée n'arrive dans le vrai Sheet** et **aucun e-mail ne part vraiment**. Coche verte = on peut fusionner ; rouge = sur la page de la Pull Request, **Checks → Contrôle du site** donne la liste des ✗.
 
-**Per rendere il controllo obbligatorio prima del merge** (una volta sola, su GitHub):
-1. **Settings → Branches → Add branch ruleset** (o *Add classic branch protection rule*), per il branch `main`.
-2. Attiva **Require status checks to pass** e aggiungi **«Controllo del sito»** (compare nell'elenco dopo che il controllo è girato almeno una volta).
-3. Salva. Da quel momento il pulsante di merge resta bloccato finché il controllo non è verde.
+**Pour rendre le contrôle obligatoire avant la fusion** (une seule fois, sur GitHub) :
+1. **Settings → Branches → Add branch ruleset** (ou *Add classic branch protection rule*), pour la branche `main`.
+2. Activez **Require status checks to pass** et ajoutez **« Contrôle du site »** (il apparaît dans la liste après avoir tourné au moins une fois).
+3. Enregistrez. À partir de là, le bouton de fusion reste bloqué tant que le contrôle n'est pas vert.
 
-Per lanciarlo in locale:
+Pour le lancer sur votre ordinateur (Python 3.8 ou plus récent) :
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install playwright==1.48.0 && .venv/bin/playwright install chromium
-.venv/bin/python tests/controlla_sito.py
+.venv/bin/python tests/controle_site.py
 ```
 
-### 📋 Il promemoria nella Pull Request
+Sous Windows, remplacez `.venv/bin/` par `.venv\Scripts\`.
 
-Nella stessa Pull Request GitHub scrive anche un **commento «Da ricordare per questa modifica»** (e un avviso giallo tra i controlli) con le cose da fare **a mano**, secondo i file cambiati: per esempio, se cambia `apps-script/Code.gs`, incollarlo in Apps Script e pubblicare una nuova versione del deployment. Il commento si aggiorna a ogni nuovo push. Per vederlo in locale: `python3 tests/promemoria.py`.
+### 📋 Les rappels dans la Pull Request
 
-## Provare le modifiche senza toccare i dati veri
+Dans la même Pull Request, GitHub écrit aussi un **commentaire « À retenir pour cette modification »** (et un avertissement jaune parmi les contrôles) avec ce qu'il faut faire **à la main**, selon les fichiers modifiés : par exemple, si `apps-script/Code.gs` change, le coller dans Apps Script et publier une nouvelle version du déploiement. Le commentaire se met à jour à chaque nouveau push. Pour le voir en local : `python3 tests/rappels.py`.
 
-Quando il Google Sheet contiene gli invitati veri, **non usatelo per le prove**:
+## Tester les modifications sans toucher aux vraies données
 
-1. **Modifiche al sito** (testi, grafica, modulo): bastano il «Controllo del sito» e, a mano, la **modalità di prova**: in `js/config.js` mettete `endpoint: ""` **solo sul vostro computer** e aprite la pagina con doppio clic. Prima del commit rimettete l'indirizzo vero (se ve lo dimenticate, il controllo diventa rosso).
-2. **Modifiche allo script** (`Code.gs`): nel foglio vero **File → Crea una copia** (es. «Matrimonio – PROVE»); nella copia **Estensioni → Apps Script → Esegui il deployment → Nuovo deployment** (App web): è un indirizzo solo per le prove. Incollate lì il codice nuovo, mettete quell'indirizzo in `js/config.js` solo in locale e provate tutto. Quando funziona: codice nel foglio vero + **nuova versione** del deployment vero, e indirizzo vero di nuovo in `config.js`.
-3. **Prova finale sul foglio vero**: con il **vostro** invito (`Alice; Max` in Invitati), non con quello di un ospite.
+Quand le Google Sheet contient les vrais invités, **ne l'utilisez pas pour vos tests** :
 
-## Pubblicazione
+1. **Modifications du site** (textes, graphisme, formulaire) : le « Contrôle du site » suffit, plus le **mode test** à la main : dans `js/config.js`, mettez `endpoint: ""` **seulement sur votre ordinateur** et ouvrez la page par double-clic. Avant le commit, remettez la vraie adresse (si vous oubliez, le contrôle devient rouge).
+2. **Modifications du script** (`Code.gs`) : dans le vrai Sheet, **Fichier → Créer une copie** (par ex. « Mariage – TESTS ») ; dans la copie, **Extensions → Apps Script → Déployer → Nouveau déploiement** (Application Web) : c'est une adresse réservée aux tests. Collez-y le nouveau code, mettez cette adresse dans `js/config.js` seulement en local et testez tout. Quand ça marche : code dans le vrai Sheet + **nouvelle version** du vrai déploiement, et la vraie adresse remise dans `config.js`.
+3. **Test final sur le vrai Sheet** : avec **votre propre** invitation (vos deux prénoms dans Invités), pas avec celle d'un invité.
 
-### GitHub Pages (gratis, richiede il repository pubblico)
+## Mise en ligne
 
-1. Push su GitHub.
-2. Nel repository: **Settings → Pages → Build and deployment**. Imposta *Source: Deploy from a branch*, *Branch: `main`* e la cartella `/ (root)`.
-3. Dopo un minuto il sito è su `https://<utente>.github.io/<repo>/`.
+### GitHub Pages (gratuit avec un dépôt public)
 
-Il codice del sito sarà visibile a tutti, ma non contiene dati privati: la lista invitati sta nel Google Sheet.
+1. Push sur GitHub.
+2. Dans le dépôt : **Settings → Pages → Build and deployment**. Choisissez *Source : Deploy from a branch*, *Branch : `main`* et le dossier `/ (root)`.
+3. Une minute plus tard, le site est sur `https://<utilisateur>.github.io/<dépôt>/`.
 
-**In alternativa, con il repository privato:** Cloudflare Pages o Netlify, anche loro gratis. Basta collegare il repository GitHub e non impostare nessun comando di build.
+Le code du site sera visible par tout le monde, mais il ne contient aucune donnée privée : la liste des invités est dans le Google Sheet.
+Avec un dépôt **privé**, GitHub Pages demande un compte payant (GitHub Pro).
 
-### Dominio: alicemaxlerici.it
+**Autre solution, en gardant le dépôt privé :** Cloudflare Pages ou Netlify, gratuits eux aussi. Il suffit de relier le dépôt GitHub, sans aucune commande de build.
 
-Comprato il 28/10/2026 (registro Tucows, privacy WHOIS attiva), **scade il 28/10/2027**: tenete attivo il rinnovo automatico,
-altrimenti qualcun altro potrebbe ricomprarlo e i link già mandati porterebbero da lui.
-Il file `CNAME` nella radice del repo dice a GitHub Pages di usare questo dominio (non cancellatelo).
+### Domaine personnalisé
 
-Per collegarlo, **in quest'ordine**:
-1. Dal registrar, nel DNS del dominio:
-   - quattro record `A` per il dominio principale (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`;
-   - un record `CNAME` per `www` verso `abiolchi.github.io`;
-   - togliete eventuali record `A`/`CNAME` "di parcheggio" messi dal registrar.
-2. GitHub, impostazioni del **vostro account** (non del repo): **Settings → Pages → Add a domain** → `alicemaxlerici.it`,
-   aggiungete il record `TXT` che vi mostra e premete **Verify**. Così nessun altro può usare il dominio con un suo sito GitHub.
-3. Merge della Pull Request con il file `CNAME` (o, nel repo, **Settings → Pages → Custom domain** → `alicemaxlerici.it`).
-4. In **Settings → Pages** aspettate che il controllo DNS diventi verde (minuti o qualche ora), poi spuntate **Enforce HTTPS**.
+Le fichier `CNAME` à la racine du dépôt indique à GitHub Pages quel domaine utiliser. Il contient `marauxethenri2027.fr`. Pour changer de domaine, modifiez-le en même temps que `SITE_DOMAIN` dans `tests/controle_site.py` et `SITE_URL` dans `Code.gs`.
+Pensez à activer le renouvellement automatique du domaine : sinon quelqu'un d'autre pourrait le racheter, et les liens déjà envoyés mèneraient chez lui.
 
-Il vecchio indirizzo `abiolchi.github.io/matrimonio-sito/` porta da solo al dominio. Lo script Google e `js/config.js` non cambiano.
+Pour le brancher, **dans cet ordre** :
+1. Chez votre registrar, dans le DNS du domaine :
+   - quatre enregistrements `A` pour le domaine principal (`@`) : `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` ;
+   - un enregistrement `CNAME` pour `www` vers `<utilisateur>.github.io` (par ex. `hverhulst8.github.io`) ;
+   - supprimez les éventuels enregistrements `A`/`CNAME` « de parking » mis par le registrar.
+2. Sur GitHub, dans les paramètres de **votre compte** (pas du dépôt) : **Settings → Pages → Add a domain** → votre domaine,
+   ajoutez l'enregistrement `TXT` qu'il affiche et cliquez sur **Verify**. Ainsi personne d'autre ne peut utiliser le domaine avec son propre site GitHub.
+3. Fusionnez la Pull Request avec le fichier `CNAME` (ou, dans le dépôt, **Settings → Pages → Custom domain**).
+4. Dans **Settings → Pages**, attendez que la vérification DNS soit verte (de quelques minutes à quelques heures), puis cochez **Enforce HTTPS**.
 
-## Da completare
+L'ancienne adresse `<utilisateur>.github.io/<dépôt>/` redirige toute seule vers le domaine. Le script Google et `js/config.js` ne changent pas.
 
-- [ ] Incollare il nuovo `Code.gs`, dare il permesso per le mail (menu **Mandami le mail di conferma di prova**) e pubblicare una **nuova versione** del deployment
-- [ ] Al momento dell'RSVP: tornare al sito completo (vedi sopra), collegare contatti e inviti con **💍 Matrimonio → Controlla i contatti** (`apps-script/GUIDA.md`) e mandare a ogni contatto il suo link personale
-- [ ] Collegare il Google Sheet (`apps-script/GUIDA.md`) e inserire la lista invitati vera
-- [ ] Data limite RSVP: `[DATA]` / `[DATE]` in i18n.js (chiave `rsvpSub`) e `RSVP_DEADLINE` in Code.gs
-- [ ] Sezione viaggio e alloggio
-- [ ] Luogo preciso del civile (Lerici o Tellaro) e link Google Maps; luogo dell'aperitivo di benvenuto
-- [ ] Collegare il dominio alicemaxlerici.it (DNS, verifica su GitHub, Enforce HTTPS: vedi «Dominio») e rinnovarlo prima del 28/10/2027
+## À faire
+
+- [ ] Remplacer le contenu d'Alice & Max par le vôtre (voir « À personnaliser »)
+- [ ] Brancher votre Google Sheet (`apps-script/GUIDE.md`) et mettre son adresse dans `js/config.js` et `tests/controle_site.py`
+- [ ] Donner l'autorisation pour les e-mails (menu **M'envoyer les e-mails de confirmation de test**) et publier une **nouvelle version** du déploiement
+- [ ] Au moment du RSVP : revenir au site complet (voir ci-dessus), relier coordonnées et invitations avec **💍 Mariage → Vérifier les contacts** (`apps-script/GUIDE.md`) et envoyer à chaque contact son lien personnel
+- [ ] Date limite du RSVP : `[DATE]` dans `js/i18n.js` (clé `rsvpSub`, en français et en anglais) et `RSVP_DEADLINE` dans `Code.gs`
+- [ ] Section voyage et hébergement
+- [ ] Domaine : `CNAME`, DNS, vérification sur GitHub, Enforce HTTPS (voir « Domaine personnalisé »)

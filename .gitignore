@@ -5,11 +5,11 @@ node_modules/
 *.log
 .env
 
-# Originali delle immagini (pesanti): nel sito si usano le versioni ottimizzate in assets/img/
+# Originaux des images (lourds) : le site utilise les versions optimisées de assets/img/
 /Gemini_Generated_Image_*.jpg
 /italian hand.jpg
 *.textClipping
 
-# Ambiente Python per lanciare i controlli in locale (tests/controlla_sito.py)
+# Environnement Python pour lancer les contrôles en local (tests/controle_site.py)
 .venv/
 __pycache__/

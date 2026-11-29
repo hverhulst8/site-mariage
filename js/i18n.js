@@ -1,111 +1,18 @@
 /* =========================================================
-   TESTI DEL SITO in italiano, francese e inglese.
+   TEXTES DU SITE en français et en anglais.
 
-   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in index.html
-     (oppure viene usata da js/main.js).
-   - Una chiave nuova va aggiunta in TUTTE e tre le lingue.
-   - Le chiavi che finiscono con "_one" sono la versione per una sola persona
-     (es. "q1_one" = "Ti unirai…", "q1" = "Vi unirete…").
-   - {names} e {date} vengono sostituiti automaticamente.
+   - Chaque clé correspond à un élément avec data-i18n="clé" dans site-complet.html
+     (ou est utilisée par js/main.js).
+   - Une nouvelle clé doit être ajoutée dans LES DEUX langues.
+   - Les clés qui finissent par "_one" sont la version pour une seule personne
+     (par ex. "thanksTitle_one" = « Votre réponse… », "thanksTitle" = « Vos réponses… »).
+     Elles peuvent manquer : on utilise alors la clé normale.
+   - {names} et {date} sont remplacés automatiquement.
    ========================================================= */
 
 window.TRANSLATIONS = {
-  it: {
-    /* Menu e apertura */
-    navDay: "Programma",
-    navTravel: "Viaggio e alloggio",
-    navRsvp: "RSVP",
-    kicker: "Ci sposiamo",
-    date: "Domenica 19 settembre 2027",
-    place: "Lerici · Golfo dei Poeti",
-    intro: "Saremmo felici di festeggiare con voi in riva al mare, in Liguria. Qui troverete tutte le informazioni, che aggiorneremo man mano.",
-    cta: "Conferma la presenza",
-
-    /* Programma */
-    dayTitle: "Programma",
-    labelDate: "Data",
-    labelTime: "Orario",
-    labelPlace: "Luogo",
-    mapLink: "Apri su Google Maps",
-    ev1Day: "Domenica 19 settembre 2027",
-    ev1Title: "Cerimonia simbolica e ricevimento",
-    ev2Day: "Sabato 18 settembre 2027",
-    ev2Title: "Matrimonio civile",
-    ev2Time: "Mattina",
-    altVilla: "Acquerello di Villa Marigola e del suo giardino all'italiana, visti dall'alto",
-    altCastle: "Acquerello del castello e del porto di Lerici al tramonto",
-
-    /* Viaggio */
-    travelTitle: "Viaggio e alloggio",
-    travelBody: "Stiamo preparando consigli su come arrivare a Lerici e dove dormire. Torna presto a trovarci.",
-
-    /* RSVP – codice */
-    rsvpSub: "Ti chiediamo di rispondere entro il [DATA].",
-    altPort: "Acquerello del porto di Lerici con il castello",
-    codeIntro: "Inserisci il codice che trovi sul tuo invito.",
-    codeLabel: "Codice invito",
-    codeBtn: "Continua",
-    codeChecking: "Verifica in corso…",
-    errCodeEmpty: "Inserisci il codice.",
-    errCodeWrong: "Non troviamo questo codice. Controlla l'invito e riprova.",
-    errBusy: "Troppi tentativi. Riprova tra qualche minuto.",
-    errClosed: "Le risposte sono chiuse. Se devi cambiare qualcosa, scrivici direttamente.",
-    errNetwork: "Problema di connessione. Riprova tra poco.",
-    demoNote: "Modalità di prova: le risposte restano solo in questo browser. Codici di prova:",
-
-    /* RSVP – modulo */
-    hello: "Ciao {names}!",
-    helloSub: "Ecco il vostro invito personale.",
-    helloSub_one: "Ecco il tuo invito personale.",
-    already: "Avete già risposto il {date}: potete modificare le risposte qui sotto.",
-    already_one: "Hai già risposto il {date}: puoi modificare la risposta qui sotto.",
-    notMe: "Non sei tu? Inserisci un altro codice",
-    part1: "Parte 1",
-    part2: "Parte 2",
-    q1: "Vi unirete a noi per la cerimonia simbolica e il ricevimento a Villa Marigola?",
-    q1_one: "Ti unirai a noi per la cerimonia simbolica e il ricevimento a Villa Marigola?",
-    q2: "Sarete con noi al matrimonio civile a Lerici?",
-    q2_one: "Sarai con noi al matrimonio civile a Lerici?",
-    yesOpt: "Ci sarò",
-    noOpt: "Non ci sarò",
-    /* messaggi sotto ogni persona (Parte 1: sunYes / sunNo; Parte 2: combinazione domenica + civile di sabato;
-       le chiavi "Monday" sono rimaste dal vecchio programma, quando il civile era di lunedì) */
-    sunYes: "Evviva! Non vediamo l'ora di festeggiare con te! 🍋",
-    sunNo: "Ci dispiace che tu non possa esserci a festeggiare con noi! Perché?? 🤌🏼🤌🏼",
-    msgBoth: "Che bello! Ci vediamo sabato e domenica!",
-    msgSundayOnly: "Capiamo… è tanto! Siamo felicissimi di averti con noi domenica!!",
-    msgMondayOnly: "Allora ci vediamo sabato al civile!",
-    msgNone: "🤌🏼🤌🏼🤌🏼🤌🏼🤌🏼🤌🏼🤌🏼🤌🏼🤌🏼 Clicca su «Invia», così registriamo comunque la tua risposta ❤",
-    plusLabel: "Porto un accompagnatore (+1)",
-    plusNameLabel: "Nome e cognome dell'accompagnatore",
-    plusDefault: "+1",
-    errPlusName: "Scrivi il nome dell'accompagnatore.",
-    errAnswerAll: "Rispondi per ogni persona.",
-    next: "Avanti",
-    back: "Indietro",
-    send: "Invia",
-    sending: "Invio in corso…",
-    slowWait: "Un attimo, ci vuole qualche secondo…",
-    errSend: "Qualcosa è andato storto. Riprova tra poco.",
-
-    /* RSVP – grazie */
-    thanksTitle: "Le vostre risposte sono state registrate!",
-    thanksTitle_one: "La tua risposta è stata registrata!",
-    thanksBody: "Grazie per il tempo che ci avete dedicato: non vediamo l'ora di festeggiare con voi a Lerici 🤍",
-    thanksBody_one: "Grazie per il tempo che ci hai dedicato: non vediamo l'ora di festeggiare con te a Lerici 🤍",
-    thanksBodyNone: "Grazie per averci risposto. Ci mancherete! 🤍",
-    thanksBodyNone_one: "Grazie per averci risposto. Ci mancherai! 🤍",
-    altWedding: "Acquerello di un matrimonio nel giardino di una villa sul golfo di Lerici",
-    imgCaption: "Questa immagine non rispecchia affatto la realtà",
-    editAnswers: "Modifica le risposte",
-    backHome: "Torna alla home",
-
-    footer: "Con amore, Alice & Max",
-    credits: "Realizzato da Alice, Max con l'aiuto di Claude",
-    sourceLink: "Il codice su GitHub"
-  },
-
   fr: {
+    /* Menu et ouverture */
     navDay: "Programme",
     navTravel: "Voyage et hébergement",
     navRsvp: "RSVP",
@@ -115,6 +22,7 @@ window.TRANSLATIONS = {
     intro: "Nous serions heureux de célébrer avec vous au bord de la mer, en Ligurie. Vous trouverez ici toutes les informations, que nous mettrons à jour au fil du temps.",
     cta: "Confirmer votre présence",
 
+    /* Programme */
     dayTitle: "Programme",
     labelDate: "Date",
     labelTime: "Horaire",
@@ -128,9 +36,11 @@ window.TRANSLATIONS = {
     altVilla: "Aquarelle de la Villa Marigola et de son jardin à l'italienne, vus d'en haut",
     altCastle: "Aquarelle du château et du port de Lerici au coucher du soleil",
 
+    /* Voyage */
     travelTitle: "Voyage et hébergement",
     travelBody: "Nous préparons nos conseils pour venir à Lerici et trouver où dormir. Revenez bientôt.",
 
+    /* RSVP – code */
     rsvpSub: "Merci de répondre avant le [DATE].",
     altPort: "Aquarelle du port de Lerici et de son château",
     codeIntro: "Saisissez le code indiqué sur votre invitation.",
@@ -144,6 +54,7 @@ window.TRANSLATIONS = {
     errNetwork: "Problème de connexion. Réessayez dans un instant.",
     demoNote: "Mode test : les réponses restent uniquement dans ce navigateur. Codes de test :",
 
+    /* RSVP – formulaire */
     hello: "Bonjour {names} !",
     helloSub: "Voici votre invitation personnelle.",
     already: "Vous avez déjà répondu le {date} : vous pouvez modifier vos réponses ci-dessous.",
@@ -156,6 +67,8 @@ window.TRANSLATIONS = {
     q2_one: "Serez-vous présent(e) au mariage civil à Lerici ?",
     yesOpt: "Je serai là",
     noOpt: "Je ne pourrai pas",
+    /* messages sous chaque personne (Partie 1 : sunYes / sunNo ; Partie 2 : combinaison dimanche + civil du samedi ;
+       les clés « Monday » datent de l'ancien programme, quand le civil avait lieu un lundi) */
     sunYes: "Youpi ! Nous avons hâte de faire la fête avec vous ! 🍋",
     sunNo: "Nous sommes tristes que vous ne puissiez pas fêter ce jour avec nous ! Pourquoi ?? 🤌🏼🤌🏼",
     msgBoth: "Génial ! On se voit samedi et dimanche !",
@@ -174,6 +87,7 @@ window.TRANSLATIONS = {
     slowWait: "Un instant, cela peut prendre quelques secondes…",
     errSend: "Une erreur est survenue. Réessayez dans un instant.",
 
+    /* RSVP – merci */
     thanksTitle: "Vos réponses ont bien été enregistrées !",
     thanksTitle_one: "Votre réponse a bien été enregistrée !",
     thanksBody: "Merci d'avoir pris ce temps : nous avons hâte de fêter avec vous à Lerici 🤍",

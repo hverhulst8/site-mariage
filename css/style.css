@@ -1,18 +1,18 @@
 /* =========================================================
-   Alice & Max · Lerici 2027 — stile "Limoni"
-   I colori e i font principali sono tutti qui sotto in :root
+   Alice & Max · Lerici 2027 — style « Citrons »
+   Les couleurs et les polices principales sont toutes ici, dans :root
    ========================================================= */
 
 :root {
-  --cream: #FBF7EE;      /* sfondo */
-  --sand: #F3EBD7;       /* sezione "Programma" */
-  --line: #D9CBA6;       /* bordi delle schede */
-  --field: #B9A982;      /* bordi dei campi del modulo */
-  --navy: #1F3A5F;       /* testo e pulsanti */
-  --navy-dark: #132640;  /* hover */
-  --navy-soft: #4A5D78;  /* testo secondario */
-  --lemon: #E8B931;      /* accento (sole, linee) */
-  --lemon-soft: #FBF0C9; /* sfondo messaggi */
+  --cream: #FBF7EE;      /* fond */
+  --sand: #F3EBD7;       /* section « Programme » */
+  --line: #D9CBA6;       /* bordures des cartes */
+  --field: #B9A982;      /* bordures des champs du formulaire */
+  --navy: #1F3A5F;       /* texte et boutons */
+  --navy-dark: #132640;  /* survol */
+  --navy-soft: #4A5D78;  /* texte secondaire */
+  --lemon: #E8B931;      /* accent (soleil, lignes) */
+  --lemon-soft: #FBF0C9; /* fond des messages */
   --error: #A3321F;
 
   --serif: 'Cormorant Garamond', Georgia, serif;
@@ -44,7 +44,7 @@ input, textarea, button { font: inherit; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; }
 h2 { font-size: 52px; line-height: 1.1; }
 
-/* ---------- Header ---------- */
+/* ---------- En-tête ---------- */
 .top {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: 16px; padding-top: 24px; padding-bottom: 24px;
@@ -63,9 +63,9 @@ nav a { text-decoration: none; }
 .langs button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: var(--cream); }
 
 /* ---------- Hero ----------
-   ACQUERELLO DI LERICI: l'immagine è assets/img/lerici-golfo.jpg.
-   Per cambiarla basta sostituire il file (stesso nome) o il percorso qui sotto.
-   La trasparenza si regola con "opacity" (0.25–0.35 consigliato).
+   AQUARELLE DE LERICI : l'image est assets/img/lerici-golfo.jpg.
+   Pour la changer, il suffit de remplacer le fichier (même nom) ou le chemin ci-dessous.
+   La transparence se règle avec « opacity » (0.25–0.35 conseillé).
 */
 .hero { position: relative; overflow: hidden; }
 .hero::before {
@@ -102,7 +102,7 @@ nav a { text-decoration: none; }
 .btn-ghost { background: transparent; color: var(--navy); }
 .btn-ghost:hover { background: var(--sand); color: var(--navy); }
 
-/* ---------- Programma ---------- */
+/* ---------- Programme ---------- */
 .day { background: var(--sand); padding: 88px 0; }
 .day h2 { text-align: center; margin-bottom: 40px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
@@ -122,7 +122,7 @@ nav a { text-decoration: none; }
 .facts dd { margin: 0; }
 .map-link { font-size: 15px; font-weight: 500; align-self: flex-start; padding: 10px 0; }
 
-/* ---------- Viaggio ---------- */
+/* ---------- Voyage ---------- */
 .travel {
   max-width: 760px; padding-top: 88px; padding-bottom: 88px;
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -130,7 +130,7 @@ nav a { text-decoration: none; }
 .travel p { margin: 0; }
 .rule { width: 48px; height: 2px; background: var(--lemon); margin-top: 8px; }
 
-/* ---------- RSVP: contenitore ---------- */
+/* ---------- RSVP : conteneur ---------- */
 .rsvp { background: var(--navy); padding: 88px 24px; }
 .panel {
   max-width: 680px; margin: 0 auto; background: var(--cream); border-radius: 8px;
@@ -167,10 +167,10 @@ nav a { text-decoration: none; }
   background: #fff; color: var(--navy); font-size: 13px; letter-spacing: .06em; cursor: pointer;
 }
 
-/* trappola per i bot: fuori dallo schermo */
+/* piège à robots : hors de l'écran */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* ---------- RSVP: modulo personalizzato ---------- */
+/* ---------- RSVP : formulaire personnalisé ---------- */
 .hello { text-align: center; margin-bottom: 32px; }
 .hello h2 { font-style: italic; font-size: 44px; line-height: 1.15; }
 .hello h2:focus { outline: none; }
@@ -213,14 +213,14 @@ legend { padding: 0; margin-bottom: 14px; font-family: var(--serif); font-size: 
 .choice input[value="no"]:checked + span { background: var(--navy-soft); border-color: var(--navy-soft); }
 .choice input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; }
 
-/* +1 per chi è invitato da solo */
+/* +1 pour les personnes invitées seules */
 .plus { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
 .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 500; }
 .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); cursor: pointer; }
 .check:has(input:disabled) { cursor: not-allowed; }
 .check input:disabled, .check input:disabled + span { opacity: .4; cursor: not-allowed; }
 
-/* messaggio sotto ogni persona, secondo la sua risposta */
+/* message sous chaque personne, selon sa réponse */
 .feedback {
   flex: 1 1 100%; margin: 2px 0 0; padding: 12px 14px; background: var(--lemon-soft); border-radius: 6px;
   font-weight: 500; line-height: 1.4;
@@ -230,7 +230,7 @@ legend { padding: 0; margin-bottom: 14px; font-family: var(--serif); font-size: 
 .actions .btn-wide { min-width: 180px; }
 #send-error { margin-top: 16px; text-align: center; }
 
-/* ---------- RSVP: grazie ---------- */
+/* ---------- RSVP : merci ---------- */
 .thanks { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .thanks h2 { font-style: italic; font-size: 42px; line-height: 1.15; }
 .thanks h2:focus { outline: none; }
@@ -252,7 +252,7 @@ legend { padding: 0; margin-bottom: 14px; font-family: var(--serif); font-size: 
 }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-/* ---------- Footer ---------- */
+/* ---------- Pied de page ---------- */
 footer { padding: 48px 24px 20px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 24px; }
 footer .symbols { margin-bottom: 20px; }
 footer p { margin: 0; }
@@ -261,7 +261,7 @@ footer p { margin: 0; }
 .credits a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-decoration: none; }
 .credits a:hover span { text-decoration: underline; }
 
-/* ---------- Telefono ---------- */
+/* ---------- Téléphone ---------- */
 @media (max-width: 560px) {
   h2 { font-size: 42px; }
   nav { gap: 16px; }

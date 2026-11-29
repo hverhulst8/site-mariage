@@ -1,14 +1,14 @@
 /* =========================================================
-   Logica del sito: cambio lingua + RSVP personalizzato
+   Logique du site : changement de langue + RSVP personnalisé
 
-   Flusso RSVP (ricalca il modulo Tally originale):
-   1. l'ospite inserisce il codice dell'invito (o arriva con ?code=…)
-   2. Parte 1 – domenica (cerimonia simbolica + ricevimento): una risposta per persona;
-      sotto ogni persona compare un messaggio ("Evviva!" oppure "Perché?? 🤌🏼")
-   3. Parte 2 – matrimonio civile (sabato 18/9), solo se l'invito lo prevede;
-      nel codice "mon"/"monday" vuol dire il civile (nome rimasto da quando era di lunedì)
-      sotto ogni persona, un messaggio secondo la combinazione delle sue risposte
-   4. pagina di ringraziamento con i simboli di Lerici
+   Déroulé du RSVP (reprend le formulaire Tally d'origine) :
+   1. l'invité saisit le code de son invitation (ou arrive avec ?code=…)
+   2. Partie 1 – dimanche (cérémonie symbolique + réception) : une réponse par personne ;
+      sous chaque personne apparaît un message (« Youpi ! » ou « Pourquoi ?? 🤌🏼 »)
+   3. Partie 2 – mariage civil (samedi 18/9), seulement si l'invitation le prévoit ;
+      dans le code, « mon »/« monday » désigne le civil (nom resté de l'époque où il avait lieu un lundi) ;
+      sous chaque personne, un message selon la combinaison de ses réponses
+   4. page de remerciement avec les symboles de Lerici
    ========================================================= */
 
 (function () {
@@ -16,17 +16,17 @@
 
   var T = window.TRANSLATIONS;
   var CFG = window.RSVP_CONFIG || {};
-  var LANGS = ["it", "fr", "en"];
-  var DEFAULT_LANG = "it";
+  var LANGS = ["fr", "en"];
+  var DEFAULT_LANG = "fr";
   var current = DEFAULT_LANG;
 
   var $ = function (id) { return document.getElementById(id); };
 
   /* =========================================================
-     Lingua
+     Langue
      ========================================================= */
 
-  // t("q1", 1) usa "q1_one" se esiste (versione per una sola persona)
+  // t("q1", 1) utilise "q1_one" s'il existe (version pour une seule personne)
   function t(key, count) {
     var dict = T[current] || {};
     var base = T[DEFAULT_LANG];
@@ -53,8 +53,8 @@
     render();
   }
 
-  // La scelta manuale vale solo per questa visita: alla visita successiva
-  // il codice dell'invito torna a decidere la lingua.
+  // Le choix manuel ne vaut que pour cette visite : à la visite suivante,
+  // c'est de nouveau le code de l'invitation qui décide de la langue.
   var langClicked = false;
 
   function langChosenByUser() {
@@ -62,7 +62,7 @@
   }
 
   function initialLang() {
-    // 1) ?lang=fr nell'indirizzo  2) scelta precedente  3) lingua del browser  4) italiano
+    // 1) ?lang=en dans l'adresse  2) choix précédent  3) langue du navigateur  4) français
     var fromUrl = new URLSearchParams(location.search).get("lang");
     if (fromUrl && LANGS.indexOf(fromUrl) !== -1) return fromUrl;
     try {
@@ -73,7 +73,7 @@
     return LANGS.indexOf(browser) !== -1 ? browser : DEFAULT_LANG;
   }
 
-  try { localStorage.removeItem("langChosen"); } catch (e) {} // residuo delle versioni precedenti
+  try { localStorage.removeItem("langChosen"); } catch (e) {} // reste des versions précédentes
 
   document.querySelectorAll(".langs button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -83,15 +83,15 @@
   });
 
   /* =========================================================
-     Collegamento ai dati: Google Sheet oppure modalità di prova
+     Accès aux données : Google Sheet ou mode test
      ========================================================= */
 
   function normalizeCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
 
   function remoteApi(url) {
-    // Google spegne lo script dopo qualche minuto di inattività e la riaccensione
-    // può richiedere 5–10 secondi: una richiesta "sveglia" in anticipo (al massimo
-    // una ogni 3 minuti) fa sì che, quando l'invitato preme il pulsante, sia già pronto.
+    // Google endort le script après quelques minutes d'inactivité, et le réveil
+    // peut prendre 5 à 10 secondes : une requête de « réveil » envoyée à l'avance (au plus
+    // une toutes les 3 minutes) fait qu'il est déjà prêt quand l'invité appuie sur le bouton.
     var lastWarm = 0;
     return {
       warm: function () {
@@ -103,20 +103,21 @@
         return fetch(url + "?action=lookup&code=" + encodeURIComponent(code)).then(function (r) { return r.json(); });
       },
       save: function (payload) {
-        // niente header Content-Type: così il browser non fa la richiesta "preflight",
-        // che Google Apps Script non supporta
+        // pas d'en-tête Content-Type : ainsi le navigateur ne fait pas de requête « preflight »,
+        // que Google Apps Script ne gère pas
         return fetch(url, { method: "POST", body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
       }
     };
   }
 
-  // Gli stessi 4 invitati di prova creati nel Google Sheet da "Prepara il foglio"
+  // Les mêmes invités de test que ceux créés dans le Google Sheet par « Préparer le Sheet »
+  // (plus VILLA-2G3, une personne seule non invitée au civil, pour essayer le +1 sans Partie 2)
   var DEMO_GUESTS = [
-    { code: "LIMONE-4K7", names: ["Giulia", "Marco"], lang: "it", civil: true },
-    { code: "ONDA-9RT", names: ["Claire"], lang: "fr", civil: true },
-    { code: "VILLA-2G3", names: ["Alice"], lang: "en", civil: false},
-    { code: "VELA-3MX", names: ["Luca", "Sara", "Tommaso"], lang: "it", civil: true },
-    { code: "SOLE-8PW", names: ["Emma", "James"], lang: "en", civil: true }
+    { code: "CITRON-4K7", names: ["Giulia", "Marco"], lang: "fr", civil: true },
+    { code: "VAGUE-9RT", names: ["Claire"], lang: "fr", civil: true },
+    { code: "VILLA-2G3", names: ["Alice"], lang: "en", civil: false },
+    { code: "VOILE-3MX", names: ["Luca", "Sara", "Tommaso"], lang: "fr", civil: true },
+    { code: "SOLEIL-8PW", names: ["Emma", "James"], lang: "en", civil: true }
   ];
 
   function demoApi() {
@@ -155,7 +156,7 @@
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
   if (api.warm) {
     api.warm();
-    // mentre l'invitato compila (anche a lungo), lo script resta sveglio
+    // pendant que l'invité remplit le formulaire (même longtemps), le script reste éveillé
     ["code-form", "rsvp-form"].forEach(function (id) {
       ["focusin", "click"].forEach(function (ev) { $(id).addEventListener(ev, api.warm); });
     });
@@ -167,11 +168,11 @@
 
   var state = {
     guest: null,      // { code, names[], lang, civil }
-    previous: null,   // risposte già date
-    ans: [],          // per persona: { sun: true/false/null, mon: true/false/null }
-    // accompagnatore (+1), solo per gli inviti con una persona:
-    // where "sun" = segnato nella Parte 1 → viene domenica; per il civile risponde con la sua riga (mon)
-    // where "mon" = segnato solo nella Parte 2 → viene solo al civile
+    previous: null,   // réponses déjà données
+    ans: [],          // par personne : { sun: true/false/null, mon: true/false/null }
+    // accompagnant (+1), seulement pour les invitations d'une seule personne :
+    // where "sun" = coché dans la Partie 1 → vient dimanche ; pour le civil, il répond avec sa propre ligne (mon)
+    // where "mon" = coché seulement dans la Partie 2 → vient seulement au civil
     plus: { where: null, name: "", mon: null },
     step: "code"      // "code" | "part1" | "part2" | "thanks"
   };
@@ -191,7 +192,7 @@
     el.hidden = false;
   }
 
-  // Mostra "Un attimo…" se la risposta tarda più di 1,5 secondi; restituisce la funzione per nasconderlo
+  // Affiche « Un instant… » si la réponse tarde plus de 1,5 seconde ; renvoie la fonction qui le cache
   function slowNote(el) {
     var timer = setTimeout(function () { el.hidden = false; }, 1500);
     return function () { clearTimeout(timer); el.hidden = true; };
@@ -220,7 +221,7 @@
     } catch (e) { return iso.slice(0, 10); }
   }
 
-  /* ---------- Passo 1: codice ---------- */
+  /* ---------- Étape 1 : code ---------- */
 
   codeForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -269,13 +270,13 @@
     buildAllRows();
     hideErrors();
 
-    // Lingua dell'invito, se l'ospite non ne ha scelta una
+    // Langue de l'invitation, si l'invité n'en a pas choisi une
     if (!langChosenByUser() && state.guest.lang && state.guest.lang !== current) setLang(state.guest.lang);
 
     go("part1", $("hello"));
   }
 
-  /* ---------- Righe per persona ---------- */
+  /* ---------- Lignes par personne ---------- */
 
   function canBringPlus() { return state.guest.names.length === 1; }
 
@@ -284,7 +285,7 @@
   function buildAllRows() {
     buildRows("rows-sun", "sun");
     buildRows("rows-mon", "mon");
-    // il +1 segnato domenica risponde per il civile con la sua riga
+    // le +1 coché pour dimanche répond pour le civil avec sa propre ligne
     if (state.plus.where === "sun") {
       $("rows-mon").appendChild(makeRow("mon", state.ans.length, plusName(),
         function () { return state.plus.mon; },
@@ -317,7 +318,7 @@
     var label = document.createElement("span");
     label.className = "person-name";
     label.id = part + "-name-" + i;
-    label.textContent = name; // textContent: i nomi non vengono mai interpretati come HTML
+    label.textContent = name; // textContent : les noms ne sont jamais interprétés comme du HTML
 
     var group = document.createElement("div");
     group.className = "choice";
@@ -344,7 +345,7 @@
       group.appendChild(opt);
     });
 
-    // messaggio per questa persona, riempito da render()
+    // message pour cette personne, rempli par render()
     var feedback = document.createElement("p");
     feedback.className = "feedback";
     feedback.id = part + "-fb-" + i;
@@ -362,7 +363,7 @@
   ["sun", "mon"].forEach(function (part) {
     $("plus-on-" + part).addEventListener("change", function () {
       if (this.checked) {
-        // segnato domenica: viene domenica; se era già segnato per il civile, resta sì anche al civile
+        // coché pour dimanche : il vient dimanche ; s'il était déjà coché pour le civil, il reste « oui » au civil aussi
         state.plus.mon = part === "sun" ? (state.plus.where === "mon" ? true : null) : true;
         state.plus.where = part;
       } else {
@@ -381,8 +382,8 @@
     });
   });
 
-  // Il +1 si può segnare solo se l'invitato viene a quell'evento; prima il tick è chiaro e bloccato.
-  // Se l'invitato passa a "no", il tick si toglie (il nome resta, nel caso ci ripensi).
+  // Le +1 ne peut être coché que si l'invité vient à cet événement ; avant, la case est pâle et bloquée.
+  // Si l'invité passe à « non », la case se décoche (le nom reste, au cas où il changerait d'avis).
   function syncPlus() {
     if (!canBringPlus()) return;
     var guest = state.ans[0];
@@ -399,7 +400,7 @@
     if (changed) buildAllRows();
   }
 
-  // true (e mostra l'errore) se il +1 è segnato in questa parte ma manca il nome
+  // true (et affiche l'erreur) si le +1 est coché dans cette partie mais que son nom manque
   function plusNameMissing(part) {
     if (state.plus.where !== part || state.plus.name.trim()) return false;
     $("err-plus-" + part).hidden = false;
@@ -415,7 +416,7 @@
     ["err-sun", "err-mon", "err-plus-sun", "err-plus-mon", "send-error"].forEach(function (id) { $(id).hidden = true; });
   }
 
-  /* ---------- Navigazione tra i passi ---------- */
+  /* ---------- Navigation entre les étapes ---------- */
 
   function go(step, focusEl) {
     state.step = step;
@@ -450,7 +451,7 @@
 
   $("edit-btn").addEventListener("click", function () { go("part1", $("hello")); });
 
-  /* ---------- Invio ---------- */
+  /* ---------- Envoi ---------- */
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -492,7 +493,7 @@
       .then(function () { hideWait(); buttons.forEach(function (b) { setBusy(b, false, "send"); }); });
   });
 
-  /* ---------- Testi che dipendono dall'invito e dalle risposte ---------- */
+  /* ---------- Textes qui dépendent de l'invitation et des réponses ---------- */
 
   function showFeedback(el, key) {
     if (!el) return;
@@ -515,42 +516,42 @@
     syncPlus();
 
     $("q1").textContent = t("q1", n);
-    // con il +1 segnato domenica, la domanda sul civile passa al plurale
+    // avec le +1 coché pour dimanche, la question sur le civil passe au pluriel
     $("q2").textContent = t("q2", n + (state.plus.where === "sun" ? 1 : 0));
 
-    // nome del +1 nella sua riga del civile, aggiornato se lo si cambia
+    // nom du +1 sur sa ligne du civil, mis à jour si on le change
     var plusLabel = $("mon-name-" + state.ans.length);
     if (plusLabel) plusLabel.textContent = plusName();
 
-    // Messaggio sotto ogni persona, secondo la sua risposta
+    // Message sous chaque personne, selon sa réponse
     state.ans.forEach(function (a, i) {
-      // Parte 1: sì → "Evviva!", no → "Perché?? 🤌🏼"
+      // Partie 1 : oui → « Youpi ! », non → « Pourquoi ?? 🤌🏼 »
       showFeedback($("sun-fb-" + i), a.sun === null ? null : a.sun ? "sunYes" : "sunNo");
-      // Parte 2: combinazione di domenica e civile (come nel modulo Tally)
+      // Partie 2 : combinaison dimanche + civil (comme dans le formulaire Tally)
       var monKey = null;
       if (civil && a.mon !== null && a.sun !== null) {
         monKey = a.sun && a.mon ? "msgBoth" : a.sun ? "msgSundayOnly" : a.mon ? "msgMondayOnly" : "msgNone";
       }
       showFeedback($("mon-fb-" + i), monKey);
     });
-    // il +1 segnato domenica viene domenica: "che bello" oppure "solo domenica"
+    // le +1 coché pour dimanche vient dimanche : « génial » ou « seulement dimanche »
     if (state.plus.where === "sun") {
       var pm = state.plus.mon;
       showFeedback($("mon-fb-" + state.ans.length), pm === null ? null : pm ? "msgBoth" : "msgSundayOnly");
     }
 
-    // Parte 1: "Avanti" se c'è la Parte 2, altrimenti "Invia"
+    // Partie 1 : « Suivant » s'il y a une Partie 2, sinon « Envoyer »
     $("next-btn").hidden = !civil;
     $("send-btn-1").hidden = civil;
 
-    // Grazie
+    // Merci
     var anyoneComing = any("sun", true) || any("mon", true);
     $("thanks-title").textContent = t("thanksTitle", n);
     $("thanks-body").textContent = t(anyoneComing ? "thanksBody" : "thanksBodyNone", n);
   }
 
   /* =========================================================
-     Avvio
+     Démarrage
      ========================================================= */
 
   if (isDemo) {
@@ -567,7 +568,7 @@
 
   setLang(initialLang());
 
-  // Link personale: …/?code=LIMONE-4K7
+  // Lien personnel : …/?code=CITRON-4K7
   var urlCode = new URLSearchParams(location.search).get("code");
   if (urlCode) {
     codeInput.value = urlCode;

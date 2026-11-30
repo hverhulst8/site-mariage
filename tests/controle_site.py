@@ -296,6 +296,7 @@ def form_checks(browser):
     page.click('.langs [data-lang="fr"]')
     check(homes == {"fr": "BE", "en": "GB"}, "pays de départ de l'adresse selon la langue" + ("" if homes == {"fr": "BE", "en": "GB"} else f" ({homes})"))
     check(page.locator("#country option").count() >= 30, "menu des pays : Europe et Royaume-Uni")
+    page.select_option("#country", "IT")  # la suite essaie une adresse italienne (codes postaux à 5 chiffres)
 
     page.fill("#zip", "19032")
     sent.clear()

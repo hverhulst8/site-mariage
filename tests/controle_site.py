@@ -158,10 +158,26 @@ def fake_google(context, guest=None, sent=None):
     context.route(re.compile(r"^https?://"), handle)
 
 
+# Adresse Google fictive, utilisée tant que js/config.js est vide (mode test) : sans adresse, le site
+# n'enverrait rien et les contrôles du formulaire et du RSVP ne verraient aucune requête.
+# Le faux réseau ci-dessus l'intercepte comme une vraie : rien ne sort de l'ordinateur.
+FAKE_ENDPOINT = "https://script.google.com/macros/s/FAUX-POUR-LES-CONTROLES/exec"
+FORCE_ENDPOINT_JS = """(() => {
+    let cfg;
+    Object.defineProperty(window, 'RSVP_CONFIG', {
+        configurable: true,
+        get: () => cfg,
+        set: v => { cfg = Object.assign({}, v, { endpoint: (v && v.endpoint) || '%s' }); }
+    });
+})();""" % FAKE_ENDPOINT
+
+
 def open_page(browser, html, lang, size=(1280, 900), **fake):
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.set_default_timeout(10000)
     fake_google(context, **fake)
+    if not PRODUCTION_ENDPOINT:
+        context.add_init_script(FORCE_ENDPOINT_JS)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

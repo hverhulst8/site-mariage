@@ -33,7 +33,7 @@ BASE_LANG = "fr"  # la langue de référence : chaque texte doit exister aussi d
 # js/config.js doit contenir exactement celle-ci. Tant que vous n'avez pas encore votre Sheet,
 # elle reste vide ("") : le site est alors en mode test. Quand vous aurez publié votre script
 # (apps-script/GUIDE.md), mettez la même adresse ici et dans js/config.js.
-SITE_DOMAIN = "marauxethenri2027.fr"  # le domaine du site (fichier CNAME, lu par GitHub Pages)
+SITE_DOMAIN = "margauxethenri2027.fr"  # le domaine du site (fichier CNAME, lu par GitHub Pages)
 PRODUCTION_ENDPOINT = ""
 SIZES = {"ordinateur": (1280, 900), "téléphone": (390, 844)}
 

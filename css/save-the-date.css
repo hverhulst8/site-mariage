@@ -41,10 +41,10 @@ html { scroll-padding-top: 88px; }
 .std-event h3 { font-style: italic; font-size: 28px; line-height: 1.15; margin: 2px 0 4px; }
 .std-event .facts { font-size: 15px; }
 
-/* événements annexes du samedi : côte à côte, sous la fête */
+/* le brunch du lendemain, sous la fête du samedi */
 .std-before { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .std-before-note { margin: 0 0 10px; font-style: italic; color: var(--navy-soft); line-height: 1.5; }
-.std-before-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.std-before-events { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 320px; gap: 16px; }
 .std-mini {
   display: flex; flex-direction: column; gap: 4px;
   background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px;
@@ -53,7 +53,7 @@ html { scroll-padding-top: 88px; }
 .std-mini .facts { font-size: 15px; margin: 0; }
 .std-mini .map-link { padding-bottom: 0; }
 
-/* la phrase sous la fête du dimanche */
+/* la phrase sous la fête du samedi */
 .std-joy { margin: 4px 0 0; line-height: 1.6; }
 
 /* colonne de droite : le NB pour les invités, puis le formulaire */

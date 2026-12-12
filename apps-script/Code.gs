@@ -1,5 +1,5 @@
 /* =========================================================
-   Max & Alice · Lerici 2027 — RSVP
+   Henri & Margaux · Sébeville 2027 — RSVP
    Script à coller dans le Google Sheet (Extensions → Apps Script).
    Guide pas à pas : apps-script/GUIDE.md
    ========================================================= */
@@ -48,7 +48,7 @@ var CONTACT_WINDOW_SECONDS = 600;
 // CONFIRM_CC = une adresse toujours en copie (par ex. celle de votre partenaire), ou '' pour aucune copie.
 // Gmail permet environ 100 destinataires par jour, et la copie compte : ceux qui ne partent pas
 // restent « ⏳ » et s'envoient avec 💍 Mariage → Envoyer les e-mails de confirmation manquants.
-var CONFIRM_SENDER_NAME = 'Alice & Max';
+var CONFIRM_SENDER_NAME = 'Margaux & Henri';
 var CONFIRM_CC = '';
 var CONFIRM_PENDING = '⏳ à envoyer';
 var SITE_URL = 'https://margauxethenri2027.fr';
@@ -410,22 +410,22 @@ function contactLimitReached_() {
 // Textes de l'e-mail, dans la langue choisie sur le site. {name} = les noms écrits dans le formulaire.
 var CONFIRM_TEXTS = {
   fr: {
-    subject: 'Alice & Max · Nous avons bien reçu vos coordonnées',
+    subject: 'Margaux & Henri · Nous avons bien reçu vos coordonnées',
     hello: 'Bonjour {name},',
     intro: 'merci ! Nous avons bien reçu vos coordonnées :',
     names: 'Noms', email: 'E-mail', phones: 'Portables', address: 'Adresse',
-    date: 'Notez la date : dimanche 19 septembre 2027 à Lerici (Golfe des Poètes).',
+    date: 'Notez la date : samedi 10 juillet 2027 à Sébeville (Normandie).',
     notRsvp: 'Cet e-mail ne confirme pas votre présence : dans les prochains mois, vous recevrez une invitation personnalisée à cette adresse.',
     spam: 'Pour être sûrs de la recevoir, ajoutez cette adresse à vos contacts. Si vous avez trouvé cet e-mail dans les spams ou les promotions, marquez-le comme « Non spam » ou déplacez-le dans votre boîte de réception.',
     fix: 'Quelque chose ne va pas ? Vous pouvez corriger vos données sur le site, depuis le même appareil, ou répondre à cet e-mail :',
     bye: 'À bientôt !'
   },
   en: {
-    subject: "Alice & Max · We've received your details",
+    subject: "Margaux & Henri · We've received your details",
     hello: 'Hi {name},',
     intro: "thank you! We've received your details:",
     names: 'Names', email: 'Email', phones: 'Mobiles', address: 'Address',
-    date: 'Save the date: Sunday 19 September 2027 in Lerici (Gulf of Poets).',
+    date: 'Save the date: Saturday 10 July 2027 in Sébeville (Normandy).',
     notRsvp: "This email doesn't confirm your attendance: in the coming months you'll receive a personal invitation at this address.",
     spam: "To make sure you get it, add this address to your contacts. If you found this email in spam or promotions, mark it as \"Not spam\" or move it to your inbox.",
     fix: 'Something not right? You can correct your details on the website, from the same device, or just reply to this email:',
@@ -492,7 +492,7 @@ function confirmMessage_(to, cc, contact) {
   var body = [
     hello, '', T.intro, ''
   ].concat(rows.map(function (r) { return r[0] + ': ' + r[1]; })).concat(['',
-    T.date, '', T.notRsvp, '', T.spam, '', T.fix, SITE_URL, '', T.bye, 'Alice & Max'
+    T.date, '', T.notRsvp, '', T.spam, '', T.fix, SITE_URL, '', T.bye, 'Margaux & Henri'
   ]).join('\n');
 
   var p = function (s) { return '<p style="margin:0 0 14px">' + s + '</p>'; };
@@ -504,7 +504,7 @@ function confirmMessage_(to, cc, contact) {
     }).join('') + '</table>' +
     p('<strong>' + escapeHtml_(T.date) + '</strong>') + p(escapeHtml_(T.notRsvp)) + p(escapeHtml_(T.spam)) +
     p(escapeHtml_(T.fix) + ' <a href="' + SITE_URL + '">' + SITE_URL.replace('https://', '') + '</a>') +
-    p(escapeHtml_(T.bye) + '<br>Alice &amp; Max') + '</div>';
+    p(escapeHtml_(T.bye) + '<br>Margaux &amp; Henri') + '</div>';
 
   var message = { to: to.join(','), name: CONFIRM_SENDER_NAME, subject: T.subject, body: body, htmlBody: html };
   if (cc) message.cc = cc;

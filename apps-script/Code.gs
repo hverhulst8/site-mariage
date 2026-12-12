@@ -51,7 +51,7 @@ var CONTACT_WINDOW_SECONDS = 600;
 var CONFIRM_SENDER_NAME = 'Alice & Max';
 var CONFIRM_CC = '';
 var CONFIRM_PENDING = '⏳ à envoyer';
-var SITE_URL = 'https://marauxethenri2027.fr';
+var SITE_URL = 'https://margauxethenri2027.fr';
 
 var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invités au civil (oui / non)', 'Notes (privées)'];
 // Dans le code, « monday » désigne le mariage civil (nom resté de l'époque où il avait lieu un lundi : il est maintenant le samedi 18/9).

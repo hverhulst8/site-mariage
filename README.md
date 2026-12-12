@@ -17,7 +17,7 @@ Programme actuel (celui d'Alice & Max) :
 | Photos et aquarelles | `assets/img/` (garder les mêmes noms, ou changer les chemins dans le HTML et `css/style.css`) |
 | Adresse de votre Google Sheet | `js/config.js` **et** `PRODUCTION_ENDPOINT` dans `tests/controle_site.py` (vides pour l'instant = mode test) |
 | Nom de l'expéditeur, copie et textes des e-mails de confirmation | en haut de `apps-script/Code.gs` (`CONFIRM_SENDER_NAME`, `CONFIRM_CC`, `CONFIRM_TEXTS`) |
-| Domaine | fichier `CNAME`, `SITE_DOMAIN` dans `tests/controle_site.py`, `SITE_URL` dans `Code.gs` (`marauxethenri2027.fr`) |
+| Domaine | fichier `CNAME`, `SITE_DOMAIN` dans `tests/controle_site.py`, `SITE_URL` dans `Code.gs` (`margauxethenri2027.fr`) |
 | Lien « Le code sur GitHub » du pied de page | `index.html` et `site-complet.html` |
 
 
@@ -161,7 +161,7 @@ Avec un dépôt **privé**, GitHub Pages demande un compte payant (GitHub Pro).
 
 ### Domaine personnalisé
 
-Le fichier `CNAME` à la racine du dépôt indique à GitHub Pages quel domaine utiliser. Il contient `marauxethenri2027.fr`. Pour changer de domaine, modifiez-le en même temps que `SITE_DOMAIN` dans `tests/controle_site.py` et `SITE_URL` dans `Code.gs`.
+Le fichier `CNAME` à la racine du dépôt indique à GitHub Pages quel domaine utiliser. Il contient `margauxethenri2027.fr`. Pour changer de domaine, modifiez-le en même temps que `SITE_DOMAIN` dans `tests/controle_site.py` et `SITE_URL` dans `Code.gs`.
 Pensez à activer le renouvellement automatique du domaine : sinon quelqu'un d'autre pourrait le racheter, et les liens déjà envoyés mèneraient chez lui.
 
 Pour le brancher, **dans cet ordre** :

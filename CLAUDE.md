@@ -31,7 +31,7 @@ Lire aussi README.md et apps-script/GUIDE.md.
 - But : d'abord le RSVP, puis ajouter des informations au fur et à mesure (voyage, hébergement…).
 - Langues : français (par défaut) et anglais. L'italien du site d'origine a été retiré. Chaque nouveau texte doit exister dans les deux langues.
 - Code, commentaires, documentation, noms d'onglets et de colonnes du Sheet : en français.
-- Hébergement : GitHub Pages (branche `main`, racine) ou Cloudflare Pages / Netlify si le dépôt reste privé. Le fichier `CNAME` (contrôlé par `SITE_DOMAIN` dans `tests/controle_site.py`) contient le domaine de l'utilisateur, `marauxethenri2027.fr` (aussi `SITE_URL` dans `Code.gs`).
+- Hébergement : GitHub Pages (branche `main`, racine) ou Cloudflare Pages / Netlify si le dépôt reste privé. Le fichier `CNAME` (contrôlé par `SITE_DOMAIN` dans `tests/controle_site.py`) contient le domaine de l'utilisateur, `margauxethenri2027.fr` (aussi `SITE_URL` dans `Code.gs`).
   Le site est servi depuis la racine du domaine : chemins toujours relatifs.
   `staticwebapp.config.json` est un reste d'une ancienne idée Azure et peut être supprimé.
 - Style « Citrons » (méditerranéen et élégant). Palette et polices dans `css/style.css` `:root`.

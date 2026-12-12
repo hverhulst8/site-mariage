@@ -69,7 +69,7 @@ js/config.js               adresse du script Google (vide = mode test)
 js/i18n.js                 TOUS les textes du site complet, en français et en anglais
 js/main.js                 changement de langue + logique du RSVP
 assets/img/                aquarelles optimisées pour le web
-assets/favicon.svg
+assets/huitre.jpg          favicon
 apps-script/Code.gs        script à coller dans le Google Sheet
 apps-script/GUIDE.md       guide pas à pas pour brancher le Sheet
 tests/controle_site.py     contrôles automatiques (GitHub les lance à chaque Pull Request)

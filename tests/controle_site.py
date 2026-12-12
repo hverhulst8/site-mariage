@@ -589,7 +589,7 @@ def mail_checks(browser):
     check(r["header"] == "E-mail de confirmation", "l'onglet Contacts déjà existant reçoit la colonne « E-mail de confirmation »")
     check(r["first"].get("mail") == "sent" and m.get("to") == "v@x.it,m@x.it" and "cc" not in m,
           "nouveau contact : un e-mail aux deux adresses, sans copie (CONFIRM_CC vide)")
-    check(m.get("name") == "Alice & Max" and "coordonnées" in m.get("subject", ""), "expéditeur « Alice & Max », texte dans la langue du site (fr)")
+    check(m.get("name") == "Margaux & Henri" and "coordonnées" in m.get("subject", ""), "expéditeur « Margaux & Henri », texte dans la langue du site (fr)")
     check("&lt;b&gt;Rossi&lt;/b&gt;" in m.get("htmlBody", "") and "<b>Rossi" not in m.get("htmlBody", ""),
           "dans l'e-mail, les noms écrits par les invités ne deviennent pas du HTML")
     check("spam" in m.get("body", "") and SITE_DOMAIN in m.get("body", ""), "l'e-mail parle des spams et renvoie au site")

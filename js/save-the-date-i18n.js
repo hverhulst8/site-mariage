@@ -15,28 +15,26 @@ window.STD_TRANSLATIONS = {
   fr: {
     /* Ouverture */
     kicker: "Save the date",
-    place: "Lerici · Golfe des Poètes",
+    place: "Sébeville · Normandie",
     joyText: "Nous serions ravis de vous avoir avec nous pour célébrer ce jour, nous avons hâte !",
     nbLabel: "NB :",
     nbText: "remplir ce formulaire ne confirme pas officiellement votre présence : il nous sert seulement à recueillir vos coordonnées et à vous faire noter la date dans votre agenda. Vous recevrez une invitation personnalisée dans les prochains mois, vous avez encore le temps d'y réfléchir !",
-    altPhoto: "Alice et Max qui rient ensemble, elle tient une coupe de mousseux",
+    altPhoto: "Margaux et Henri qui rient ensemble, elle tient une coupe de mousseux",
 
-    /* Programme : la fête du dimanche, puis les événements annexes du samedi */
+    /* Programme : la fête du samedi (civil + réception), puis le brunch du lendemain */
     eventsTitle: "Programme",
     labelWhen: "Quand",
     labelPlace: "Lieu",
-    mapLink: "Ouvrir dans Google Maps",
-    ev1Day: "Dimanche 19 septembre 2027",
+    ev1Day: "Samedi 10 juillet 2027",
     ev1Title: "Cérémonie symbolique et réception",
-    ev1When: "De l'après-midi jusque tard dans la nuit",
-    beforeDay: "Samedi 18 septembre 2027 · La veille",
-    beforeNote: "Pour ceux qui seront déjà sur place : deux moments en plus, avant la fête du dimanche.",
-    ev2Title: "Mariage civil",
-    ev2When: "Samedi 18, matin",
-    ev3Title: "Apéritif de bienvenue",
-    ev3When: "Samedi 18, soir",
-    ev3Place: "À définir",
-    altVilla: "Aquarelle de la Villa Marigola et de son jardin à l'italienne, vus d'en haut",
+    ev1When: "Du début d'après-midi jusque tard dans la nuit",
+    civilNote: "Précédée du mariage civil, en petit comité, le matin même, à Sébeville.",
+    beforeDay: "Dimanche 11 juillet 2027 · Le lendemain",
+    beforeNote: "Pour ceux qui seront encore sur place : un brunch pour prolonger la fête.",
+    brunchTitle: "Brunch",
+    brunchWhen: "Horaire à définir",
+    brunchPlace: "À définir",
+    altVilla: "Aquarelle du Château de Sébeville, vu d'en haut",
 
     /* Formulaire */
     formTitle: "Vos coordonnées",
@@ -97,34 +95,32 @@ window.STD_TRANSLATIONS = {
     editBtn: "Modifier les coordonnées",
 
     /* Pied de page */
-    footer: "Avec amour, Alice & Max",
-    credits: "Réalisé par Alice et Max avec l'aide de Claude",
+    footer: "Avec amour, Margaux & Henri",
+    credits: "Réalisé par Margaux et Henri avec l'aide de Claude",
     sourceLink: "Le code sur GitHub"
   },
 
   en: {
     kicker: "Save the date",
-    place: "Lerici · Gulf of Poets",
+    place: "Sébeville · Normandy",
     joyText: "We would be delighted to have you with us to celebrate this day, we can't wait!",
     nbLabel: "NB:",
     nbText: "filling in this form does not officially confirm your attendance: we only need it to collect your contact details and to let you mark the date in your calendar. You'll receive a personal invitation in the coming months, so there's still plenty of time to think about it!",
-    altPhoto: "Alice and Max laughing together, she is holding a glass of sparkling wine",
+    altPhoto: "Margaux and Henri laughing together, she is holding a glass of sparkling wine",
 
     eventsTitle: "Schedule",
     labelWhen: "When",
     labelPlace: "Location",
-    mapLink: "Open in Google Maps",
-    ev1Day: "Sunday, 19 September 2027",
+    ev1Day: "Saturday, 10 July 2027",
     ev1Title: "Symbolic ceremony & reception",
-    ev1When: "From the afternoon until late at night",
-    beforeDay: "Saturday, 18 September 2027 · The day before",
-    beforeNote: "For those already in the area: two extra moments before Sunday's celebration.",
-    ev2Title: "Civil wedding",
-    ev2When: "Saturday 18, morning",
-    ev3Title: "Welcome drinks",
-    ev3When: "Saturday 18, evening",
-    ev3Place: "To be confirmed",
-    altVilla: "Watercolour of Villa Marigola and its Italian garden, seen from above",
+    ev1When: "From the early afternoon until late at night",
+    civilNote: "Preceded by the civil wedding, in a small group, that same morning, in Sébeville.",
+    beforeDay: "Sunday, 11 July 2027 · The day after",
+    beforeNote: "For those still around: a brunch to extend the celebration.",
+    brunchTitle: "Brunch",
+    brunchWhen: "Time to be confirmed",
+    brunchPlace: "To be confirmed",
+    altVilla: "Watercolour of the Château de Sébeville, seen from above",
 
     formTitle: "Your details",
     intro: "The proper invitation will follow later. In the meantime, leave us your details so we know where to send it.",
@@ -181,8 +177,8 @@ window.STD_TRANSLATIONS = {
     editHint: "Something not right? You can correct your details whenever you like.",
     editBtn: "Edit details",
 
-    footer: "With love, Alice & Max",
-    credits: "Made by Alice and Max with help from Claude",
+    footer: "With love, Margaux & Henri",
+    credits: "Made by Margaux and Henri with help from Claude",
     sourceLink: "The code on GitHub"
   }
 };

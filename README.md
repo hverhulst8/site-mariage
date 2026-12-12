@@ -1,12 +1,12 @@
 # Site de mariage · save the date + RSVP
 
 Site de mariage avec les informations pour les invités et un RSVP personnalisé, en français (langue par défaut) et en anglais.
-Il est adapté du site d'Alice & Max ([abiolchi/matrimonio-sito](https://github.com/abiolchi/matrimonio-sito)) : les textes, les dates, les lieux et les photos sont encore les leurs, à remplacer par les vôtres (voir « À personnaliser » ci-dessous).
+Il est adapté du site d'Alice & Max ([abiolchi/matrimonio-sito](https://github.com/abiolchi/matrimonio-sito)) : la save the date (`index.html`) a déjà les noms et le programme de Margaux & Henri ; le site complet (`site-complet.html`, caché) a encore les textes, dates, lieux et photos d'Alice & Max, à remplacer par les vôtres (voir « À personnaliser » ci-dessous).
 Le style est « Citrons » : crème, bleu mer, accent jaune citron, polices Cormorant Garamond et Jost, aquarelles de Lerici.
 
-Programme actuel (celui d'Alice & Max) :
-- **Samedi 18/9 :** mariage civil à Lerici / Tellaro (matin) et apéritif de bienvenue (soir)
-- **Dimanche 19/9 :** cérémonie symbolique et réception, Villa Marigola, de l'après-midi jusque tard dans la nuit
+Programme actuel de la save the date (Margaux & Henri) :
+- **Samedi 10/7 :** mariage civil à Sébeville (matin) puis cérémonie symbolique et réception, Château de Sébeville, du début d'après-midi jusque tard dans la nuit
+- **Dimanche 11/7 :** brunch pour ceux qui seront encore sur place (lendemain, horaire et lieu à définir)
 
 
 ## À personnaliser
@@ -178,7 +178,8 @@ L'ancienne adresse `<utilisateur>.github.io/<dépôt>/` redirige toute seule ver
 
 ## À faire
 
-- [ ] Remplacer le contenu d'Alice & Max par le vôtre (voir « À personnaliser »)
+- [x] Save the date (`index.html`) : noms, dates et lieux de Margaux & Henri
+- [ ] Site complet (`site-complet.html`, caché) : remplacer le contenu d'Alice & Max par le vôtre (voir « À personnaliser »)
 - [ ] Brancher votre Google Sheet (`apps-script/GUIDE.md`) et mettre son adresse dans `js/config.js` et `tests/controle_site.py`
 - [ ] Donner l'autorisation pour les e-mails (menu **M'envoyer les e-mails de confirmation de test**) et publier une **nouvelle version** du déploiement
 - [ ] Au moment du RSVP : revenir au site complet (voir ci-dessus), relier coordonnées et invitations avec **💍 Mariage → Vérifier les contacts** (`apps-script/GUIDE.md`) et envoyer à chaque contact son lien personnel

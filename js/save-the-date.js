@@ -1,13 +1,13 @@
 /* =========================================================
-   Logica della pagina "Save the date": cambio lingua + modulo contatti
+   Logique de la page « Save the date » : changement de langue + formulaire de coordonnées
 
-   1. l'ospite scrive nomi, email e cellulare (più una seconda email e un secondo
-      cellulare facoltativi, per l'altra persona della coppia, e l'indirizzo di casa facoltativo)
-   2. i numeri vengono controllati e salvati in formato internazionale (+32470123456)
-   3. invio al Google Sheet (scheda "Contatti"), oppure finto invio in modalità di prova
-   4. "Grazie" con il riepilogo di cosa è stato salvato; i dati restano anche in questo
-      browser, così a una visita successiva si vede il riepilogo e si può correggerlo
-   Il modulo si compila una volta per invito (singolo, coppia o famiglia).
+   1. l'invité écrit ses noms, son e-mail et son portable (plus un deuxième e-mail et un deuxième
+      portable facultatifs, pour l'autre personne du couple, et l'adresse postale facultative)
+   2. les numéros sont vérifiés et enregistrés au format international (+32470123456)
+   3. envoi au Google Sheet (onglet « Contacts »), ou faux envoi en mode test
+   4. « Merci » avec le récapitulatif de ce qui a été enregistré ; les données restent aussi dans
+      ce navigateur, pour qu'à la visite suivante on voie le récapitulatif et qu'on puisse le corriger
+   Le formulaire se remplit une fois par invitation (personne seule, couple ou famille).
    ========================================================= */
 
 (function () {
@@ -15,14 +15,14 @@
 
   var T = window.STD_TRANSLATIONS;
   var CFG = window.RSVP_CONFIG || {};
-  var LANGS = ["it", "fr", "en"];
-  var DEFAULT_LANG = "it";
+  var LANGS = ["fr", "en"];
+  var DEFAULT_LANG = "fr";
   var current = DEFAULT_LANG;
 
   var $ = function (id) { return document.getElementById(id); };
 
   /* =========================================================
-     Lingua (stessa logica del sito completo)
+     Langue (même logique que le site complet)
      ========================================================= */
 
   function t(key) {
@@ -52,7 +52,7 @@
   }
 
   function initialLang() {
-    // 1) ?lang=fr nell'indirizzo  2) scelta precedente  3) lingua del browser  4) italiano
+    // 1) ?lang=en dans l'adresse  2) choix précédent  3) langue du navigateur  4) français
     var fromUrl = new URLSearchParams(location.search).get("lang");
     if (fromUrl && LANGS.indexOf(fromUrl) !== -1) return fromUrl;
     try {
@@ -68,13 +68,13 @@
   });
 
   /* =========================================================
-     Prefissi e controllo dei numeri
+     Indicatifs et vérification des numéros
      ========================================================= */
 
-  // trunk = cifra nazionale da togliere davanti al numero (0 in Belgio, Francia…; 1 negli USA).
-  // re = come deve essere il numero nazionale, senza prefisso internazionale.
+  // trunk = chiffre national à retirer devant le numéro (0 en Belgique, en France… ; 1 aux États-Unis).
+  // re = forme attendue du numéro national, sans l'indicatif international.
   var COUNTRIES = [
-    { id: "IT", flag: "🇮🇹", dial: "39", trunk: "",  re: /^(3\d{8,9}|0\d{5,10})$/ }, // in Italia lo 0 resta
+    { id: "IT", flag: "🇮🇹", dial: "39", trunk: "",  re: /^(3\d{8,9}|0\d{5,10})$/ }, // en Italie, le 0 reste
     { id: "BE", flag: "🇧🇪", dial: "32", trunk: "0", re: /^(4\d{8}|[1-9]\d{7})$/ },
     { id: "FR", flag: "🇫🇷", dial: "33", trunk: "0", re: /^[1-9]\d{8}$/ },
     { id: "UK", flag: "🇬🇧", dial: "44", trunk: "0", re: /^[1-9]\d{8,9}$/ },
@@ -86,12 +86,12 @@
   var BY_ID = {};
   COUNTRIES.forEach(function (c) { BY_ID[c.id] = c; });
 
-  // Prefisso iniziale secondo la lingua della pagina
-  var LANG_COUNTRY = { it: "IT", fr: "BE", en: "UK" };
-  function startCountry() { return LANG_COUNTRY[current] || "IT"; }
+  // Indicatif de départ selon la langue de la page
+  var LANG_COUNTRY = { fr: "BE", en: "UK" };
+  function startCountry() { return LANG_COUNTRY[current] || LANG_COUNTRY[DEFAULT_LANG]; }
 
-  // Restituisce { empty } | { error, country } | { value: "+32470123456", country }.
-  // country è il paese letto da un numero che inizia con + o 00 (per aggiornare il menu).
+  // Renvoie { empty } | { error, country } | { value: "+32470123456", country }.
+  // country est le pays lu dans un numéro qui commence par + ou 00 (pour mettre le menu à jour).
   function parsePhone(raw, countryId) {
     var s = String(raw || "").replace(/[\s\-.()\/]/g, "");
     if (!s) return { empty: true };
@@ -111,11 +111,11 @@
     return { value: "+" + c.dial + s, country: fromNumber };
   }
 
-  /* ---------- Menu dei prefissi ---------- */
+  /* ---------- Menus des indicatifs ---------- */
 
   var PHONES = ["1", "2"];
-  // menu scelti dall'ospite (o dal +… di un numero): il secondo, finché non è scelto,
-  // segue il primo, e il primo segue la lingua della pagina
+  // menus choisis par l'invité (ou par le +… d'un numéro) : tant qu'il n'est pas choisi, le deuxième
+  // suit le premier, et le premier suit la langue de la page
   var touched = { "1": false, "2": false };
 
   function fillSelects() {
@@ -137,8 +137,8 @@
     $("country").value = LANG_HOME[current];
   }
 
-  // cambiando lingua, il prefisso cambia solo se l'ospite non l'ha scelto e non ha ancora scritto il numero
-  // (lo stesso per il paese dell'indirizzo)
+  // quand on change de langue, l'indicatif ne change que si l'invité ne l'a pas choisi et n'a pas encore écrit
+  // son numéro (pareil pour le pays de l'adresse)
   function followLang() {
     if (!countryTouched && !addressStarted()) $("country").value = LANG_HOME[current];
     if (touched["1"] || $("phone1").value.trim() || !$("cc1").options.length) return;
@@ -160,17 +160,17 @@
     $("cc" + n).addEventListener("change", function () {
       touched[n] = true;
       if (n === "1") followFirst();
-      // con un numero già scritto, lo ricontrolla col nuovo prefisso
+      // si un numéro est déjà écrit, on le revérifie avec le nouvel indicatif
       PHONES.forEach(function (m) { if ($("phone" + m).value.trim()) check("phone" + m); });
     });
   });
 
   /* =========================================================
-     Indirizzo di casa (facoltativo): paesi europei + Regno Unito
+     Adresse postale (facultative) : pays européens + Royaume-Uni
      ========================================================= */
 
-  // Formato del CAP di ogni paese (in maiuscolo, con gli spazi ridotti a uno).
-  // I codici sono quelli ISO: gli stessi di COUNTRY_NAMES_IT in apps-script/Code.gs.
+  // Format du code postal de chaque pays (en majuscules, espaces réduits à un seul).
+  // Les codes sont les codes ISO : les mêmes que COUNTRY_NAMES_FR dans apps-script/Code.gs.
   var ZIP_FORMATS = {
     AD: /^AD ?\d{3}$/, AT: /^\d{4}$/, BE: /^\d{4}$/, BG: /^\d{4}$/, CH: /^\d{4}$/, CY: /^\d{4}$/,
     CZ: /^\d{3} ?\d{2}$/, DE: /^\d{5}$/, DK: /^\d{4}$/, EE: /^\d{5}$/, ES: /^\d{5}$/, FI: /^\d{5}$/,
@@ -180,8 +180,8 @@
     NL: /^\d{4} ?[A-Z]{2}$/, NO: /^\d{4}$/, PL: /^\d{2}-\d{3}$/, PT: /^\d{4}-\d{3}$/, RO: /^\d{6}$/,
     SE: /^\d{3} ?\d{2}$/, SI: /^(SI-)?\d{4}$/, SK: /^\d{3} ?\d{2}$/, SM: /^4789\d$/, VA: /^00120$/
   };
-  var ZIP_OPTIONAL = { IE: true }; // in Irlanda non tutti conoscono il proprio Eircode
-  var LANG_HOME = { it: "IT", fr: "BE", en: "GB" };
+  var ZIP_OPTIONAL = { IE: true }; // en Irlande, tout le monde ne connaît pas son Eircode
+  var LANG_HOME = { fr: "BE", en: "GB" };
   var ADDRESS_FIELDS = ["street", "street2", "zip", "city"];
   var countryTouched = false;
 
@@ -191,7 +191,7 @@
     try { return new Intl.DisplayNames([current], { type: "region" }).of(code) || code; } catch (e) { return code; }
   }
 
-  // il menu dei paesi, in ordine alfabetico nella lingua della pagina (tiene il paese scelto)
+  // le menu des pays, par ordre alphabétique dans la langue de la page (garde le pays choisi)
   function fillCountries() {
     var sel = $("country");
     var keep = sel.value;
@@ -216,7 +216,7 @@
   });
 
   /* =========================================================
-     Controllo dei campi
+     Vérification des champs
      ========================================================= */
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -235,7 +235,7 @@
     }
   }
 
-  // true se il campo va bene; altrimenti mostra l'errore sotto il campo
+  // true si le champ est correct ; sinon, affiche l'erreur sous le champ
   function check(id) {
     var value = $(id).value.trim();
     var key = null;
@@ -244,9 +244,9 @@
     } else if (id === "email") {
       key = !value ? "errEmailEmpty" : EMAIL_RE.test(value) ? null : "errEmail";
     } else if (id === "email2") {
-      key = !value || EMAIL_RE.test(value) ? null : "errEmail"; // facoltativa
+      key = !value || EMAIL_RE.test(value) ? null : "errEmail"; // facultatif
     } else if (id === "street" || id === "city") {
-      // l'indirizzo è facoltativo: si controlla solo se l'ospite ha cominciato a scriverlo
+      // l'adresse est facultative : on ne la vérifie que si l'invité a commencé à l'écrire
       key = value || !addressStarted() ? null : id === "street" ? "errStreet" : "errCity";
     } else if (id === "zip") {
       var country = $("country").value;
@@ -263,18 +263,18 @@
   }
 
   FIELDS.forEach(function (id) {
-    // al blur si controlla solo un campo già compilato: quelli vuoti si segnalano all'invio
+    // en quittant un champ, on ne vérifie que s'il est rempli : les champs vides sont signalés à l'envoi
     $(id).addEventListener("blur", function () { if (this.value.trim()) check(id); });
     $(id).addEventListener("input", function () { setError(id, null); });
   });
 
   /* =========================================================
-     Invio: Google Sheet oppure modalità di prova
+     Envoi : Google Sheet ou mode test
      ========================================================= */
 
   function remoteApi(url) {
-    // lo script Google si spegne dopo qualche minuto: una richiesta "sveglia" in anticipo
-    // (al massimo una ogni 3 minuti) evita all'ospite 5–10 secondi di attesa all'invio
+    // le script Google s'endort après quelques minutes : une requête de « réveil » envoyée à l'avance
+    // (au plus une toutes les 3 minutes) évite à l'invité 5 à 10 secondes d'attente à l'envoi
     var lastWarm = 0;
     return {
       warm: function () {
@@ -283,8 +283,8 @@
         fetch(url).catch(function () {});
       },
       save: function (payload) {
-        // niente header Content-Type: così il browser non fa la richiesta "preflight",
-        // che Google Apps Script non supporta
+        // pas d'en-tête Content-Type : ainsi le navigateur ne fait pas de requête « preflight »,
+        // que Google Apps Script ne gère pas
         return fetch(url, { method: "POST", body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
       }
     };
@@ -305,7 +305,7 @@
     ["focusin", "click"].forEach(function (ev) { $("contact-form").addEventListener(ev, api.warm); });
   }
 
-  // Mostra "Un attimo…" se la risposta tarda più di 1,5 secondi; restituisce la funzione per nasconderlo
+  // Affiche « Un instant… » si la réponse tarde plus de 1,5 seconde ; renvoie la fonction qui le cache
   function slowNote(el) {
     var timer = setTimeout(function () { el.hidden = false; }, 1500);
     return function () { clearTimeout(timer); el.hidden = true; };
@@ -324,10 +324,10 @@
     el.hidden = false;
   }
 
-  /* ---------- Memoria su questo dispositivo ----------
-     Dopo un invio riuscito i dati restano anche nel browser (localStorage), così
-     tornando dallo stesso dispositivo l'ospite vede cosa ha già mandato e può correggerlo.
-     Su un altro dispositivo, o se il browser cancella i dati, il modulo riparte vuoto. */
+  /* ---------- Mémoire sur cet appareil ----------
+     Après un envoi réussi, les données restent aussi dans le navigateur (localStorage) : en revenant
+     depuis le même appareil, l'invité voit ce qu'il a déjà envoyé et peut le corriger.
+     Sur un autre appareil, ou si le navigateur efface ses données, le formulaire repart vide. */
 
   var STORE_KEY = "stdContact";
 
@@ -343,7 +343,7 @@
   }
 
   var saved = loadSaved(); // { name, email, email2, phones: [{ cc, number, value }], address: { street, street2, zip, city, country } | null, savedAt }
-  var view = "form";       // "form" | "thanks" (appena inviato) | "saved" (visita successiva)
+  var view = "form";       // "form" | "thanks" (tout juste envoyé) | "saved" (visite suivante)
 
   function show(next) {
     view = next;
@@ -353,7 +353,7 @@
     render();
   }
 
-  // riempie il modulo con i dati salvati, per correggerli
+  // remplit le formulaire avec les données enregistrées, pour les corriger
   function fillForm() {
     $("contact-form").reset();
     resetSelects();
@@ -379,8 +379,8 @@
     }
   }
 
-  // Dà il cursore a un elemento e lo porta a metà schermo: lasciato in cima,
-  // finirebbe sotto la banda fissa con le lingue
+  // Donne le curseur à un élément et l'amène au milieu de l'écran : laissé tout en haut,
+  // il finirait sous la barre fixe des langues
   function focusInView(el) {
     el.focus({ preventScroll: true });
     el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
@@ -415,13 +415,13 @@
     var name = $("name").value.trim();
     var email = $("email").value.trim();
     var email2 = $("email2").value.trim();
-    if (email2.toLowerCase() === email.toLowerCase()) email2 = ""; // la stessa email due volte: basta una
+    if (email2.toLowerCase() === email.toLowerCase()) email2 = ""; // le même e-mail deux fois : un seul suffit
     var address = addressStarted() ? {
       street: $("street").value.trim(), street2: $("street2").value.trim(),
       zip: normZip($("zip").value), city: $("city").value.trim(), country: $("country").value
     } : null;
     var payload = { action: "contact", name: name, email: email, email2: email2, phones: phones, address: address, lang: current, website: $("website").value };
-    // se da questo dispositivo era già stata mandata un'altra email, il foglio aggiorna quella riga
+    // si un autre e-mail avait déjà été envoyé depuis cet appareil, le Sheet met à jour cette ligne-là
     if (saved && saved.email.toLowerCase() !== email.toLowerCase()) payload.previousEmail = saved.email;
 
     var btn = $("send-btn");
@@ -443,7 +443,7 @@
       .then(function () { hideWait(); setBusy(btn, false, "send"); });
   });
 
-  /* ---------- Testi che dipendono dai dati salvati ---------- */
+  /* ---------- Textes qui dépendent des données enregistrées ---------- */
 
   function formatDate(iso) {
     try {
@@ -459,7 +459,7 @@
 
   function savedEmails() { return saved.email2 ? [saved.email, saved.email2] : [saved.email]; }
 
-  // righe una sotto l'altra (email, cellulari) nel riepilogo
+  // lignes les unes sous les autres (e-mails, portables) dans le récapitulatif
   function fillLines(box, lines) {
     box.textContent = "";
     lines.forEach(function (text) {
@@ -471,7 +471,7 @@
 
   function render() {
     if (view === "form" || !saved) return;
-    // textContent: nomi, email e numeri non vengono mai interpretati come HTML
+    // textContent : noms, e-mails et numéros ne sont jamais interprétés comme du HTML
     if (view === "thanks") {
       $("thanks-title").textContent = fill(t("thanksTitle"), { name: saved.name });
       $("thanks-body").textContent = fill(t("thanksBody"), { email: savedEmails().join(" " + t("and") + " ") });
@@ -488,12 +488,12 @@
   }
 
   /* =========================================================
-     Avvio
+     Démarrage
      ========================================================= */
 
   $("demo-note").hidden = !isDemo;
   fillSelects();
   setLang(initialLang());
   resetSelects();
-  if (saved) show("saved"); // già compilato da questo dispositivo: mostra cosa è stato salvato
+  if (saved) show("saved"); // déjà rempli depuis cet appareil : on montre ce qui a été enregistré
 })();

@@ -1,15 +1,16 @@
 """
-Controlli automatici del sito: li lancia GitHub a ogni Pull Request
-(.github/workflows/controllo-sito.yml). Se passano, la Pull Request si può unire.
+Contrôles automatiques du site : GitHub les lance à chaque Pull Request
+(.github/workflows/controle-site.yml). S'ils passent, la Pull Request peut être fusionnée.
 
-Il sito non ha un "build": qui lo si apre in un browser vero (Chromium, senza finestra)
-e si controlla che tutto funzioni. La rete verso Google è finta, quindi nessun dato
-arriva al foglio vero.
+Le site n'a pas de « build » : ici on l'ouvre dans un vrai navigateur (Chromium, sans fenêtre)
+et on vérifie que tout fonctionne. Le réseau vers Google est simulé, donc aucune donnée
+n'arrive dans le vrai Sheet.
 
-Per lanciarli in locale:
+Pour les lancer sur votre ordinateur :
     python3 -m venv .venv && .venv/bin/pip install playwright==1.48.0
     .venv/bin/playwright install chromium
-    .venv/bin/python tests/controlla_sito.py
+    .venv/bin/python tests/controle_site.py
+(sous Windows : .venv\Scripts\python au lieu de .venv/bin/python)
 """
 
 import json
@@ -23,17 +24,18 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = {
     "save the date": ("index.html", "STD_TRANSLATIONS"),
-    "sito completo": ("sito-completo.html", "TRANSLATIONS"),
+    "site complet": ("site-complet.html", "TRANSLATIONS"),
 }
-LANGS = ["it", "fr", "en"]
+LANGS = ["fr", "en"]
+BASE_LANG = "fr"  # la langue de référence : chaque texte doit exister aussi dans les autres
 
-# L'indirizzo del deployment VERO dello script Google (quello del foglio con i dati veri).
-# js/config.js deve contenere proprio questo: non vuoto (modalità di prova) e non quello
-# di una copia di prova del foglio. Se un giorno create apposta un NUOVO deployment
-# (nuovo indirizzo), aggiornatelo sia in js/config.js sia qui.
-SITE_DOMAIN = "alicemaxlerici.it"  # il dominio comprato da Alice e Max (file CNAME, letto da GitHub Pages)
-PRODUCTION_ENDPOINT = "https://script.google.com/macros/s/AKfycbxwLz1Hx73wcOQtGQdcCOK7nOjv7N1a4Jv9vuILEX0J4i_zeDZgBoY14-SGdWXNwSg/exec"
-SIZES = {"desktop": (1280, 900), "telefono": (390, 844)}
+# L'adresse du VRAI déploiement du script Google (celui du Sheet avec les vraies données).
+# js/config.js doit contenir exactement celle-ci. Tant que vous n'avez pas encore votre Sheet,
+# elle reste vide ("") : le site est alors en mode test. Quand vous aurez publié votre script
+# (apps-script/GUIDE.md), mettez la même adresse ici et dans js/config.js.
+SITE_DOMAIN = "marauxethenri2027.fr"  # le domaine du site (fichier CNAME, lu par GitHub Pages)
+PRODUCTION_ENDPOINT = ""
+SIZES = {"ordinateur": (1280, 900), "téléphone": (390, 844)}
 
 failures = []
 
@@ -50,11 +52,11 @@ def section(title):
 
 
 # =========================================================
-# 1. File citati e testi tradotti (senza browser)
+# 1. Fichiers cités et textes traduits (sans navigateur)
 # =========================================================
 
 class Refs(HTMLParser):
-    """Raccoglie i file locali citati e le chiavi data-i18n di una pagina."""
+    """Rassemble les fichiers locaux cités et les clés data-i18n d'une page."""
 
     def __init__(self):
         super().__init__()
@@ -72,68 +74,69 @@ class Refs(HTMLParser):
 
 
 def static_checks():
-    section("Indirizzo dello script Google (js/config.js)")
+    section("Adresse du script Google (js/config.js)")
     found = re.search(r'endpoint\s*:\s*"([^"]*)"', (ROOT / "js/config.js").read_text(encoding="utf-8"))
     endpoint = found.group(1) if found else None
     detail = ("" if endpoint == PRODUCTION_ENDPOINT else
-              " (non trovo «endpoint» nel file)" if endpoint is None else
-              " (è vuoto: il sito sarebbe in modalità di prova e non salverebbe niente)" if not endpoint else
-              " (c'è un altro indirizzo: è quello di una copia di prova del foglio?)")
-    check(endpoint == PRODUCTION_ENDPOINT, "js/config.js usa il deployment vero" + detail)
+              " (je ne trouve pas « endpoint » dans le fichier)" if endpoint is None else
+              " (elle est vide : le site serait en mode test et n'enregistrerait rien)" if not endpoint else
+              " (il y a une autre adresse : celle d'une copie de test du Sheet ?)")
+    check(endpoint == PRODUCTION_ENDPOINT, "js/config.js utilise le vrai déploiement" +
+          (" (vide pour l'instant : mode test)" if not PRODUCTION_ENDPOINT and endpoint == "" else "") + detail)
 
-    section("Dominio (file CNAME)")
+    section("Domaine (fichier CNAME)")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip() if (ROOT / "CNAME").exists() else None
-    check(cname == SITE_DOMAIN, f"CNAME contiene {SITE_DOMAIN}" + ("" if cname == SITE_DOMAIN else
-          " (il file manca: GitHub Pages smetterebbe di usare il dominio)" if cname is None else f" (c'è «{cname}»)"))
+    check(cname == SITE_DOMAIN, f"CNAME contient {SITE_DOMAIN}" + ("" if cname == SITE_DOMAIN else
+          " (le fichier manque : GitHub Pages cesserait d'utiliser le domaine)" if cname is None else f" (il y a « {cname} »)"))
 
-    section("Paesi dell'indirizzo")
+    section("Pays de l'adresse")
     site = set(re.findall(r"\b([A-Z]{2}): /", re.search(r"var ZIP_FORMATS = \{(.*?)\};", (ROOT / "js/save-the-date.js").read_text(encoding="utf-8"), re.S).group(1)))
-    script = set(re.findall(r"\b([A-Z]{2}): '", re.search(r"var COUNTRY_NAMES_IT = \{(.*?)\};", (ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"), re.S).group(1)))
-    check(site == script and "GB" in site and "IT" in site, f"sito e script accettano gli stessi {len(site)} paesi" +
-          ("" if site == script else f" (solo nel sito: {sorted(site - script)}, solo nello script: {sorted(script - site)})"))
+    script = set(re.findall(r"\b([A-Z]{2}): '", re.search(r"var COUNTRY_NAMES_FR = \{(.*?)\};", (ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"), re.S).group(1)))
+    check(site == script and "GB" in site and "FR" in site, f"le site et le script acceptent les mêmes {len(site)} pays" +
+          ("" if site == script else f" (seulement dans le site : {sorted(site - script)}, seulement dans le script : {sorted(script - site)})"))
 
-    section("File citati")
+    section("Fichiers cités")
     for name, (page, _) in PAGES.items():
         refs = Refs()
         refs.feed((ROOT / page).read_text(encoding="utf-8"))
         missing = sorted(f for f in refs.files if f and not (ROOT / f).exists())
-        check(not missing, f"{page}: tutti i file citati esistono" + (f" (mancano: {', '.join(missing)})" if missing else ""))
+        check(not missing, f"{page} : tous les fichiers cités existent" + (f" (manquent : {', '.join(missing)})" if missing else ""))
         PAGES[name] = PAGES[name] + (refs.keys,)
 
     for css in sorted((ROOT / "css").glob("*.css")):
         urls = re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", css.read_text(encoding="utf-8"))
         missing = [u for u in urls if not u.startswith(("http", "data:")) and not (css.parent / u).resolve().exists()]
-        check(not missing, f"css/{css.name}: tutte le immagini citate esistono" + (f" (mancano: {', '.join(missing)})" if missing else ""))
+        check(not missing, f"css/{css.name} : toutes les images citées existent" + (f" (manquent : {', '.join(missing)})" if missing else ""))
 
 
 def translation_checks(browser):
-    section("Traduzioni")
+    section("Traductions")
     page = browser.new_page()
     for name, (html, var, keys) in PAGES.items():
         script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js"}[var]
         page.set_content("<!doctype html><title>t</title>")
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
-        check(sorted(data) == sorted(LANGS), f"{script}: ci sono le tre lingue")
-        base = set(data["it"])
-        for lang in ["fr", "en"]:
+        check(sorted(data) == sorted(LANGS), f"{script} : il y a les langues {', '.join(LANGS)}")
+        base = set(data[BASE_LANG])
+        for lang in [l for l in LANGS if l != BASE_LANG]:
             other = set(data[lang])
-            # le chiavi "_one" (versione per una persona) possono mancare: si usa quella normale
+            # les clés "_one" (version pour une personne) peuvent manquer : on utilise alors la clé normale
             missing = sorted(k for k in base - other if not k.endswith("_one"))
-            extra = sorted(other - base)
-            check(not missing, f"{script}: in {lang} ci sono tutti i testi dell'italiano" + (f" (mancano: {', '.join(missing)})" if missing else ""))
-            check(not extra, f"{script}: in {lang} non ci sono testi in più" + (f" ({', '.join(extra)})" if extra else ""))
+            extra = sorted(k for k in other - base if not k.endswith("_one"))
+            check(not missing, f"{script} : en {lang}, il y a tous les textes du français" + (f" (manquent : {', '.join(missing)})" if missing else ""))
+            check(not extra, f"{script} : en {lang}, il n'y a pas de textes en plus" + (f" ({', '.join(extra)})" if extra else ""))
         unknown = sorted(k for k in keys if k not in base)
-        check(not unknown, f"{html}: ogni data-i18n ha il suo testo" + (f" (sconosciute: {', '.join(unknown)})" if unknown else ""))
+        check(not unknown, f"{html} : chaque data-i18n a son texte" + (f" (inconnues : {', '.join(unknown)})" if unknown else ""))
     page.close()
 
 
 # =========================================================
-# 2. Pagine nel browser: lingue, telefono, errori
+# 2. Pages dans le navigateur : langues, téléphone, erreurs
 # =========================================================
 
 def fake_google(context, guest=None, sent=None):
-    """La rete esterna è finta: Google Fonts vuoto, script Google che risponde sempre ok."""
+    """Le réseau externe est simulé : Google Fonts vide, script Google qui répond toujours ok."""
 
     def handle(route):
         req = route.request
@@ -155,10 +158,26 @@ def fake_google(context, guest=None, sent=None):
     context.route(re.compile(r"^https?://"), handle)
 
 
+# Adresse Google fictive, utilisée tant que js/config.js est vide (mode test) : sans adresse, le site
+# n'enverrait rien et les contrôles du formulaire et du RSVP ne verraient aucune requête.
+# Le faux réseau ci-dessus l'intercepte comme une vraie : rien ne sort de l'ordinateur.
+FAKE_ENDPOINT = "https://script.google.com/macros/s/FAUX-POUR-LES-CONTROLES/exec"
+FORCE_ENDPOINT_JS = """(() => {
+    let cfg;
+    Object.defineProperty(window, 'RSVP_CONFIG', {
+        configurable: true,
+        get: () => cfg,
+        set: v => { cfg = Object.assign({}, v, { endpoint: (v && v.endpoint) || '%s' }); }
+    });
+})();""" % FAKE_ENDPOINT
+
+
 def open_page(browser, html, lang, size=(1280, 900), **fake):
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.set_default_timeout(10000)
     fake_google(context, **fake)
+    if not PRODUCTION_ENDPOINT:
+        context.add_init_script(FORCE_ENDPOINT_JS)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -170,28 +189,28 @@ def open_page(browser, html, lang, size=(1280, 900), **fake):
 
 def page_checks(browser):
     for name, (html, _var, _keys) in PAGES.items():
-        section(f"Pagina: {name} ({html})")
+        section(f"Page : {name} ({html})")
         for lang in LANGS:
             for size_name, size in SIZES.items():
                 context, page, errors = open_page(browser, html, lang, size)
                 where = f"{lang}, {size_name}"
-                check(page.evaluate("document.documentElement.lang") == lang, f"[{where}] si apre in {lang}")
+                check(page.evaluate("document.documentElement.lang") == lang, f"[{where}] s'ouvre en {lang}")
                 empty = page.evaluate("""() => [...document.querySelectorAll('[data-i18n]')]
                     .filter(el => !el.closest('[hidden]') && !el.textContent.trim() && !el.classList.contains('error'))
                     .map(el => el.dataset.i18n)""")
-                check(not empty, f"[{where}] nessun testo vuoto" + (f" ({', '.join(empty)})" if empty else ""))
+                check(not empty, f"[{where}] aucun texte vide" + (f" ({', '.join(empty)})" if empty else ""))
                 broken = page.evaluate("""async () => {
                     const imgs = [...document.images];
                     imgs.forEach(i => i.loading = 'eager');
                     await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
                     return imgs.filter(i => !i.naturalWidth).map(i => i.getAttribute('src'));
                 }""")
-                check(not broken, f"[{where}] tutte le immagini si caricano" + (f" ({', '.join(broken)})" if broken else ""))
-                if size_name == "telefono":
+                check(not broken, f"[{where}] toutes les images se chargent" + (f" ({', '.join(broken)})" if broken else ""))
+                if size_name == "téléphone":
                     wide = page.evaluate("document.documentElement.scrollWidth")
-                    check(wide <= size[0], f"[{where}] niente scroll orizzontale (larghezza {wide}px)")
+                    check(wide <= size[0], f"[{where}] pas de défilement horizontal (largeur {wide}px)")
                 if html == "index.html":
-                    # la banda con le lingue resta in alto anche in fondo alla pagina, e si può cliccare
+                    # la barre des langues reste en haut même en bas de la page, et on peut cliquer dessus
                     reachable = page.evaluate("""() => {
                         document.documentElement.style.scrollBehavior = 'auto';
                         window.scrollTo(0, document.documentElement.scrollHeight);
@@ -199,17 +218,17 @@ def page_checks(browser):
                         const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
                         return window.scrollY > 0 && b.top >= 0 && b.bottom <= 100 && !!hit && !!hit.closest('.langs');
                     }""")
-                    check(reachable, f"[{where}] in fondo alla pagina le lingue sono ancora visibili in alto")
-                check(not errors, f"[{where}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+                    check(reachable, f"[{where}] en bas de la page, les langues sont toujours visibles en haut")
+                check(not errors, f"[{where}] aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
                 context.close()
 
 
 # =========================================================
-# 3. Modulo della save the date
+# 3. Formulaire de la save the date
 # =========================================================
 
 PHONE_CASES = [
-    # (prefisso scelto, numero scritto, risultato atteso oppure None se va rifiutato)
+    # (indicatif choisi, numéro écrit, résultat attendu, ou None s'il doit être refusé)
     ("IT", "333 1234567", "+393331234567"),
     ("IT", "+32 (0)470 12 34 56", "+32470123456"),
     ("FR", "06 12 34 56 78", "+33612345678"),
@@ -223,8 +242,8 @@ PHONE_CASES = [
 
 
 def under_bar(page, element_id):
-    """True se l'elemento (dopo lo scorrimento della pagina) è nascosto sotto la banda fissa o fuori schermo."""
-    page.wait_for_timeout(900)  # lo scorrimento è morbido
+    """True si l'élément (après le défilement de la page) est caché sous la barre fixe ou hors de l'écran."""
+    page.wait_for_timeout(900)  # le défilement est progressif
     return page.evaluate("""id => {
         const bar = document.querySelector('.std-bar').getBoundingClientRect();
         const el = document.getElementById(id).getBoundingClientRect();
@@ -233,21 +252,21 @@ def under_bar(page, element_id):
 
 
 def form_checks(browser):
-    section("Save the date: modulo contatti")
+    section("Save the date : formulaire de coordonnées")
     sent = []
-    context, page, errors = open_page(browser, "index.html", "it", sent=sent)
+    context, page, errors = open_page(browser, "index.html", "fr", sent=sent)
 
     page.click("#send-btn")
-    check(page.evaluate("document.activeElement.id") == "name", "modulo vuoto: il cursore va sul primo campo")
-    check(not under_bar(page, "name"), "modulo vuoto: il campo col cursore non finisce sotto la banda in alto")
-    check(page.is_visible("#phone1-error"), "modulo vuoto: errore sul cellulare")
-    check(not sent, "modulo vuoto: non viene inviato niente")
+    check(page.evaluate("document.activeElement.id") == "name", "formulaire vide : le curseur va sur le premier champ")
+    check(not under_bar(page, "name"), "formulaire vide : le champ avec le curseur ne finit pas sous la barre du haut")
+    check(page.is_visible("#phone1-error"), "formulaire vide : erreur sur le portable")
+    check(not sent, "formulaire vide : rien n'est envoyé")
 
-    expected = {"it": "IT", "fr": "BE", "en": "UK"}
+    expected = {"fr": "BE", "en": "UK"}
     for lang, cc in expected.items():
         page.click(f'.langs [data-lang="{lang}"]')
-        check(page.input_value("#cc1") == cc, f"prefisso iniziale in {lang}: {cc}")
-    page.click('.langs [data-lang="it"]')
+        check(page.input_value("#cc1") == cc, f"indicatif de départ en {lang} : {cc}")
+    page.click('.langs [data-lang="fr"]')
 
     page.fill("#name", "Vanessa e Marco Rossi")
     page.fill("#email", "vanessa@example.com")
@@ -260,11 +279,11 @@ def form_checks(browser):
         page.wait_for_timeout(400)
         if result:
             got = sent[0]["phones"][0] if sent else None
-            check(got == result, f"{cc} {number} → {result}" + ("" if got == result else f" (ottenuto {got})"))
+            check(got == result, f"{cc} {number} → {result}" + ("" if got == result else f" (obtenu {got})"))
             if sent:
                 page.click("#edit-btn")
         else:
-            check(not sent and page.is_visible("#phone1-error"), f"{cc} {number} → rifiutato con un errore")
+            check(not sent and page.is_visible("#phone1-error"), f"{cc} {number} → refusé avec une erreur")
 
     page.fill("#phone1", "")
     page.select_option("#cc1", "IT")
@@ -274,39 +293,40 @@ def form_checks(browser):
     for lang in LANGS:
         page.click(f'.langs [data-lang="{lang}"]')
         homes[lang] = page.input_value("#country")
-    page.click('.langs [data-lang="it"]')
-    check(homes == {"it": "IT", "fr": "BE", "en": "GB"}, "paese iniziale dell'indirizzo secondo la lingua" + ("" if homes["fr"] == "BE" else f" ({homes})"))
-    check(page.locator("#country option").count() >= 30, "menu dei paesi: Europa e Regno Unito")
+    page.click('.langs [data-lang="fr"]')
+    check(homes == {"fr": "BE", "en": "GB"}, "pays de départ de l'adresse selon la langue" + ("" if homes == {"fr": "BE", "en": "GB"} else f" ({homes})"))
+    check(page.locator("#country option").count() >= 30, "menu des pays : Europe et Royaume-Uni")
+    page.select_option("#country", "IT")  # la suite essaie une adresse italienne (codes postaux à 5 chiffres)
 
     page.fill("#zip", "19032")
     sent.clear()
     page.click("#send-btn")
     check(not sent and page.is_visible("#street-error") and page.is_visible("#city-error"),
-          "indirizzo cominciato a metà: chiede via e città, niente invio")
+          "adresse commencée à moitié : demande la rue et la ville, pas d'envoi")
     page.fill("#street", "Via dei Limoni 1")
     page.fill("#city", "Lerici")
     page.fill("#zip", "1903")
     page.click("#send-btn")
-    check(not sent and page.is_visible("#zip-error"), "CAP italiano di 4 cifre: errore")
+    check(not sent and page.is_visible("#zip-error"), "code postal italien à 4 chiffres : erreur")
     page.select_option("#country", "BE")
-    check(not page.is_visible("#zip-error"), "cambiando paese in Belgio, lo stesso CAP va bene")
+    check(not page.is_visible("#zip-error"), "en passant à la Belgique, le même code postal est accepté")
     page.select_option("#country", "GB")
     page.fill("#zip", "sw1a  1aa")
     page.click("#send-btn")
     page.wait_for_selector("#std-thanks:not([hidden])")
     addr = sent[-1].get("address") if sent else None
     check(addr == {"street": "Via dei Limoni 1", "street2": "", "zip": "SW1A 1AA", "city": "Lerici", "country": "GB"},
-          "indirizzo inviato pulito (CAP in maiuscolo)" + ("" if addr and addr.get("zip") == "SW1A 1AA" else f" ({addr})"))
-    check("SW1A 1AA Lerici" in page.inner_text("#sum-address"), "riepilogo: mostra l'indirizzo")
+          "adresse envoyée propre (code postal en majuscules)" + ("" if addr and addr.get("zip") == "SW1A 1AA" else f" ({addr})"))
+    check("SW1A 1AA Lerici" in page.inner_text("#sum-address"), "récapitulatif : affiche l'adresse")
     page.click("#edit-btn")
     check(page.input_value("#country") == "GB" and page.input_value("#street") == "Via dei Limoni 1",
-          "«Modifica i contatti» rimette l'indirizzo")
+          "« Modifier les coordonnées » remet l'adresse")
     for id in ("street", "zip", "city"):
         page.fill("#" + id, "")
     page.fill("#email2", "marco@")
     sent.clear()
     page.click("#send-btn")
-    check(not sent and page.is_visible("#email2-error"), "seconda email sbagliata: errore, niente invio")
+    check(not sent and page.is_visible("#email2-error"), "deuxième e-mail incorrect : erreur, pas d'envoi")
 
     page.fill("#email2", "marco@example.com")
     page.select_option("#cc2", "BE")
@@ -314,38 +334,38 @@ def form_checks(browser):
     page.click("#send-btn")
     page.wait_for_selector("#std-thanks:not([hidden])")
     payload = sent[-1] if sent else {}
-    check(payload.get("address") is None and not page.is_visible("#sum-address-row"), "senza indirizzo: niente indirizzo inviato né nel riepilogo")
+    check(payload.get("address") is None and not page.is_visible("#sum-address-row"), "sans adresse : aucune adresse envoyée ni dans le récapitulatif")
     check(payload.get("action") == "contact" and payload.get("email2") == "marco@example.com"
           and payload.get("phones") == ["+393331234567", "+32470123456"] and payload.get("website") == "",
-          "invio completo: dati giusti nel formato giusto")
-    check("marco@example.com" in page.inner_text("#thanks-body"), "grazie: mostra anche la seconda email")
-    check(page.is_visible(".mail-hint") and "spam" in page.inner_text(".mail-hint"), "grazie: avvisa della mail di conferma e dello spam")
+          "envoi complet : bonnes données au bon format")
+    check("marco@example.com" in page.inner_text("#thanks-body"), "merci : affiche aussi le deuxième e-mail")
+    check(page.is_visible(".mail-hint") and "spam" in page.inner_text(".mail-hint"), "merci : prévient de l'e-mail de confirmation et des spams")
 
     page.reload()
     page.wait_for_load_state("load")
     check(page.is_visible("#std-thanks") and not page.is_visible("#contact-form"),
-          "visita successiva dallo stesso dispositivo: mostra il riepilogo")
+          "visite suivante depuis le même appareil : affiche le récapitulatif")
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.click("#edit-btn")
-    check(page.input_value("#email2") == "marco@example.com", "«Modifica i contatti» riempie il modulo")
-    check(not under_bar(page, "name"), "«Modifica i contatti»: il primo campo non finisce sotto la banda in alto")
-    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    check(page.input_value("#email2") == "marco@example.com", "« Modifier les coordonnées » remplit le formulaire")
+    check(not under_bar(page, "name"), "« Modifier les coordonnées » : le premier champ ne finit pas sous la barre du haut")
+    check(not errors, "aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
     context.close()
 
 
 # =========================================================
-# 4. RSVP del sito completo, con un invitato finto
+# 4. RSVP du site complet, avec un invité fictif
 # =========================================================
 
 def rsvp_checks(browser):
-    section("Sito completo: RSVP")
-    guest = {"code": "PROVA-1", "names": ["Giulia", "Marco"], "lang": "it", "civil": True}
+    section("Site complet : RSVP")
+    guest = {"code": "TEST-1", "names": ["Giulia", "Marco"], "lang": "fr", "civil": True}
     sent = []
-    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=guest, sent=sent)
-    page.fill("#code", "PROVA-1")
+    context, page, errors = open_page(browser, "site-complet.html", "fr", guest=guest, sent=sent)
+    page.fill("#code", "TEST-1")
     page.click("#code-btn")
     page.wait_for_selector("#part1:not([hidden])")
-    check("Giulia" in page.inner_text("#hello"), "codice: saluta per nome")
+    check("Giulia" in page.inner_text("#hello"), "code : salue par le prénom")
     page.check('input[name="sun-0"][value="yes"]', force=True)
     page.check('input[name="sun-1"][value="yes"]', force=True)
     page.click("#next-btn")
@@ -356,13 +376,13 @@ def rsvp_checks(browser):
     page.wait_for_selector("#thanks:not([hidden])")
     people = sent[-1]["people"] if sent else []
     check([(p["name"], p["sunday"], p["monday"]) for p in people] == [("Giulia", True, True), ("Marco", True, False)],
-          "risposte inviate correttamente")
-    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+          "réponses envoyées correctement")
+    check(not errors, "aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
     context.close()
 
 
 # =========================================================
-# 5. Code.gs: si carica, e "Controlla i contatti" collega bene
+# 5. Code.gs : il se charge, et « Vérifier les contacts » relie correctement
 # =========================================================
 
 def apps_script_checks(browser):
@@ -372,10 +392,10 @@ def apps_script_checks(browser):
     try:
         page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
         loaded = page.evaluate("typeof linkContacts_ === 'function' && typeof doPost === 'function'")
-    except Exception as e:  # errore di sintassi
+    except Exception as e:  # erreur de syntaxe
         loaded = False
         print("    " + str(e).splitlines()[0])
-    if not check(loaded, "Code.gs si carica senza errori di sintassi"):
+    if not check(loaded, "Code.gs se charge sans erreur de syntaxe"):
         page.close()
         return
 
@@ -393,18 +413,18 @@ def apps_script_checks(browser):
         return r.contacts.map(c => [c.status, c.newCode]);
     }""")
     expected = [["green", "A"], ["green", "B"], ["green", "C"], ["yellow", ""], ["yellow", ""], ["yellow", ""], ["yellow", ""]]
-    labels = ["coppia Veronica e Matteo", "coppia Jessica e Matteo", "Matteo Neri (vince il cognome)",
-              "Giulia da sola (iscritti separatamente)", "Claire doppione 1", "Claire doppione 2", "codice inesistente"]
+    labels = ["couple Veronica et Matteo", "couple Jessica et Matteo", "Matteo Neri (le nom de famille l'emporte)",
+              "Giulia seule (inscrits séparément)", "Claire doublon 1", "Claire doublon 2", "code inexistant"]
     for label, got, want in zip(labels, result, expected):
-        check(got == want, f"Controlla i contatti: {label} → {want[0]}" + ("" if got == want else f" (ottenuto {got})"))
+        check(got == want, f"Vérifier les contacts : {label} → {want[0]}" + ("" if got == want else f" (obtenu {got})"))
     page.close()
 
 
 # =========================================================
-# 6. "Controlla i contatti" su un foglio finto
+# 6. « Vérifier les contacts » sur un faux Sheet
 # =========================================================
 
-# Una piccola imitazione di Google Sheets: solo quello che usa Code.gs nel controllo.
+# Une petite imitation de Google Sheets : seulement ce qu'utilise Code.gs pour la vérification.
 FAKE_SHEETS_JS = r"""
 window.makeSpreadsheet = function (tabs) {
   const sheets = {};
@@ -449,7 +469,7 @@ window.makeSpreadsheet = function (tabs) {
   window.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
   const cache = {};
   window.CacheService = { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) };
-  // Gmail finto: niente parte davvero, le mail restano in window.mails
+  // Faux Gmail : rien ne part vraiment, les e-mails restent dans window.mails
   window.mails = [];
   window.mailQuota = 100;
   window.MailApp = {
@@ -463,21 +483,21 @@ window.makeSpreadsheet = function (tabs) {
 
 
 def sheet_checks(browser):
-    section("«Controlla i contatti» su un foglio finto")
+    section("« Vérifier les contacts » sur un faux Sheet")
     page = browser.new_page()
     page.set_content("<!doctype html><title>t</title>")
     page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
     page.add_script_tag(content=FAKE_SHEETS_JS)
     r = page.evaluate("""() => {
         const H = CONTACT_HEADERS;
-        let n = 0;  // ogni riga con un cellulare diverso (i doppioni sono solo quelli voluti)
-        const row = (name, email, code) => [new Date(), name, email, '', "'+3933300000" + (n++), '', 'it', code || '', ''];
+        let n = 0;  // chaque ligne avec un portable différent (les seuls doublons sont ceux voulus)
+        const row = (name, email, code) => [new Date(), name, email, '', "'+3933300000" + (n++), '', 'fr', code || '', ''];
         const ss = makeSpreadsheet({
-            Contatti: [H, row('Veronica e Matteo Rossi', 'v@x.it'), row('Claire', 'c@x.fr'), row('claire', 'C@X.FR'), row('Pinco', 'p@x.it')],
-            Invitati: [GUEST_HEADERS, ['', 'Veronica; Matteo', 'it', 'sì', ''], ['', 'Claire', 'fr', 'no', 'nota nostra']]
+            [SHEET_CONTACTS]: [H, row('Veronica et Matteo Rossi', 'v@x.it'), row('Claire', 'c@x.fr'), row('claire', 'C@X.FR'), row('Pinco', 'p@x.it')],
+            [SHEET_GUESTS]: [GUEST_HEADERS, ['', 'Veronica; Matteo', 'fr', 'oui', ''], ['', 'Claire', 'fr', 'non', 'notre note']]
         });
-        const C = ss.sheets.Contatti, I = ss.sheets.Invitati;
-        C.notes['5,2'] = 'nota nostra';   // una nota vostra sul nome di Pinco: deve restare
+        const C = ss.sheets[SHEET_CONTACTS], I = ss.sheets[SHEET_GUESTS];
+        C.notes['5,2'] = 'notre note';   // une note à vous sur le nom de Pinco : elle doit rester
         checkContacts();
         const first = {
             code: C.data[1][7], inviteCode: I.data[1][0],
@@ -485,41 +505,41 @@ def sheet_checks(browser):
             note: C.notes['3,2'] || '', ourNote: C.notes['5,2'],
             email: I.data[1][5], alert: lastAlert
         };
-        // cancello tutti i contatti e rilancio
+        // je supprime tous les contacts et je relance
         C.data = [H];
         checkContacts();
         const leftBg = Object.keys(C.bg).filter(k => C.bg[k]).length + Object.keys(I.bg).filter(k => I.bg[k]).length;
         const leftNotes = Object.values(C.notes).filter(n => n && n.indexOf(CHECK_NOTE) === 0).length;
         const afterContacts = { leftBg, leftNotes, ourNote: C.notes['5,2'] };
-        // cancello anche gli inviti (restano solo le formule a destra) e rilancio
+        // je supprime aussi les invitations (il ne reste que les formules à droite) et je relance
         I.data = I.data.map((r, i) => i === 0 ? r : ['', '', '', '', ''].concat(r.slice(5)));
         checkContacts();
         const formulas = I.data.slice(1).filter(r => r.slice(5, 9).some(v => v)).length;
         return { first, afterContacts, formulas, alert: lastAlert };
     }""")
     f = r["first"]
-    check(f["code"] and f["code"] == f["inviteCode"], "la coppia riceve il codice del suo invito")
-    check(f["green"] == "#d9ead3" and f["yellow"] == "#fff2cc" and f["none"] is None, "colori: verde, giallo, nessuno")
-    check(f["note"].startswith("🔎") and "doppione" in f["note"], "il doppione ha la nota 🔎 col motivo")
-    check(f["ourNote"] == "nota nostra", "le vostre note restano")
-    check(f["email"].startswith("=IF(") and "Contatti!$C:$C" in f["email"], "in Invitati compaiono le formule delle email")
+    check(f["code"] and f["code"] == f["inviteCode"], "le couple reçoit le code de son invitation")
+    check(f["green"] == "#d9ead3" and f["yellow"] == "#fff2cc" and f["none"] is None, "couleurs : vert, jaune, aucune")
+    check(f["note"].startswith("🔎") and "doublon" in f["note"], "le doublon a la note 🔎 avec la raison")
+    check(f["ourNote"] == "notre note", "vos notes restent")
+    check(f["email"].startswith("=IF(") and "Contacts!$C:$C" in f["email"], "dans Invités apparaissent les formules des e-mails")
     a = r["afterContacts"]
-    check(a["leftBg"] == 0 and a["leftNotes"] == 0, "Contatti svuotato: il controllo toglie tutti i colori e le note 🔎")
-    check(a["ourNote"] == "nota nostra", "Contatti svuotato: le vostre note restano")
-    check(r["formulas"] == 0 and "vuota" in r["alert"], "Invitati svuotato: via anche le formule rimaste, e lo dice")
+    check(a["leftBg"] == 0 and a["leftNotes"] == 0, "Contacts vidé : la vérification retire toutes les couleurs et les notes 🔎")
+    check(a["ourNote"] == "notre note", "Contacts vidé : vos notes restent")
+    check(r["formulas"] == 0 and "vide" in r["alert"], "Invités vidé : les formules restantes partent aussi, et il le dit")
     page.close()
 
 
 def mail_checks(browser):
-    section("Mail di conferma (Gmail finto)")
+    section("E-mails de confirmation (faux Gmail)")
     page = browser.new_page()
     page.set_content("<!doctype html><title>t</title>")
     page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
     page.add_script_tag(content=FAKE_SHEETS_JS)
     r = page.evaluate("""() => {
-        const old = CONTACT_HEADERS.slice(0, 9);   // scheda creata prima delle mail di conferma
-        const ss = makeSpreadsheet({ Contatti: [old], Storico: [LOG_HEADERS] });
-        const C = ss.sheets.Contatti;
+        const old = CONTACT_HEADERS.slice(0, 9);   // onglet créé avant les e-mails de confirmation
+        const ss = makeSpreadsheet({ [SHEET_CONTACTS]: [old], [SHEET_LOG]: [LOG_HEADERS] });
+        const C = ss.sheets[SHEET_CONTACTS];
         const send = d => saveContact_(Object.assign({ phones: ['+393331234567'], lang: 'fr', website: '' }, d));
         const out = {};
 
@@ -536,8 +556,8 @@ def mail_checks(browser):
         out.cell3 = C.data[1][CONFIRM_COLUMN - 1];
         out.rows = C.getLastRow();
 
-        C.data[1][7] = 'LIMONE-4K7'; C.data[1][8] = 'nota nostra';
-        mailQuota = 1;  // Gmail ha finito il limite di oggi
+        C.data[1][7] = 'CITRON-4K7'; C.data[1][8] = 'notre note';
+        mailQuota = 0;  // Gmail a épuisé sa limite du jour
         out.noQuota = send({ name: 'Claire', email: 'c@x.fr', lang: 'xx' });
         out.cell4 = C.data[2][CONFIRM_COLUMN - 1];
         out.count4 = mails.length;
@@ -551,8 +571,8 @@ def mail_checks(browser):
         sendMissingConfirmations();
         out.alertAgain = lastAlert;
 
-        const withAddress = send({ name: 'Anna', email: 'a@x.it', lang: 'it',
-            address: { street: 'Via Roma 1', street2: 'Scala B', zip: '00184', city: 'Roma', country: 'IT' } });
+        const withAddress = send({ name: 'Anna', email: 'a@x.fr', lang: 'fr',
+            address: { street: '1 rue de la Paix', street2: 'Bâtiment B', zip: '01000', city: 'Bourg-en-Bresse', country: 'FR' } });
         const aRow = C.data[C.getLastRow() - 1];
         out.address = { ok: withAddress.ok, cols: aRow.slice(ADDRESS_COLUMN - 1, ADDRESS_COLUMN + 4), header: C.data[0][ADDRESS_COLUMN + 1],
                         body: (mails[mails.length - 1] || {}).body || '' };
@@ -560,49 +580,49 @@ def mail_checks(browser):
         out.noZip = send({ name: 'Y', email: 'y@x.it', address: { street: 'A', zip: '', city: 'B', country: 'IT' } });
         out.irish = send({ name: 'Z', email: 'z@x.ie', address: { street: 'A', zip: '', city: 'Dublin', country: 'IE' } });
 
-        MailApp.sendEmail = () => { throw new Error('Autorizzazione richiesta'); };
+        MailApp.sendEmail = () => { throw new Error('Autorisation requise'); };
         out.broken = send({ name: 'Pinco', email: 'p@x.it' });
-        out.log = ss.sheets.Storico.data.map(r => r[2]).join(' | ');
+        out.log = ss.sheets[SHEET_LOG].data.map(r => r[2]).join(' | ');
         return out;
     }""")
     m = r["mail"]
-    check(r["header"] == "Mail di conferma", "la scheda Contatti già esistente riceve la colonna «Mail di conferma»")
-    check(r["first"].get("mail") == "sent" and m.get("to") == "v@x.it,m@x.it" and m.get("cc") == "maxence.draguet@gmail.com",
-          "contatto nuovo: una mail a entrambe le email, con Max in copia")
-    check(m.get("name") == "Alice & Max" and "coordonnées" in m.get("subject", ""), "mittente «Alice & Max», testo nella lingua del sito (fr)")
+    check(r["header"] == "E-mail de confirmation", "l'onglet Contacts déjà existant reçoit la colonne « E-mail de confirmation »")
+    check(r["first"].get("mail") == "sent" and m.get("to") == "v@x.it,m@x.it" and "cc" not in m,
+          "nouveau contact : un e-mail aux deux adresses, sans copie (CONFIRM_CC vide)")
+    check(m.get("name") == "Alice & Max" and "coordonnées" in m.get("subject", ""), "expéditeur « Alice & Max », texte dans la langue du site (fr)")
     check("&lt;b&gt;Rossi&lt;/b&gt;" in m.get("htmlBody", "") and "<b>Rossi" not in m.get("htmlBody", ""),
-          "nella mail i nomi scritti dagli ospiti non diventano HTML")
-    check("spam" in m.get("body", "") and "alicemaxlerici.it" in m.get("body", ""), "la mail parla dello spam e porta al sito")
-    check(r["cell1"] == "✓ v@x.it, m@x.it", "nel foglio: a chi è partita la mail")
-    check(r["samePhone"].get("mail") == "none" and r["count2"] == 1, "cambia solo il cellulare: nessuna mail nuova")
-    check(r["changedTo"] == "vanessa@x.it" and r["rows"] == 2, "cambia l'email: mail solo al nuovo indirizzo, stessa riga")
-    check(r["cell3"] == "✓ vanessa@x.it, m@x.it", "dopo il cambio la cella elenca gli indirizzi attuali")
-    check(r["noQuota"].get("ok") and r["noQuota"].get("mail") == "pending" and r["count4"] == 2 and r["cell4"] == "⏳ da inviare",
-          "limite di Gmail finito: il contatto è salvato, la mail resta ⏳ da inviare")
-    check(r["cell5"] == "✓ c@x.fr" and r["late"].get("to") == "c@x.fr" and "Mandate 1" in r["alert"],
-          "menu «Invia le mail di conferma mancanti»: manda quella rimasta")
-    check("Ciao" in r["late"].get("body", ""), "lingua sconosciuta: mail in italiano")
-    check(r["ours"] == ["LIMONE-4K7", "nota nostra"], "le colonne «Codice invito» e «Note» restano vostre")
-    check("Nessuna" in r["alertAgain"], "rilanciando il menu non parte niente due volte")
-    check(r["broken"].get("ok") and r["broken"].get("mail") == "pending" and "non partita" in r["log"],
-          "Gmail dà errore: il contatto è salvato, l'errore finisce nello Storico")
+          "dans l'e-mail, les noms écrits par les invités ne deviennent pas du HTML")
+    check("spam" in m.get("body", "") and SITE_DOMAIN in m.get("body", ""), "l'e-mail parle des spams et renvoie au site")
+    check(r["cell1"] == "✓ v@x.it, m@x.it", "dans le Sheet : à qui l'e-mail est parti")
+    check(r["samePhone"].get("mail") == "none" and r["count2"] == 1, "seul le portable change : aucun nouvel e-mail")
+    check(r["changedTo"] == "vanessa@x.it" and r["rows"] == 2, "l'e-mail change : e-mail seulement à la nouvelle adresse, même ligne")
+    check(r["cell3"] == "✓ vanessa@x.it, m@x.it", "après le changement, la cellule liste les adresses actuelles")
+    check(r["noQuota"].get("ok") and r["noQuota"].get("mail") == "pending" and r["count4"] == 2 and r["cell4"] == "⏳ à envoyer",
+          "limite de Gmail épuisée : le contact est enregistré, l'e-mail reste ⏳ à envoyer")
+    check(r["cell5"] == "✓ c@x.fr" and r["late"].get("to") == "c@x.fr" and r["alert"].startswith("1 e-mail"),
+          "menu « Envoyer les e-mails de confirmation manquants » : envoie celui qui restait")
+    check("Bonjour" in r["late"].get("body", ""), "langue inconnue : e-mail en français")
+    check(r["ours"] == ["CITRON-4K7", "notre note"], "les colonnes « Code invitation » et « Notes » restent à vous")
+    check("Aucun" in r["alertAgain"], "en relançant le menu, rien ne part deux fois")
+    check(r["broken"].get("ok") and r["broken"].get("mail") == "pending" and "non parti" in r["log"],
+          "Gmail renvoie une erreur : le contact est enregistré, l'erreur finit dans l'Historique")
     a = r["address"]
-    check(a["ok"] and a["cols"] == ["Via Roma 1", "Scala B", "'00184", "Roma", "Italia"] and a["header"] == "CAP",
-          "indirizzo nelle colonne K–O, CAP come testo (00184 resta 00184)" + ("" if a["cols"][2] == "'00184" else f" ({a['cols']})"))
-    check("Via Roma 1, Scala B, 00184 Roma, Italia" in a["body"], "la mail di conferma riporta l'indirizzo")
-    check(r["badCountry"].get("error") == "invalid" and r["noZip"].get("error") == "invalid", "paese fuori lista o CAP mancante: rifiutati")
-    check(r["irish"].get("ok"), "Irlanda: il CAP (Eircode) può mancare")
+    check(a["ok"] and a["cols"] == ["1 rue de la Paix", "Bâtiment B", "'01000", "Bourg-en-Bresse", "France"] and a["header"] == "Code postal",
+          "adresse dans les colonnes K–O, code postal en texte (01000 reste 01000)" + ("" if a["cols"][2] == "'01000" else f" ({a['cols']})"))
+    check("1 rue de la Paix, Bâtiment B, 01000 Bourg-en-Bresse, France" in a["body"], "l'e-mail de confirmation reprend l'adresse")
+    check(r["badCountry"].get("error") == "invalid" and r["noZip"].get("error") == "invalid", "pays hors liste ou code postal manquant : refusés")
+    check(r["irish"].get("ok"), "Irlande : le code postal (Eircode) peut manquer")
     page.close()
 
 
 # =========================================================
 
 def run(part, *args):
-    """Lancia un gruppo di controlli; se si blocca, lo segna come fallito e si passa al successivo."""
+    """Lance un groupe de contrôles ; s'il plante, on le marque comme échoué et on passe au suivant."""
     try:
         part(*args)
     except Exception as e:
-        check(False, f"{part.__name__}: si è bloccato ({str(e).splitlines()[0][:160]})")
+        check(False, f"{part.__name__} : a planté ({str(e).splitlines()[0][:160]})")
 
 
 def main():
@@ -615,9 +635,9 @@ def main():
 
     print()
     if failures:
-        print(f"✗ {len(failures)} controlli non passati.")
+        print(f"✗ {len(failures)} contrôle(s) en échec.")
         sys.exit(1)
-    print("✓ Tutti i controlli passati: la Pull Request si può unire.")
+    print("✓ Tous les contrôles sont passés : la Pull Request peut être fusionnée.")
 
 
 if __name__ == "__main__":

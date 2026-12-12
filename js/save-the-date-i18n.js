@@ -1,108 +1,19 @@
 /* =========================================================
-   TESTI DELLA PAGINA "SAVE THE DATE" in italiano, francese e inglese.
+   TEXTES DE LA PAGE « SAVE THE DATE » en français et en anglais.
 
-   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in index.html
-     (oppure viene usata da js/save-the-date.js).
-   - data-i18n-alt → testo alternativo di un'immagine,
-     data-i18n-aria → aria-label (es. il menu del prefisso).
-   - Una chiave nuova va aggiunta in TUTTE e tre le lingue.
-   - {name}, {email} e {date} vengono sostituiti automaticamente
-     ({email} può essere "a@x.it e b@y.it": le due email unite con la parola "and").
-   - Il modulo si compila una volta per invito (singolo, coppia o famiglia).
+   - Chaque clé correspond à un élément avec data-i18n="clé" dans index.html
+     (ou est utilisée par js/save-the-date.js).
+   - data-i18n-alt → texte alternatif d'une image,
+     data-i18n-aria → aria-label (par ex. le menu de l'indicatif).
+   - Une nouvelle clé doit être ajoutée dans LES DEUX langues.
+   - {name}, {email} et {date} sont remplacés automatiquement
+     ({email} peut valoir « a@x.fr et b@y.fr » : les deux e-mails reliés par le texte de la clé « and »).
+   - Le formulaire se remplit une fois par invitation (personne seule, couple ou famille).
    ========================================================= */
 
 window.STD_TRANSLATIONS = {
-  it: {
-    /* Apertura */
-    kicker: "Save the date",
-    place: "Lerici · Golfo dei Poeti",
-    joyText: "Saremmo felicissimi di avervi con noi a festeggiare questo giorno, non vediamo l'ora!",
-    nbLabel: "NB:",
-    nbText: "compilare questo modulo non conferma ufficialmente la vostra presenza: ci serve solo per raccogliere i vostri contatti e per farvi segnare la data sul calendario. Riceverete un invito personalizzato nei prossimi mesi, avete ancora tempo per pensarci!",
-    altPhoto: "Alice e Max che ridono insieme, lei con un calice di spumante in mano",
-
-    /* Programma: la festa di domenica, poi gli eventi collaterali del sabato */
-    eventsTitle: "Programma",
-    labelWhen: "Quando",
-    labelPlace: "Luogo",
-    mapLink: "Apri su Google Maps",
-    ev1Day: "Domenica 19 settembre 2027",
-    ev1Title: "Cerimonia simbolica e ricevimento",
-    ev1When: "Dal pomeriggio fino a tarda notte",
-    beforeDay: "Sabato 18 settembre 2027 · Il giorno prima",
-    beforeNote: "Per chi è già in zona: due momenti in più, prima della festa di domenica.",
-    ev2Title: "Matrimonio civile",
-    ev2When: "Sabato 18, mattina",
-    ev3Title: "Aperitivo di benvenuto",
-    ev3When: "Sabato 18, sera",
-    ev3Place: "Da definire",
-    altVilla: "Acquerello di Villa Marigola e del suo giardino all'italiana, visti dall'alto",
-
-    /* Modulo */
-    formTitle: "I vostri contatti",
-    intro: "L'invito vero e proprio arriverà più avanti. Intanto lasciateci i vostri contatti, così sappiamo dove mandarvelo.",
-    nameLabel: "I vostri nomi",
-    nameHelp: "Il tuo nome e cognome, oppure quelli di entrambi se siete in coppia (es. Vanessa e Marco, Vanessa e Marco Rossi oppure Vanessa Bianchi e Marco Rossi, come preferite).",
-    emailLabel: "Email",
-    emailHelp: "Più avanti vi manderemo qui un link personale per confermare la presenza. Potrete rispondere e cambiare la risposta quando volete.",
-    phoneLabel: "Cellulare (WhatsApp)",
-    phoneHelp: "Lo useremo solo per mandarvi messaggi dell'ultimo minuto su WhatsApp il giorno del matrimonio.",
-    ccLabel: "Prefisso del paese",
-    optLegend: "Se siete in coppia (facoltativo)",
-    addrLegend: "Indirizzo di casa (facoltativo)",
-    streetLabel: "Via e numero civico",
-    street2Label: "Scala, interno, presso… (facoltativo)",
-    zipLabel: "CAP",
-    cityLabel: "Città",
-    countryLabel: "Paese",
-    email2Label: "Seconda email",
-    email2Help: "Se volete ricevere entrambi le nostre email.",
-    phone2Label: "Secondo cellulare (WhatsApp)",
-    phone2Help: "Se volete ricevere entrambi i messaggi del giorno del matrimonio.",
-    privacy: "Useremo questi dati solo per organizzare il matrimonio.",
-    send: "Invia",
-    sending: "Invio in corso…",
-    cancelEdit: "Annulla",
-    slowWait: "Un attimo, ci vuole qualche secondo…",
-    demoNote: "Modalità di prova: i dati non vengono inviati a nessuno.",
-
-    /* Errori */
-    errName: "Scrivi almeno un nome e cognome.",
-    errEmailEmpty: "Scrivi un indirizzo email.",
-    errEmail: "Questo indirizzo email non sembra corretto.",
-    errPhoneEmpty: "Scrivi un numero di cellulare.",
-    errStreet: "Scrivi la via e il numero civico.",
-    errZip: "Scrivi il CAP.",
-    errZipFormat: "Questo CAP non sembra giusto per il paese scelto.",
-    errCity: "Scrivi la città.",
-    errPhone: "Questo numero non sembra valido per il prefisso scelto. Controlla le cifre e il paese.",
-    errPhoneCountry: "Non conosciamo questo prefisso. Scegli il paese dal menu oppure scrivici direttamente.",
-    errNetwork: "Problema di connessione. Riprova tra poco.",
-    errSend: "Qualcosa è andato storto. Riprova tra poco.",
-    errBusy: "In questo momento riceviamo troppe richieste. Riprova tra qualche minuto.",
-
-    /* Grazie / contatti già salvati */
-    thanksTitle: "Grazie, {name}!",
-    thanksBody: "Abbiamo salvato i vostri contatti. Più avanti vi scriveremo a {email} con il link per confermare la presenza.",
-    mailHint: "Vi abbiamo mandato una mail di conferma. Non la trovate? Guardate nello spam o nelle promozioni e segnatela come «Non è spam»: così vi arriverà anche l'invito.",
-    savedTitle: "Bentornati!",
-    savedBody: "Da questo dispositivo ci avete già lasciato i vostri contatti, il {date}.",
-    summaryIntro: "Ecco cosa abbiamo salvato:",
-    sumNames: "Nomi",
-    sumEmail: "Email",
-    sumPhones: "Cellulari",
-    sumAddress: "Indirizzo",
-    and: "e",
-    editHint: "Qualcosa non va? Potete correggere i dati quando volete.",
-    editBtn: "Modifica i contatti",
-
-    /* Footer */
-    footer: "Con amore, Alice & Max",
-    credits: "Realizzato da Alice e Max con l'aiuto di Claude",
-    sourceLink: "Il codice su GitHub"
-  },
-
   fr: {
+    /* Ouverture */
     kicker: "Save the date",
     place: "Lerici · Golfe des Poètes",
     joyText: "Nous serions ravis de vous avoir avec nous pour célébrer ce jour, nous avons hâte !",
@@ -110,6 +21,7 @@ window.STD_TRANSLATIONS = {
     nbText: "remplir ce formulaire ne confirme pas officiellement votre présence : il nous sert seulement à recueillir vos coordonnées et à vous faire noter la date dans votre agenda. Vous recevrez une invitation personnalisée dans les prochains mois, vous avez encore le temps d'y réfléchir !",
     altPhoto: "Alice et Max qui rient ensemble, elle tient une coupe de mousseux",
 
+    /* Programme : la fête du dimanche, puis les événements annexes du samedi */
     eventsTitle: "Programme",
     labelWhen: "Quand",
     labelPlace: "Lieu",
@@ -126,6 +38,7 @@ window.STD_TRANSLATIONS = {
     ev3Place: "À définir",
     altVilla: "Aquarelle de la Villa Marigola et de son jardin à l'italienne, vus d'en haut",
 
+    /* Formulaire */
     formTitle: "Vos coordonnées",
     intro: "Le faire-part officiel arrivera plus tard. En attendant, laissez-nous vos coordonnées pour que nous sachions où vous l'envoyer.",
     nameLabel: "Vos noms",
@@ -153,6 +66,7 @@ window.STD_TRANSLATIONS = {
     slowWait: "Un instant, cela peut prendre quelques secondes…",
     demoNote: "Mode test : les données ne sont envoyées à personne.",
 
+    /* Erreurs */
     errName: "Indiquez au moins un prénom et un nom.",
     errEmailEmpty: "Indiquez une adresse e-mail.",
     errEmail: "Cette adresse e-mail ne semble pas correcte.",
@@ -167,6 +81,7 @@ window.STD_TRANSLATIONS = {
     errSend: "Une erreur est survenue. Réessayez dans un instant.",
     errBusy: "Nous recevons trop de demandes en ce moment. Réessayez dans quelques minutes.",
 
+    /* Merci / coordonnées déjà enregistrées */
     thanksTitle: "Merci, {name} !",
     thanksBody: "Nous avons bien enregistré vos coordonnées. Plus tard, nous vous écrirons à {email} avec le lien pour confirmer votre présence.",
     mailHint: "Nous vous avons envoyé un e-mail de confirmation. Vous ne le trouvez pas ? Regardez dans les spams ou les promotions et marquez-le comme « Non spam » : ainsi, vous recevrez aussi l'invitation.",
@@ -181,6 +96,7 @@ window.STD_TRANSLATIONS = {
     editHint: "Quelque chose ne va pas ? Vous pouvez corriger vos données quand vous le souhaitez.",
     editBtn: "Modifier les coordonnées",
 
+    /* Pied de page */
     footer: "Avec amour, Alice & Max",
     credits: "Réalisé par Alice et Max avec l'aide de Claude",
     sourceLink: "Le code sur GitHub"

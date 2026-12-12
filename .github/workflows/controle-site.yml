@@ -1,0 +1,50 @@
+# Contrôle du site à chaque Pull Request vers main.
+# 1. Rappels : écrit dans la Pull Request ce qu'il faut faire à la main, selon les fichiers modifiés (tests/rappels.py).
+# 2. Contrôle : ouvre les pages dans un vrai navigateur et vérifie que tout fonctionne (tests/controle_site.py).
+# Si le contrôle est vert, la Pull Request peut être fusionnée.
+
+name: Contrôle du site
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write   # pour écrire le commentaire avec les rappels
+
+jobs:
+  controle:
+    name: Contrôle du site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # l'historique sert à savoir quels fichiers changent
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rappels pour la Pull Request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python tests/rappels.py "origin/${{ github.base_ref }}"
+          if [ -f rappels.md ]; then
+            cat rappels.md >> "$GITHUB_STEP_SUMMARY"
+            # un seul commentaire, mis à jour à chaque push
+            gh pr comment "$PR" --edit-last --body-file rappels.md || gh pr comment "$PR" --body-file rappels.md
+          fi
+
+      - name: Installer le navigateur pour les contrôles
+        run: |
+          pip install playwright==1.48.0
+          playwright install --with-deps chromium
+
+      - name: Contrôler le site
+        run: python tests/controle_site.py

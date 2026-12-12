@@ -1,88 +1,90 @@
 /* =========================================================
    Max & Alice · Lerici 2027 — RSVP
-   Script da incollare nel Google Sheet (Estensioni → Apps Script).
-   Guida passo passo: apps-script/GUIDA.md
+   Script à coller dans le Google Sheet (Extensions → Apps Script).
+   Guide pas à pas : apps-script/GUIDE.md
    ========================================================= */
 
-/* ---------- Impostazioni ---------- */
+/* ---------- Réglages ---------- */
 
-// Data limite per rispondere (formato AAAA-MM-GG). Vuoto = sempre aperto.
-// Dopo questa data il modulo non accetta più risposte né modifiche.
+// Date limite pour répondre (format AAAA-MM-JJ). Vide = toujours ouvert.
+// Après cette date, le formulaire n'accepte plus ni réponses ni modifications.
 var RSVP_DEADLINE = '';
 
-// Protezione contro chi prova codici a caso: dopo troppi codici sbagliati
-// in poco tempo, il modulo si blocca per qualche minuto.
+// Protection contre ceux qui essaient des codes au hasard : après trop de codes faux
+// en peu de temps, le formulaire se bloque pendant quelques minutes.
 var MAX_FAILED_ATTEMPTS = 50;
 var BLOCK_WINDOW_SECONDS = 600;
 
-var SHEET_GUESTS = 'Invitati';
-var SHEET_ANSWERS = 'Risposte';
-var SHEET_LOG = 'Storico';
-var SHEET_SUMMARY = 'Riepilogo';
+var SHEET_GUESTS = 'Invités';
+var SHEET_ANSWERS = 'Réponses';
+var SHEET_LOG = 'Historique';
+var SHEET_SUMMARY = 'Récapitulatif';
 
-// Save the date: scheda dei contatti (sempre la prima del file).
-// "Codice invito" e "Note (private)" sono vostre: lo script non le scrive mai.
-var SHEET_CONTACTS = 'Contatti';
-// Una riga per invito (singolo, coppia o famiglia).
-var CONTACT_HEADERS = ['Data', 'Nomi', 'Email', 'Email 2', 'Cellulare (WhatsApp)', 'Cellulare 2', 'Lingua', 'Codice invito', 'Note (private)', 'Mail di conferma',
-  'Via e numero', 'Scala / interno', 'CAP', 'Città', 'Paese'];
-var CONTACT_SCRIPT_COLUMNS = 7; // da "Data" a "Lingua"
-var CONFIRM_COLUMN = 10;        // J, "Mail di conferma": a chi è partita (✓) o ⏳ se manca ancora
-var ADDRESS_COLUMN = 11;        // K–O, indirizzo di casa (facoltativo)
+// Save the date : onglet des coordonnées (toujours le premier du fichier).
+// « Code invitation » et « Notes (privées) » sont à vous : le script n'y écrit jamais.
+var SHEET_CONTACTS = 'Contacts';
+// Une ligne par invitation (personne seule, couple ou famille).
+var CONTACT_HEADERS = ['Date', 'Noms', 'E-mail', 'E-mail 2', 'Portable (WhatsApp)', 'Portable 2', 'Langue', 'Code invitation', 'Notes (privées)', 'E-mail de confirmation',
+  'Rue et numéro', 'Bâtiment / appartement', 'Code postal', 'Ville', 'Pays'];
+var CONTACT_SCRIPT_COLUMNS = 7; // de « Date » à « Langue »
+var CONFIRM_COLUMN = 10;        // J, « E-mail de confirmation » : à qui il est parti (✓), ou ⏳ s'il manque encore
+var ADDRESS_COLUMN = 11;        // K–O, adresse postale (facultative)
 
-// Paesi accettati per l'indirizzo (Europa + Regno Unito), con il nome scritto nel foglio.
-// I codici sono gli stessi di ZIP_FORMATS in js/save-the-date.js.
-var COUNTRY_NAMES_IT = {
-  AD: 'Andorra', AT: 'Austria', BE: 'Belgio', BG: 'Bulgaria', CH: 'Svizzera', CY: 'Cipro', CZ: 'Repubblica Ceca',
-  DE: 'Germania', DK: 'Danimarca', EE: 'Estonia', ES: 'Spagna', FI: 'Finlandia', FR: 'Francia', GB: 'Regno Unito',
-  GR: 'Grecia', HR: 'Croazia', HU: 'Ungheria', IE: 'Irlanda', IS: 'Islanda', IT: 'Italia', LI: 'Liechtenstein',
-  LT: 'Lituania', LU: 'Lussemburgo', LV: 'Lettonia', MC: 'Monaco', MT: 'Malta', NL: 'Paesi Bassi', NO: 'Norvegia',
-  PL: 'Polonia', PT: 'Portogallo', RO: 'Romania', SE: 'Svezia', SI: 'Slovenia', SK: 'Slovacchia', SM: 'San Marino',
-  VA: 'Città del Vaticano'
+// Pays acceptés pour l'adresse (Europe + Royaume-Uni), avec le nom écrit dans le Sheet.
+// Les codes sont les mêmes que ZIP_FORMATS dans js/save-the-date.js.
+var COUNTRY_NAMES_FR = {
+  AD: 'Andorre', AT: 'Autriche', BE: 'Belgique', BG: 'Bulgarie', CH: 'Suisse', CY: 'Chypre', CZ: 'Tchéquie',
+  DE: 'Allemagne', DK: 'Danemark', EE: 'Estonie', ES: 'Espagne', FI: 'Finlande', FR: 'France', GB: 'Royaume-Uni',
+  GR: 'Grèce', HR: 'Croatie', HU: 'Hongrie', IE: 'Irlande', IS: 'Islande', IT: 'Italie', LI: 'Liechtenstein',
+  LT: 'Lituanie', LU: 'Luxembourg', LV: 'Lettonie', MC: 'Monaco', MT: 'Malte', NL: 'Pays-Bas', NO: 'Norvège',
+  PL: 'Pologne', PT: 'Portugal', RO: 'Roumanie', SE: 'Suède', SI: 'Slovénie', SK: 'Slovaquie', SM: 'Saint-Marin',
+  VA: 'Vatican'
 };
-// Protezione: al massimo tanti invii di contatti ogni 10 minuti, in tutto.
+// Protection : au maximum ce nombre d'envois de coordonnées toutes les 10 minutes, au total.
 var MAX_CONTACTS_PER_WINDOW = 150;
 var CONTACT_WINDOW_SECONDS = 600;
 
-// Mail di conferma della save the date: parte dal Gmail di chi ha pubblicato lo script,
-// con Max sempre in copia. Gmail permette circa 100 destinatari al giorno, e la copia conta:
-// quelle che non partono restano "⏳" e si mandano con 💍 Matrimonio → Invia le mail di conferma mancanti.
+// E-mail de confirmation de la save the date : il part du Gmail de la personne qui a publié le script.
+// CONFIRM_CC = une adresse toujours en copie (par ex. celle de votre partenaire), ou '' pour aucune copie.
+// Gmail permet environ 100 destinataires par jour, et la copie compte : ceux qui ne partent pas
+// restent « ⏳ » et s'envoient avec 💍 Mariage → Envoyer les e-mails de confirmation manquants.
 var CONFIRM_SENDER_NAME = 'Alice & Max';
-var CONFIRM_CC = 'maxence.draguet@gmail.com';
-var CONFIRM_PENDING = '⏳ da inviare';
-var SITE_URL = 'https://alicemaxlerici.it';
+var CONFIRM_CC = '';
+var CONFIRM_PENDING = '⏳ à envoyer';
+var SITE_URL = 'https://marauxethenri2027.fr';
 
-var GUEST_HEADERS =['Codice', 'Nomi (separati da ;)', 'Lingua (it / fr / en)', 'Invitati al civile (sì / no)', 'Note (private)'];
-// Nel codice "monday" vuol dire il matrimonio civile (nome rimasto da quando era di lunedì: ora è sabato 18/9).
-var ANSWER_HEADERS = ['Data risposta', 'Codice', 'Nome', 'Domenica 19/9 – cerimonia e ricevimento', 'Sabato 18/9 – matrimonio civile', 'Lingua', '+1 (accompagnatore)'];
-var LOG_HEADERS = ['Data', 'Codice', 'Azione', 'Dettaglio (JSON)'];
+var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invités au civil (oui / non)', 'Notes (privées)'];
+// Dans le code, « monday » désigne le mariage civil (nom resté de l'époque où il avait lieu un lundi : il est maintenant le samedi 18/9).
+var ANSWER_HEADERS = ['Date de réponse', 'Code', 'Nom', 'Dimanche 19/9 – cérémonie et réception', 'Samedi 18/9 – mariage civil', 'Langue', '+1 (accompagnant)'];
+var LOG_HEADERS = ['Date', 'Code', 'Action', 'Détail (JSON)'];
 
-// Invitati di prova: gli stessi della modalità di prova del sito.
-// Cancellateli dal foglio quando inserite la lista vera.
+// Invités de test : les mêmes que ceux du mode test du site.
+// Supprimez-les du Sheet quand vous saisissez la vraie liste.
 var TEST_GUESTS = [
-  ['LIMONE-4K7', 'Giulia; Marco', 'it', 'sì', 'PROVA – da cancellare'],
-  ['ONDA-9RT', 'Claire', 'fr', 'no', 'PROVA – da cancellare'],
-  ['VELA-3MX', 'Luca; Sara; Tommaso', 'it', 'sì', 'PROVA – da cancellare'],
-  ['SOLE-8PW', 'Emma; James', 'en', 'sì', 'PROVA – da cancellare']
+  ['CITRON-4K7', 'Giulia; Marco', 'fr', 'oui', 'TEST – à supprimer'],
+  ['VAGUE-9RT', 'Claire', 'fr', 'non', 'TEST – à supprimer'],
+  ['VOILE-3MX', 'Luca; Sara; Tommaso', 'fr', 'oui', 'TEST – à supprimer'],
+  ['SOLEIL-8PW', 'Emma; James', 'en', 'oui', 'TEST – à supprimer']
 ];
 
-var CODE_WORDS = ['LIMONE', 'ONDA', 'VELA', 'FARO', 'SOLE', 'SCOGLIO', 'GABBIANO', 'CASTELLO', 'PORTO', 'BARCA', 'OLIVO', 'MARE'];
-var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // senza 0/O, 1/I/L per evitare confusioni
-var LANGS = ['it', 'fr', 'en'];
+var CODE_WORDS = ['CITRON', 'VAGUE', 'VOILE', 'PHARE', 'SOLEIL', 'ROCHER', 'MOUETTE', 'CHATEAU', 'PORT', 'BATEAU', 'OLIVIER', 'MER'];
+var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L pour éviter les confusions
+var LANGS = ['fr', 'en'];
+var DEFAULT_LANG = 'fr';
 
 
 /* =========================================================
-   Menu nel foglio
+   Menu dans le Sheet
    ========================================================= */
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('💍 Matrimonio')
-    .addItem('Prepara il foglio (solo la prima volta)', 'setupSheets')
-    .addItem('Genera i codici mancanti', 'generateMissingCodes')
-    .addItem('Controlla i contatti', 'checkContacts')
-    .addItem('Invia le mail di conferma mancanti', 'sendMissingConfirmations')
-    .addItem('Mandami le mail di conferma di prova', 'sendTestConfirmations')
+    .createMenu('💍 Mariage')
+    .addItem('Préparer le Sheet (seulement la première fois)', 'setupSheets')
+    .addItem('Générer les codes manquants', 'generateMissingCodes')
+    .addItem('Vérifier les contacts', 'checkContacts')
+    .addItem('Envoyer les e-mails de confirmation manquants', 'sendMissingConfirmations')
+    .addItem("M'envoyer les e-mails de confirmation de test", 'sendTestConfirmations')
     .addToUi();
 }
 
@@ -102,38 +104,40 @@ function setupSheets() {
 
   getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS).setColumnWidth(4, 500);
 
-  var summary = getOrCreateSheet_(ss, SHEET_SUMMARY, ['Voce', 'Numero']);
+  // Les noms d'onglets avec des accents doivent être entre apostrophes dans les formules : 'Invités'!A2:A
+  var G = "'" + SHEET_GUESTS + "'!", A = "'" + SHEET_ANSWERS + "'!", C = "'" + SHEET_CONTACTS + "'!";
+  var summary = getOrCreateSheet_(ss, SHEET_SUMMARY, ['Élément', 'Nombre']);
   var rows = [
-    ['Inviti (nuclei)', '=COUNTA(Invitati!A2:A)'],
-    ['Persone invitate', '=SUMPRODUCT((LEN(TRIM(Invitati!B2:B))>0)*(LEN(Invitati!B2:B)-LEN(SUBSTITUTE(Invitati!B2:B;";";""))+1))'],
-    ['Inviti che hanno risposto', '=COUNTUNIQUEIFS(Risposte!B2:B;Risposte!B2:B;"<>")'],
-    ['Domenica – ci saranno', '=COUNTIF(Risposte!D2:D;"Sì")'],
-    ['Domenica – non ci saranno', '=COUNTIF(Risposte!D2:D;"No")'],
-    ['Sabato (civile) – ci saranno', '=COUNTIF(Risposte!E2:E;"Sì")'],
-    ['Sabato (civile) – non ci saranno', '=COUNTIF(Risposte!E2:E;"No")'],
-    ['Accompagnatori (+1)', '=COUNTIF(Risposte!G2:G;"Sì")'],
-    ['Contatti ricevuti (save the date)', '=COUNTA(Contatti!C2:C)'],
-    ['Mail di conferma da inviare', '=COUNTIF(Contatti!J2:J;"*⏳*")'],
-    ['Indirizzi di casa ricevuti', '=COUNTA(Contatti!K2:K)']
+    ['Invitations (foyers)', '=COUNTA(' + G + 'A2:A)'],
+    ['Personnes invitées', '=SUMPRODUCT((LEN(TRIM(' + G + 'B2:B))>0)*(LEN(' + G + 'B2:B)-LEN(SUBSTITUTE(' + G + 'B2:B;";";""))+1))'],
+    ['Invitations qui ont répondu', '=COUNTUNIQUEIFS(' + A + 'B2:B;' + A + 'B2:B;"<>")'],
+    ['Dimanche – présents', '=COUNTIF(' + A + 'D2:D;"Oui")'],
+    ['Dimanche – absents', '=COUNTIF(' + A + 'D2:D;"Non")'],
+    ['Samedi (civil) – présents', '=COUNTIF(' + A + 'E2:E;"Oui")'],
+    ['Samedi (civil) – absents', '=COUNTIF(' + A + 'E2:E;"Non")'],
+    ['Accompagnants (+1)', '=COUNTIF(' + A + 'G2:G;"Oui")'],
+    ['Coordonnées reçues (save the date)', '=COUNTA(' + C + 'C2:C)'],
+    ['E-mails de confirmation à envoyer', '=COUNTIF(' + C + 'J2:J;"*⏳*")'],
+    ['Adresses postales reçues', '=COUNTA(' + C + 'K2:K)']
   ];
-  // Formule col ";" come separatore, perché il foglio è in italiano.
-  // Se un giorno il foglio passa a una lingua con la virgola (es. inglese), vanno cambiati in ",".
+  // Formules avec « ; » comme séparateur, comme dans un Sheet en français.
+  // Si un jour le Sheet passe à une langue avec la virgule (par ex. l'anglais), il faut les remplacer par « , ».
   summary.getRange(2, 1, rows.length, 2).setValues(rows);
   summary.setColumnWidth(1, 260);
 
   ss.setActiveSheet(guests);
-  SpreadsheetApp.getUi().alert('Fatto! Il foglio è pronto, con 4 invitati di prova.\n\n' +
-    'Ora pubblica lo script come "App web" (vedi la guida, passo 4).');
+  SpreadsheetApp.getUi().alert('C\'est fait ! Le Sheet est prêt, avec 4 invités de test.\n\n' +
+    'Publiez maintenant le script comme « Application Web » (voir le guide, étape 4).');
 }
 
 function generateMissingCodes() {
   var sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_GUESTS);
   if (!sheet || sheet.getLastRow() < 2) return;
   var created = fillMissingCodes_(sheet);
-  SpreadsheetApp.getUi().alert(created ? 'Creati ' + created + ' codici nuovi.' : 'Tutti gli inviti hanno già un codice.');
+  SpreadsheetApp.getUi().alert(created ? created + ' nouveau(x) code(s) créé(s).' : 'Toutes les invitations ont déjà un code.');
 }
 
-// Dà un codice casuale (e mai ripetuto) agli inviti che non ce l'hanno; restituisce quanti ne ha creati
+// Donne un code aléatoire (et jamais répété) aux invitations qui n'en ont pas ; renvoie combien il en a créé
 function fillMissingCodes_(sheet) {
   var range = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2);
   var values = range.getValues();
@@ -156,17 +160,17 @@ function fillMissingCodes_(sheet) {
 
 
 /* =========================================================
-   App web: il sito chiama questi due punti
+   Application Web : le site appelle ces deux points d'entrée
    ========================================================= */
 
-// GET ?action=lookup&code=XXX → dati dell'invito e risposte già date
+// GET ?action=lookup&code=XXX → données de l'invitation et réponses déjà données
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'lookup') return json_(lookup_(p.code));
   return json_({ ok: true, service: 'rsvp' });
 }
 
-// POST (corpo JSON) → salva le risposte di un invito
+// POST (corps JSON) → enregistre les réponses d'une invitation
 function doPost(e) {
   var data;
   try {
@@ -174,13 +178,13 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'bad_request' });
   }
-  if (data && data.website) return json_({ ok: true }); // campo trappola compilato: è un bot
-  if (data && data.action === 'contact') return json_(saveContact_(data)); // pagina "save the date"
+  if (data && data.website) return json_({ ok: true }); // champ piège rempli : c'est un robot
+  if (data && data.action === 'contact') return json_(saveContact_(data)); // page « save the date »
   return json_(save_(data || {}));
 }
 
 
-/* ---------- Logica ---------- */
+/* ---------- Logique ---------- */
 
 function lookup_(rawCode) {
   if (isBlocked_()) return { ok: false, error: 'busy' };
@@ -206,8 +210,8 @@ function save_(data) {
   }
   if (isClosed_()) return { ok: false, error: 'closed' };
 
-  // Controlla che le persone corrispondano all'invito e che ogni risposta sia valida.
-  // Chi è invitato da solo può aggiungere un accompagnatore (+1), con il suo nome.
+  // Vérifie que les personnes correspondent à l'invitation et que chaque réponse est valide.
+  // Une personne invitée seule peut ajouter un accompagnant (+1), avec son nom.
   var people = Array.isArray(data.people) ? data.people : [];
   var byName = {}, plus = null, listed = 0;
   for (var i = 0; i < people.length; i++) {
@@ -242,10 +246,10 @@ function save_(data) {
         now,
         guest.code,
         name,
-        p.sunday ? 'Sì' : 'No',
-        guest.civil ? (p.monday ? 'Sì' : 'No') : '—',
+        p.sunday ? 'Oui' : 'Non',
+        guest.civil ? (p.monday ? 'Oui' : 'Non') : '—',
         lang,
-        isPlus ? 'Sì' : ''
+        isPlus ? 'Oui' : ''
       ];
     };
     var rows = guest.names.map(function (name) { return row(name, byName[name], false); });
@@ -253,7 +257,7 @@ function save_(data) {
     sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 
     ss.getSheetByName(SHEET_LOG).appendRow([
-      now, guest.code, hadAnswers ? 'Modifica' : 'Nuova risposta',
+      now, guest.code, hadAnswers ? 'Modification' : 'Nouvelle réponse',
       safeText_(JSON.stringify({ people: people, lang: lang }))
     ]);
   } finally {
@@ -263,12 +267,12 @@ function save_(data) {
 }
 
 
-/* ---------- Save the date: contatti ---------- */
+/* ---------- Save the date : coordonnées ---------- */
 
-// Salva nomi, email (più una seconda facoltativa) e cellulari nella scheda "Contatti".
-// Se l'email principale c'è già (maiuscole o minuscole non contano), aggiorna quella riga.
-// Se l'ospite corregge l'email dallo stesso dispositivo, il sito manda anche
-// previousEmail: in quel caso si aggiorna la riga della vecchia email.
+// Enregistre les noms, l'e-mail (plus un deuxième facultatif) et les portables dans l'onglet « Contacts ».
+// Si l'e-mail principal existe déjà (majuscules et minuscules ne comptent pas), cette ligne est mise à jour.
+// Si l'invité corrige son e-mail depuis le même appareil, le site envoie aussi
+// previousEmail : dans ce cas, c'est la ligne de l'ancien e-mail qui est mise à jour.
 function saveContact_(data) {
   if (contactLimitReached_()) return { ok: false, error: 'busy' };
 
@@ -291,8 +295,8 @@ function saveContact_(data) {
   }
   if (!phones.length || phones.length > 2) return { ok: false, error: 'invalid' };
 
-  // indirizzo di casa, facoltativo: se c'è, servono via, città, un paese della lista e il CAP
-  // (il formato preciso del CAP lo controlla il sito, paese per paese)
+  // adresse postale, facultative : si elle est là, il faut la rue, la ville, un pays de la liste et le code postal
+  // (le format exact du code postal est vérifié par le site, pays par pays)
   var address = null;
   if (data.address) {
     var a = data.address;
@@ -302,11 +306,11 @@ function saveContact_(data) {
       zip: clip(a.zip, 12).toUpperCase().replace(/\s+/g, ' '), city: clip(a.city, 100),
       country: String(a.country || '').toUpperCase()
     };
-    if (!address.street || !address.city || !COUNTRY_NAMES_IT[address.country]) return { ok: false, error: 'invalid' };
+    if (!address.street || !address.city || !COUNTRY_NAMES_FR[address.country]) return { ok: false, error: 'invalid' };
     if (address.zip ? !/^[A-Z0-9][A-Z0-9 \-]{1,11}$/.test(address.zip) : address.country !== 'IE') return { ok: false, error: 'invalid' };
   }
 
-  var lang = LANGS.indexOf(data.lang) > -1 ? data.lang : 'it';
+  var lang = LANGS.indexOf(data.lang) > -1 ? data.lang : DEFAULT_LANG;
   var now = new Date();
   var mail;
   var values = [
@@ -314,7 +318,7 @@ function saveContact_(data) {
     safeText_(name),
     safeText_(email),
     safeText_(email2),
-    safeText_(phones[0]), // safeText_ evita che "+39…" venga letto come formula
+    safeText_(phones[0]), // safeText_ évite que « +39… » soit lu comme une formule
     safeText_(phones[1] || ''),
     lang
   ];
@@ -337,20 +341,20 @@ function saveContact_(data) {
       }
     }
     row = row || previousRow;
-    // solo le colonne dello script: "Codice invito" e "Note (private)" restano come sono
+    // seulement les colonnes du script : « Code invitation » et « Notes (privées) » restent telles quelles
     sheet.getRange(row || last + 1, 1, 1, CONTACT_SCRIPT_COLUMNS).setValues([values]);
-    // indirizzo: il CAP sempre come testo, altrimenti "00184" diventerebbe 184
+    // adresse : le code postal toujours en texte, sinon « 01000 » deviendrait 1000
     sheet.getRange(row || last + 1, ADDRESS_COLUMN, 1, 5).setValues([address ? [
       safeText_(address.street), safeText_(address.street2), address.zip ? "'" + address.zip : '',
-      safeText_(address.city), COUNTRY_NAMES_IT[address.country]
+      safeText_(address.city), COUNTRY_NAMES_FR[address.country]
     ] : ['', '', '', '', '']]);
 
     var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
     log.appendRow([
-      now, '', row ? 'Contatti aggiornati' : 'Nuovi contatti',
+      now, '', row ? 'Coordonnées mises à jour' : 'Nouvelles coordonnées',
       safeText_(JSON.stringify({ name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }))
     ]);
-    // mail di conferma solo agli indirizzi nuovi: chi cambia solo il cellulare non la riceve di nuovo
+    // e-mail de confirmation seulement aux nouvelles adresses : qui change seulement son portable ne le reçoit pas une deuxième fois
     mail = confirmContact_(sheet, row || last + 1, { name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }, log);
   } finally {
     lock.releaseLock();
@@ -358,7 +362,7 @@ function saveContact_(data) {
   return { ok: true, mail: mail };
 }
 
-// La scheda "Contatti", creata se manca e sempre spostata al primo posto
+// L'onglet « Contacts », créé s'il manque et toujours remis en première position
 function getOrCreateContactsSheet_(ss) {
   var sheet = ss.getSheetByName(SHEET_CONTACTS);
   if (!sheet) {
@@ -368,14 +372,14 @@ function getOrCreateContactsSheet_(ss) {
     sheet.setColumnWidth(1, 150).setColumnWidth(2, 200).setColumnWidth(3, 240).setColumnWidth(4, 240)
       .setColumnWidth(5, 170).setColumnWidth(6, 150)
       .setColumnWidth(8, 130).setColumnWidth(9, 240);
-  } else if (String(sheet.getRange(1, 4).getValue()) === 'Cellulare (WhatsApp)') {
-    // scheda creata con la versione senza "Email 2": inserisce la colonna dopo "Email",
-    // così i dati già presenti (e le vostre colonne) si spostano a destra senza mescolarsi
+  } else if (String(sheet.getRange(1, 4).getValue()) === 'Portable (WhatsApp)') {
+    // onglet créé avec une version sans « E-mail 2 » : on insère la colonne après « E-mail »,
+    // pour que les données déjà présentes (et vos colonnes) se décalent à droite sans se mélanger
     sheet.insertColumnAfter(3);
-    sheet.getRange(1, 4).setValue('Email 2').setFontWeight('bold');
+    sheet.getRange(1, 4).setValue('E-mail 2').setFontWeight('bold');
     sheet.setColumnWidth(4, 240);
   }
-  // colonne arrivate dopo (mail di conferma, indirizzo): se mancano, si aggiungono in fondo
+  // colonnes ajoutées plus tard (e-mail de confirmation, adresse) : si elles manquent, on les ajoute à la fin
   for (var c = CONFIRM_COLUMN; c <= CONTACT_HEADERS.length; c++) {
     if (String(sheet.getRange(1, c).getValue()) !== '') continue;
     sheet.getRange(1, c).setValue(CONTACT_HEADERS[c - 1]).setFontWeight('bold');
@@ -390,7 +394,7 @@ function getOrCreateContactsSheet_(ss) {
   return sheet;
 }
 
-// true se negli ultimi 10 minuti sono già arrivati troppi invii di contatti
+// true si trop d'envois de coordonnées sont déjà arrivés dans les 10 dernières minutes
 function contactLimitReached_() {
   var cache = CacheService.getScriptCache();
   var n = Number(cache.get('contacts') || 0);
@@ -401,21 +405,10 @@ function contactLimitReached_() {
 
 
 
-/* ---------- Save the date: mail di conferma ---------- */
+/* ---------- Save the date : e-mail de confirmation ---------- */
 
-// Testi della mail, nella lingua scelta sul sito. {name} = i nomi scritti nel modulo.
+// Textes de l'e-mail, dans la langue choisie sur le site. {name} = les noms écrits dans le formulaire.
 var CONFIRM_TEXTS = {
-  it: {
-    subject: 'Alice & Max · Abbiamo ricevuto i vostri contatti',
-    hello: 'Ciao {name},',
-    intro: 'grazie! Abbiamo ricevuto i vostri contatti:',
-    names: 'Nomi', email: 'Email', phones: 'Cellulari', address: 'Indirizzo',
-    date: 'Segnatevi la data: domenica 19 settembre 2027 a Lerici (Golfo dei Poeti).',
-    notRsvp: 'Questa mail non conferma la vostra presenza: nei prossimi mesi riceverete un invito personalizzato a questo indirizzo.',
-    spam: 'Per essere sicuri di riceverlo, aggiungete questo indirizzo ai vostri contatti. Se avete trovato questa mail nello spam o nelle promozioni, segnatela come «Non è spam» o spostatela nella posta in arrivo.',
-    fix: 'Qualcosa non va? Potete correggere i dati dal sito, dallo stesso dispositivo, oppure rispondere a questa mail:',
-    bye: 'A presto!'
-  },
   fr: {
     subject: 'Alice & Max · Nous avons bien reçu vos coordonnées',
     hello: 'Bonjour {name},',
@@ -440,10 +433,10 @@ var CONFIRM_TEXTS = {
   }
 };
 
-// Manda la mail di conferma agli indirizzi del contatto che non l'hanno ancora ricevuta e scrive
-// nella colonna "Mail di conferma" a chi è partita. Non lancia mai errori: se Gmail non può
-// (limite giornaliero o altro), la cella dice "⏳ da inviare" e ci pensa il menu.
-// Restituisce 'sent', 'pending' o 'none' (niente da mandare).
+// Envoie l'e-mail de confirmation aux adresses du contact qui ne l'ont pas encore reçu, et écrit
+// dans la colonne « E-mail de confirmation » à qui il est parti. Ne lève jamais d'erreur : si Gmail ne peut pas
+// (limite quotidienne ou autre), la cellule indique « ⏳ à envoyer » et le menu s'en chargera.
+// Renvoie 'sent', 'pending' ou 'none' (rien à envoyer).
 function confirmContact_(sheet, row, contact, log) {
   var cell = sheet.getRange(row, CONFIRM_COLUMN);
   var before = String(cell.getValue());
@@ -455,37 +448,37 @@ function confirmContact_(sheet, row, contact, log) {
   var result = 'none';
   if (missing.length) {
     result = 'pending';
-    var cc = missing.some(function (e) { return e.toLowerCase() === CONFIRM_CC; }) ? '' : CONFIRM_CC;
+    var cc = missing.some(function (e) { return e.toLowerCase() === CONFIRM_CC.toLowerCase(); }) ? '' : CONFIRM_CC;
     try {
-      // la copia a Max conta nel limite giornaliero
+      // la copie (CONFIRM_CC) compte dans la limite quotidienne
       if (MailApp.getRemainingDailyQuota() >= missing.length + (cc ? 1 : 0)) {
         MailApp.sendEmail(confirmMessage_(missing, cc, contact));
         done = done.concat(missing);
         result = 'sent';
-        if (log) log.appendRow([new Date(), '', 'Mail di conferma', safeText_(missing.join(', '))]);
+        if (log) log.appendRow([new Date(), '', 'E-mail de confirmation', safeText_(missing.join(', '))]);
       } else if (log) {
-        log.appendRow([new Date(), '', 'Mail di conferma rimandata', 'Limite giornaliero di Gmail: ' + safeText_(missing.join(', '))]);
+        log.appendRow([new Date(), '', 'E-mail de confirmation reporté', 'Limite quotidienne de Gmail : ' + safeText_(missing.join(', '))]);
       }
     } catch (err) {
-      if (log) log.appendRow([new Date(), '', 'Mail di conferma non partita', safeText_(missing.join(', ') + ' – ' + err)]);
+      if (log) log.appendRow([new Date(), '', 'E-mail de confirmation non parti', safeText_(missing.join(', ') + ' – ' + err)]);
     }
   }
-  // nell'ordine del modulo: prima l'email principale
+  // dans l'ordre du formulaire : d'abord l'e-mail principal
   done = current.filter(function (e) { return done.indexOf(e) > -1; });
   var text = (done.length ? '✓ ' + done.join(', ') : '') + (result === 'pending' ? (done.length ? ' · ' : '') + CONFIRM_PENDING : '');
   if (text !== before) cell.setValue(safeText_(text));
   return result;
 }
 
-// Gli indirizzi che hanno già ricevuto la mail, letti dalla cella "Mail di conferma"
+// Les adresses qui ont déjà reçu l'e-mail, lues dans la cellule « E-mail de confirmation »
 function confirmedEmails_(text) {
   var sent = String(text || '').split('⏳')[0];
   return (sent.match(/[^\s,·✓']+@[^\s,·]+/g) || []).map(function (e) { return e.toLowerCase(); });
 }
 
-// La mail, in testo semplice e in HTML (i dati degli ospiti sempre "escaped")
+// L'e-mail, en texte brut et en HTML (les données des invités toujours « échappées »)
 function confirmMessage_(to, cc, contact) {
-  var T = CONFIRM_TEXTS[contact.lang] || CONFIRM_TEXTS.it;
+  var T = CONFIRM_TEXTS[contact.lang] || CONFIRM_TEXTS[DEFAULT_LANG];
   var emails = [contact.email, contact.email2].filter(String).join(', ');
   var phones = contact.phones.join(', ');
   var hello = T.hello.replace('{name}', contact.name);
@@ -518,21 +511,21 @@ function confirmMessage_(to, cc, contact) {
   return message;
 }
 
-// Il nome del paese nella lingua della mail (se Google non lo sa tradurre, in italiano)
+// Le nom du pays dans la langue de l'e-mail (si Google ne sait pas le traduire, en français)
 function countryName_(code, lang) {
   try {
     var name = new Intl.DisplayNames([lang], { type: 'region' }).of(code);
     if (name && name !== code) return name;
   } catch (err) {}
-  return COUNTRY_NAMES_IT[code] || code;
+  return COUNTRY_NAMES_FR[code] || code;
 }
 
 function escapeHtml_(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// Menu: manda le mail di conferma che mancano (righe con ⏳ o senza niente nella colonna J),
-// finché il limite giornaliero di Gmail lo permette
+// Menu : envoie les e-mails de confirmation manquants (lignes avec ⏳ ou vides dans la colonne J),
+// tant que la limite quotidienne de Gmail le permet
 function sendMissingConfirmations() {
   var message;
   var lock = LockService.getScriptLock();
@@ -551,7 +544,7 @@ function runMissingConfirmations_(ss) {
   var count = lastDataRow_(sheet, CONTACT_SCRIPT_COLUMNS) - 1;
   var rows = count > 0 ? sheet.getRange(2, 1, count, CONTACT_HEADERS.length).getValues() : [];
   var codeOf = {};
-  Object.keys(COUNTRY_NAMES_IT).forEach(function (k) { codeOf[COUNTRY_NAMES_IT[k]] = k; });
+  Object.keys(COUNTRY_NAMES_FR).forEach(function (k) { codeOf[COUNTRY_NAMES_FR[k]] = k; });
   var sent = 0, pending = 0;
   rows.forEach(function (r, i) {
     var clean = function (v) { return String(v).replace(/^'/, '').trim(); };
@@ -560,7 +553,7 @@ function runMissingConfirmations_(ss) {
     var lang = clean(r[6]);
     var result = confirmContact_(sheet, i + 2, {
       name: clean(r[1]), email: email, email2: clean(r[3]),
-      phones: [clean(r[4]), clean(r[5])].filter(String), lang: LANGS.indexOf(lang) > -1 ? lang : 'it',
+      phones: [clean(r[4]), clean(r[5])].filter(String), lang: LANGS.indexOf(lang) > -1 ? lang : DEFAULT_LANG,
       address: clean(r[10]) ? {
         street: clean(r[10]), street2: clean(r[11]), zip: clean(r[12]), city: clean(r[13]), country: codeOf[clean(r[14])] || clean(r[14])
       } : null
@@ -568,48 +561,48 @@ function runMissingConfirmations_(ss) {
     if (result === 'sent') sent++;
     if (result === 'pending') pending++;
   });
-  return (sent ? 'Mandate ' + sent + ' mail di conferma.' : 'Nessuna mail di conferma da mandare.') +
-    (pending ? '\n\n⏳ Ne restano ' + pending + ': Gmail ha raggiunto il limite di oggi (o c\'è stato un errore, vedi lo Storico). ' +
-      'Riprovate domani con lo stesso menu.' : '');
+  return (sent ? sent + ' e-mail(s) de confirmation envoyé(s).' : 'Aucun e-mail de confirmation à envoyer.') +
+    (pending ? '\n\n⏳ Il en reste ' + pending + ' : Gmail a atteint sa limite du jour (ou il y a eu une erreur, voir l\'Historique). ' +
+      'Réessayez demain avec le même menu.' : '');
 }
 
-// Menu: manda a voi (a chi ha pubblicato lo script) la mail di conferma nelle tre lingue,
-// senza Max in copia, per vedere come arriva. Serve anche a dare a Google il permesso di mandare mail.
+// Menu : vous envoie (à la personne qui a publié le script) l'e-mail de confirmation dans chaque langue,
+// sans copie, pour voir à quoi il ressemble. Sert aussi à donner à Google l'autorisation d'envoyer des e-mails.
 function sendTestConfirmations() {
   var me = Session.getEffectiveUser().getEmail();
   LANGS.forEach(function (lang) {
     MailApp.sendEmail(confirmMessage_([me], '', {
-      name: 'Vanessa e Marco Rossi', email: me, email2: '', phones: ['+393331234567'], lang: lang,
-      address: { street: 'Via dei Limoni 1', street2: '', zip: '19032', city: 'Lerici', country: 'IT' }
+      name: 'Vanessa et Marco Rossi', email: me, email2: '', phones: ['+33612345678'], lang: lang,
+      address: { street: '1 rue des Citrons', street2: '', zip: '75011', city: 'Paris', country: 'FR' }
     }));
   });
-  SpreadsheetApp.getUi().alert('Mandate 3 mail di prova (italiano, francese, inglese) a ' + me + '.\n\n' +
-    'Nessuna riga è stata aggiunta ai Contatti.');
+  SpreadsheetApp.getUi().alert(LANGS.length + ' e-mails de test (français, anglais) envoyés à ' + me + '.\n\n' +
+    'Aucune ligne n\'a été ajoutée aux Contacts.');
 }
 
 
 /* =========================================================
-   Controlla i contatti: collega la scheda Contatti agli Invitati
-   (menu 💍 Matrimonio → Controlla i contatti). Si può rilanciare quante volte serve.
+   Vérifier les contacts : relie l'onglet Contacts aux Invités
+   (menu 💍 Mariage → Vérifier les contacts). On peut le relancer autant de fois que nécessaire.
 
-   - 🟢 verde: il contatto è collegato a un solo invito, e quell'invito a un solo contatto.
-     Il collegamento è il codice nella colonna "Codice invito" di Contatti.
-   - 🟡 giallo: da guardare a mano. Il motivo è nella nota sulla cella del nome
-     (passateci sopra col mouse): doppione, codice sbagliato, più inviti possibili…
-   - nessun colore: nessun invito corrispondente.
+   - 🟢 vert : le contact est relié à une seule invitation, et cette invitation à un seul contact.
+     Le lien est le code dans la colonne « Code invitation » de Contacts.
+   - 🟡 jaune : à regarder à la main. La raison est dans la note sur la cellule du nom
+     (passez la souris dessus) : doublon, code faux, plusieurs invitations possibles…
+   - pas de couleur : aucune invitation correspondante.
 
-   Un contatto si collega da solo quando i suoi nomi contengono TUTTI i nomi di un invito
-   ("Veronica e Matteo Rossi" → invito "Veronica; Matteo"); se ne combaciano più di uno vince
-   quello con più nomi. Un codice già scritto a mano in Contatti non viene mai cambiato.
-   In Invitati, dalla colonna F, compaiono email e cellulari letti da Contatti tramite il codice.
+   Un contact se relie tout seul quand ses noms contiennent TOUS les noms d'une invitation
+   (« Veronica et Matteo Rossi » → invitation « Veronica; Matteo ») ; si plusieurs correspondent,
+   celle qui a le plus de noms gagne. Un code déjà écrit à la main dans Contacts n'est jamais modifié.
+   Dans Invités, à partir de la colonne F, apparaissent les e-mails et portables lus dans Contacts grâce au code.
    ========================================================= */
 
 var CHECK_GREEN = '#d9ead3';
 var CHECK_YELLOW = '#fff2cc';
-var CHECK_NOTE = '🔎 ';                                  // le note che iniziano così sono del controllo
-var NAME_JOINERS = ['e', 'ed', 'et', 'and', 'y', 'und']; // "Veronica e Matteo": la "e" non è un nome
-var INVITE_LINK_HEADERS = ['Email', 'Email 2', 'Cellulare (WhatsApp)', 'Cellulare 2'];
-var INVITE_LINK_FIRST_COLUMN = 6;                        // F, subito dopo "Note (private)"
+var CHECK_NOTE = '🔎 ';                                  // les notes qui commencent ainsi viennent de la vérification
+var NAME_JOINERS = ['e', 'ed', 'et', 'and', 'y', 'und']; // « Veronica et Matteo » : le « et » n'est pas un nom
+var INVITE_LINK_HEADERS = ['E-mail', 'E-mail 2', 'Portable (WhatsApp)', 'Portable 2'];
+var INVITE_LINK_FIRST_COLUMN = 6;                        // F, juste après « Notes (privées) »
 
 function checkContacts() {
   var message;
@@ -628,15 +621,15 @@ function runContactCheck_(ss) {
   var contactsSheet = getOrCreateContactsSheet_(ss);
   var linkColumns = INVITE_LINK_FIRST_COLUMN + INVITE_LINK_HEADERS.length - 1;
 
-  // Prima si toglie tutto quello che aveva segnato il controllo precedente (colori e note 🔎),
-  // anche sulle righe ormai vuote: se avete cancellato delle righe, il foglio torna pulito.
+  // D'abord on retire tout ce qu'avait marqué la vérification précédente (couleurs et notes 🔎),
+  // même sur les lignes désormais vides : si vous avez supprimé des lignes, le Sheet redevient propre.
   clearCheckMarks_(contactsSheet, CONTACT_HEADERS.length, 2);
   if (guestsSheet) clearCheckMarks_(guestsSheet, linkColumns, 0);
 
   if (!guestsSheet || lastDataRow_(guestsSheet, 2) < 2) {
     if (guestsSheet) writeInviteLinks_(guestsSheet, 0);
-    return 'La scheda Invitati è vuota: ho solo tolto i colori e le note del controllo precedente.\n\n' +
-      'Inserite la lista degli inviti e rilanciate il controllo.';
+    return 'L\'onglet Invités est vide : j\'ai seulement retiré les couleurs et les notes de la vérification précédente.\n\n' +
+      'Saisissez la liste des invitations et relancez la vérification.';
   }
 
   var newCodes = fillMissingCodes_(guestsSheet);
@@ -654,7 +647,7 @@ function runContactCheck_(ss) {
 
   var result = linkContacts_(invites, contacts);
 
-  // Contatti: codici nuovi, colori e note (le vostre note sulla cella del nome restano)
+  // Contacts : nouveaux codes, couleurs et notes (vos notes sur la cellule du nom restent)
   if (contacts.length) {
     var codeRange = contactsSheet.getRange(2, 8, contacts.length, 1);
     var codes = codeRange.getValues();
@@ -673,7 +666,7 @@ function runContactCheck_(ss) {
     noteRange.setNotes(notes);
   }
 
-  // Invitati: colori e colonne con email e cellulari presi da Contatti
+  // Invités : couleurs et colonnes avec les e-mails et portables pris dans Contacts
   guestsSheet.getRange(2, 1, inviteCount, linkColumns).setBackgrounds(
     result.invites.map(function (inv) {
       var row = [];
@@ -683,18 +676,18 @@ function runContactCheck_(ss) {
   var linksWritten = writeInviteLinks_(guestsSheet, inviteCount);
 
   var t = result.totals;
-  return 'Controllo fatto.\n\n' +
-    '🟢 Contatti collegati a un invito: ' + t.linked + (t.newLinks ? ' (' + t.newLinks + ' collegati adesso)' : '') + '\n' +
-    '🟡 Contatti da controllare: ' + t.check + '\n' +
-    '⚪ Contatti senza un invito corrispondente: ' + t.unmatched + '\n' +
-    '⚪ Inviti senza contatto: ' + t.invitesWithout + '\n' +
-    (newCodes ? '\nCodici nuovi generati in Invitati: ' + newCodes + '\n' : '') +
-    (t.check ? '\nIl motivo dei gialli è nella nota sulla cella del nome (in Contatti): passateci sopra col mouse.' : '') +
-    (linksWritten ? '' : '\n\n⚠️ In Invitati le colonne F–I non sono vuote: non ho aggiunto email e cellulari. Liberatele e rilanciate.');
+  return 'Vérification terminée.\n\n' +
+    '🟢 Contacts reliés à une invitation : ' + t.linked + (t.newLinks ? ' (dont ' + t.newLinks + ' reliés maintenant)' : '') + '\n' +
+    '🟡 Contacts à vérifier : ' + t.check + '\n' +
+    '⚪ Contacts sans invitation correspondante : ' + t.unmatched + '\n' +
+    '⚪ Invitations sans contact : ' + t.invitesWithout + '\n' +
+    (newCodes ? '\nNouveaux codes générés dans Invités : ' + newCodes + '\n' : '') +
+    (t.check ? '\nLa raison des jaunes est dans la note sur la cellule du nom (dans Contacts) : passez la souris dessus.' : '') +
+    (linksWritten ? '' : '\n\n⚠️ Dans Invités, les colonnes F–I ne sont pas vides : je n\'ai pas ajouté les e-mails et les portables. Videz-les et relancez.');
 }
 
-// Toglie colori e note 🔎 di un controllo precedente su tutte le righe sotto l'intestazione,
-// comprese quelle ormai vuote. Le note scritte da voi restano.
+// Retire les couleurs et les notes 🔎 d'une vérification précédente sur toutes les lignes sous l'en-tête,
+// y compris celles désormais vides. Les notes écrites par vous restent.
 function clearCheckMarks_(sheet, columns, noteColumn) {
   var rows = sheet.getMaxRows() - 1;
   if (rows < 1) return;
@@ -709,7 +702,7 @@ function clearCheckMarks_(sheet, columns, noteColumn) {
   if (changed) range.setNotes(notes);
 }
 
-// L'ultima riga con qualcosa scritto nelle prime colonne (le formule più a destra non contano)
+// La dernière ligne avec quelque chose d'écrit dans les premières colonnes (les formules plus à droite ne comptent pas)
 function lastDataRow_(sheet, columns) {
   var last = sheet.getLastRow();
   if (last < 2) return 1;
@@ -720,11 +713,11 @@ function lastDataRow_(sheet, columns) {
   return 1;
 }
 
-/* Il cuore del controllo, senza leggere né scrivere il foglio (così si può provare anche fuori).
+/* Le cœur de la vérification, sans lire ni écrire le Sheet (pour pouvoir le tester ailleurs aussi).
    invites:  [{ code, names: ['Veronica', 'Matteo'] }]
    contacts: [{ name, emails: [..], phones: [..], code }]
-   Restituisce per ogni contatto { status: 'green'|'yellow'|'', notes: [], newCode }
-   e per ogni invito { status }. */
+   Renvoie pour chaque contact { status: 'green'|'yellow'|'', notes: [], newCode }
+   et pour chaque invitation { status }. */
 function linkContacts_(invites, contacts) {
   var byCode = {};
   var inv = invites.map(function (x, i) {
@@ -745,7 +738,7 @@ function linkContacts_(invites, contacts) {
     };
   });
 
-  // 1. email o cellulari ripetuti su più righe
+  // 1. e-mails ou portables répétés sur plusieurs lignes
   var seen = {};
   con.forEach(function (c) {
     c.emails.concat(c.phones).forEach(function (v) { (seen[v] = seen[v] || []).push(c); });
@@ -755,24 +748,24 @@ function linkContacts_(invites, contacts) {
     if (list.length < 2) return;
     list.forEach(function (c) {
       var others = list.filter(function (o) { return o !== c; }).map(function (o) { return o.row; });
-      c.notes.push(v + ' compare anche alla riga ' + others.join(', ') + ': doppione?');
+      c.notes.push(v + ' apparaît aussi à la ligne ' + others.join(', ') + ' : doublon ?');
     });
   });
 
-  // 2. codici già scritti in Contatti (a mano o da un controllo precedente): si controllano soltanto
+  // 2. codes déjà écrits dans Contacts (à la main ou par une vérification précédente) : on se contente de les vérifier
   con.forEach(function (c) {
     if (!c.code) return;
     var target = byCode[normalizeCode_(c.code)];
-    if (!target) { c.notes.push('Il codice ' + c.code + ' non esiste in Invitati.'); return; }
+    if (!target) { c.notes.push('Le code ' + c.code + ' n\'existe pas dans Invités.'); return; }
     c.invite = target;
     target.contacts.push(c);
-    // nessun nome dell'invito nel contatto: forse il codice è stato copiato sulla riga sbagliata
+    // aucun nom de l'invitation dans le contact : le code a peut-être été copié sur la mauvaise ligne
     var similar = target.words.some(function (ws) { return containsAll_(c.words, ws); });
-    if (!similar) c.notes.push('Il codice ' + target.code + ' è di ' + target.names.join(', ') + ': è la riga giusta?');
+    if (!similar) c.notes.push('Le code ' + target.code + ' est celui de ' + target.names.join(', ') + ' : est-ce la bonne ligne ?');
   });
 
-  // 3. per ogni contatto, l'invito più preciso i cui nomi ci sono tutti:
-  //    prima quello con più nomi, poi quello con più parole (es. con il cognome)
+  // 3. pour chaque contact, l'invitation la plus précise dont tous les noms sont présents :
+  //    d'abord celle qui a le plus de noms, puis celle qui a le plus de mots (par ex. avec le nom de famille)
   var score = function (x) { return x.words.length * 100 + [].concat.apply([], x.words).length; };
   var claims = [];
   con.forEach(function (c) {
@@ -784,10 +777,10 @@ function linkContacts_(invites, contacts) {
     full.forEach(function (x) { best = Math.max(best, score(x)); });
     full = full.filter(function (x) { return score(x) === best; });
 
-    // codice già scritto: se non è quello che i nomi suggeriscono, lo si dice e basta
+    // code déjà écrit : si ce n'est pas celui que suggèrent les noms, on le signale, sans plus
     if (c.code) {
       if (c.invite && full.length && full.indexOf(c.invite) === -1) {
-        c.notes.push('Dai nomi sembra piuttosto ' + full.map(describeInvite_).join(' / ') + '.');
+        c.notes.push('D\'après les noms, ce serait plutôt ' + full.map(describeInvite_).join(' / ') + '.');
         full.forEach(function (x) { x.maybe = true; });
       }
       return;
@@ -796,13 +789,13 @@ function linkContacts_(invites, contacts) {
     var taken = full.filter(function (x) { return x.contacts.length; });
     if (full.length === 1 && !taken.length) { claims.push({ contact: c, invite: full[0] }); return; }
     if (full.length > 1) {
-      c.notes.push('Potrebbe essere più di un invito: ' + full.map(describeInvite_).join(' / '));
+      c.notes.push('Plusieurs invitations possibles : ' + full.map(describeInvite_).join(' / '));
       full.forEach(function (x) { x.maybe = true; });
       return;
     }
     if (taken.length) {
       taken.forEach(function (x) {
-        c.notes.push('Corrisponde a ' + describeInvite_(x) + ', che però è già collegato alla riga ' +
+        c.notes.push('Correspond à ' + describeInvite_(x) + ', qui est pourtant déjà reliée à la ligne ' +
           x.contacts.map(function (o) { return o.row; }).join(', ') + '.');
         x.maybe = true;
       });
@@ -812,17 +805,17 @@ function linkContacts_(invites, contacts) {
       return x.words.some(function (ws) { return containsAll_(c.words, ws); });
     });
     if (partial.length) {
-      c.notes.push('In parte simile a: ' + partial.map(describeInvite_).join(' / ') + ' (iscritti separatamente?)');
+      c.notes.push('En partie semblable à : ' + partial.map(describeInvite_).join(' / ') + ' (inscrits séparément ?)');
       partial.forEach(function (x) { x.maybe = true; });
     }
   });
 
-  // un invito reclamato da un solo contatto si collega; da più contatti, no
+  // une invitation réclamée par un seul contact est reliée ; par plusieurs contacts, non
   claims.forEach(function (cl) {
     var rivals = claims.filter(function (o) { return o.invite === cl.invite && o !== cl; });
     if (rivals.length) {
-      cl.contact.notes.push('Anche la riga ' + rivals.map(function (o) { return o.contact.row; }).join(', ') +
-        ' corrisponde a ' + describeInvite_(cl.invite) + ': doppione?');
+      cl.contact.notes.push('La ligne ' + rivals.map(function (o) { return o.contact.row; }).join(', ') +
+        ' correspond aussi à ' + describeInvite_(cl.invite) + ' : doublon ?');
       cl.invite.maybe = true;
       return;
     }
@@ -831,21 +824,21 @@ function linkContacts_(invites, contacts) {
     cl.invite.contacts.push(cl.contact);
   });
 
-  // 4. un invito con più contatti collegati
+  // 4. une invitation avec plusieurs contacts reliés
   inv.forEach(function (x) {
     if (x.contacts.length < 2) return;
     x.contacts.forEach(function (c) {
       var others = x.contacts.filter(function (o) { return o !== c; }).map(function (o) { return o.row; });
-      c.notes.push('Il codice ' + x.code + ' è anche alla riga ' + others.join(', ') + '.');
+      c.notes.push('Le code ' + x.code + ' est aussi à la ligne ' + others.join(', ') + '.');
     });
   });
 
-  // colori e totali
+  // couleurs et totaux
   var totals = { linked: 0, newLinks: 0, check: 0, unmatched: 0, invitesWithout: 0 };
   con.forEach(function (c) {
     if (c.empty) return;
     c.status = c.notes.length ? 'yellow' : c.invite ? 'green' : '';
-    // un collegamento automatico si scrive solo se la riga è davvero a posto
+    // un lien automatique n'est écrit que si la ligne est vraiment en ordre
     if (c.status === 'yellow' && c.newCode) {
       c.invite.contacts.splice(c.invite.contacts.indexOf(c), 1);
       c.invite.maybe = true;
@@ -869,7 +862,7 @@ function linkContacts_(invites, contacts) {
   };
 }
 
-// "Véronica e Matteo D'Amico" → ['veronica', 'matteo', 'd', 'amico']
+// « Véronica et Matteo D'Amico » → ['veronica', 'matteo', 'd', 'amico']
 function nameWords_(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z]+/g, ' ').trim().split(' ')
@@ -888,8 +881,8 @@ function checkColor_(status) {
   return status === 'green' ? CHECK_GREEN : status === 'yellow' ? CHECK_YELLOW : null;
 }
 
-// In Invitati, colonne F–I: email e cellulari letti da Contatti tramite il codice (formule,
-// quindi sempre aggiornate). Se quelle colonne contengono altro, non tocca niente e restituisce false.
+// Dans Invités, colonnes F–I : e-mails et portables lus dans Contacts grâce au code (des formules,
+// donc toujours à jour). Si ces colonnes contiennent autre chose, rien n'est touché et la fonction renvoie false.
 function writeInviteLinks_(sheet, count) {
   var headerRange = sheet.getRange(1, INVITE_LINK_FIRST_COLUMN, 1, INVITE_LINK_HEADERS.length);
   var headers = headerRange.getValues()[0];
@@ -897,7 +890,7 @@ function writeInviteLinks_(sheet, count) {
   if (!free) return false;
   headerRange.setValues([INVITE_LINK_HEADERS]).setFontWeight('bold');
 
-  var sourceColumns = ['C', 'D', 'E', 'F']; // Email, Email 2, Cellulare, Cellulare 2 in Contatti
+  var sourceColumns = ['C', 'D', 'E', 'F']; // E-mail, E-mail 2, Portable, Portable 2 dans Contacts
   var formulas = [];
   for (var r = 2; r < count + 2; r++) {
     formulas.push(sourceColumns.map(function (col) {
@@ -906,7 +899,7 @@ function writeInviteLinks_(sheet, count) {
     }));
   }
   if (count) sheet.getRange(2, INVITE_LINK_FIRST_COLUMN, count, INVITE_LINK_HEADERS.length).setFormulas(formulas);
-  // sotto l'ultimo invito, niente formule rimaste da righe cancellate
+  // sous la dernière invitation, pas de formules restées de lignes supprimées
   var below = sheet.getMaxRows() - count - 1;
   if (below > 0) sheet.getRange(count + 2, INVITE_LINK_FIRST_COLUMN, below, INVITE_LINK_HEADERS.length).clearContent();
   for (var c = 0; c < INVITE_LINK_HEADERS.length; c++) sheet.setColumnWidth(INVITE_LINK_FIRST_COLUMN + c, c < 2 ? 220 : 160);
@@ -914,7 +907,7 @@ function writeInviteLinks_(sheet, count) {
 }
 
 
-/* ---------- Lettura e scrittura del foglio ---------- */
+/* ---------- Lecture et écriture du Sheet ---------- */
 
 function findGuest_(rawCode) {
   var wanted = normalizeCode_(rawCode);
@@ -931,7 +924,7 @@ function findGuest_(rawCode) {
       return {
         code: String(r[0]).trim(),
         names: names,
-        lang: LANGS.indexOf(lang) > -1 ? lang : 'it',
+        lang: LANGS.indexOf(lang) > -1 ? lang : DEFAULT_LANG,
         civil: /^(s[iì]|si|yes|y|oui|x|1|true|vero)$/i.test(String(r[3]).trim())
       };
     }
@@ -948,10 +941,10 @@ function readAnswers_(code) {
     if (String(r[1]) !== code) return;
     var person = {
       name: String(r[2]).replace(/^'/, ''),
-      sunday: r[3] === 'Sì' ? true : r[3] === 'No' ? false : null,
-      monday: r[4] === 'Sì' ? true : r[4] === 'No' ? false : null
+      sunday: r[3] === 'Oui' ? true : r[3] === 'Non' ? false : null,
+      monday: r[4] === 'Oui' ? true : r[4] === 'Non' ? false : null
     };
-    if (r[6] === 'Sì') person.plusOne = true;
+    if (r[6] === 'Oui') person.plusOne = true;
     people.push(person);
     if (r[0] instanceof Date) updatedAt = r[0].toISOString();
   });
@@ -980,7 +973,7 @@ function getOrCreateSheet_(ss, name, headers) {
 }
 
 
-/* ---------- Utilità ---------- */
+/* ---------- Utilitaires ---------- */
 
 function normalizeCode_(s) {
   return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -993,7 +986,7 @@ function randomCode_() {
   return word + '-' + tail;
 }
 
-// Evita che un testo che inizia con = + - @ venga interpretato come formula
+// Évite qu'un texte qui commence par = + - @ soit interprété comme une formule
 function safeText_(s) {
   s = String(s || '');
   return /^[=+\-@]/.test(s) ? "'" + s : s;

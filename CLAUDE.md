@@ -1,86 +1,89 @@
-# Note per Claude
+# Notes pour Claude
 
-Sito del matrimonio di Max & Alice a Lerici (Golfo dei Poeti, Liguria).
-- **Sabato 18/9/2027:** matrimonio civile a Lerici / Tellaro (mattina, luogo preciso da definire: per ora niente link mappa) e aperitivo di benvenuto (sera, luogo da definire). Eventi collaterali per chi è già in zona.
-- **Domenica 19/9/2027:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte (16:00–02:00).
-- Nel codice dell'RSVP `mon`/`monday`/`msgMondayOnly` vuol dire **il civile** (nomi rimasti da quando era di lunedì): non rinominarli, sono il formato fra sito e foglio.
+Site de mariage de l'utilisateur (dépôt `hverhulst8/site-mariage`, privé), adapté du site d'Alice & Max (`abiolchi/matrimonio-sito`, remote `upstream`).
+Pour l'instant, le **contenu** (prénoms, dates, lieux, photos, domaine) est encore celui d'Alice & Max ; il sera remplacé par celui de l'utilisateur (liste dans README.md, « À personnaliser »). Ne jamais pousser vers `upstream`.
+Contenu actuel (Alice & Max, Lerici, golfe des Poètes, Ligurie) :
+- **Samedi 18/9/2027 :** mariage civil à Lerici / Tellaro (matin, lieu exact à définir : pas encore de lien vers la carte) et apéritif de bienvenue (soir, lieu à définir). Événements annexes pour ceux qui sont déjà sur place.
+- **Dimanche 19/9/2027 :** cérémonie symbolique et réception, Villa Marigola, de l'après-midi jusque tard dans la nuit (16:00–02:00).
+- Dans le code du RSVP, `mon`/`monday`/`msgMondayOnly` désigne **le civil** (noms restés de l'époque où il avait lieu un lundi) : ne pas les renommer, c'est le format échangé entre le site et le Sheet.
 
-Leggi anche README.md e apps-script/GUIDA.md.
+Lire aussi README.md et apps-script/GUIDE.md.
 
-## Stato attuale: pagina "Save the date"
-- `index.html` è per ora una save the date che raccoglie i contatti, **un modulo per invito** (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp; facoltativi, raggruppati sotto «Se siete in coppia»: seconda email e secondo cellulare. Niente "aggiungi un'altra persona".
-  Poi «Indirizzo di casa (facoltativo)», senza spiegazioni (Alice e Max non sanno ancora se lo useranno): via, scala/interno, CAP, città, paese (Europa + UK, nomi da `Intl.DisplayNames`, iniziale it → IT, fr → BE, en → GB).
-  Tutto o niente: se uno dei campi è scritto servono via, CAP (formato per paese in `ZIP_FORMATS`; IE può mancare) e città. Payload `address: { street, street2, zip, city, country }` o `null`.
-  I codici paese di `ZIP_FORMATS` (sito) e `COUNTRY_NAMES_IT` (Code.gs) devono coincidere: lo verifica il controllo.
-  Dopo l'invio i dati restano in `localStorage` (`stdContact`): a una visita successiva dallo stesso dispositivo si vede il riepilogo con "Modifica i contatti". I dati non vengono mai riletti dal foglio (nessuno deve poter vedere i contatti altrui).
-  In alto una banda fissa (`.std-bar`, sticky) con «A & M» e le lingue. Per spostare il cursore su un campo usare `focusInView()` (lo porta a metà schermo): con `focus()` semplice Chrome lo lascia sotto la banda.
-  Colonna sinistra: programma (domenica a Villa Marigola in grande, poi "Il giorno prima" con civile e aperitivo del sabato affiancati; niente orari precisi), poi la foto. Colonna destra: il modulo.
-  File suoi: `css/save-the-date.css` (dopo `css/style.css`), `js/save-the-date-i18n.js` (`window.STD_TRANSLATIONS`), `js/save-the-date.js`, foto `assets/img/alice-max.jpg`.
-- Il sito completo è in `sito-completo.html` (nessun link dalla save the date). Rispetto all'originale sono cambiati solo l'acquerello di Villa Marigola (`villa-marigola-giardino.jpg`), il basilico al posto del limone tra i simboli SVG (come nella save the date) e il civile: sabato 18/9, mattina, Lerici / Tellaro (anche in `js/i18n.js` e nelle colonne/Riepilogo di `Code.gs`). Per il resto non modificarlo finché resta nascosto, salvo richiesta.
-- Per tornare al sito completo: `git mv index.html save-the-date.html` e `git mv sito-completo.html index.html` (vedi README).
-- Invio: POST `{ action: "contact", name, email, email2, phones: ["+32…"], lang, website, previousEmail? }` (previousEmail se l'email salvata sul dispositivo è cambiata) all'`endpoint` di `js/config.js`; endpoint vuoto = finto invio.
-  Numeri: prefissi IT BE FR UK US PL NL CH (iniziale secondo la lingua della pagina: it → IT, fr → BE, en → UK), cifra nazionale tolta (0, o 1 per gli USA; in Italia lo 0 resta), salvati come `+32470123456`.
-- `Code.gs`: `doPost` manda `action === 'contact'` a `saveContact_`, che scrive nella scheda **Contatti** (sempre la prima; colonne "Codice invito" e "Note (private)" solo nostre), colonne Data | Nomi | Email | Email 2 | Cellulare (WhatsApp) | Cellulare 2 | Lingua | Codice invito | Note | Mail di conferma | Via e numero | Scala / interno | CAP | Città | Paese (K–O, `ADDRESS_COLUMN`); aggiorna la riga se l'email principale (o previousEmail) esiste già (Email 2 non conta per i doppioni); se trova la scheda vecchia senza Email 2 inserisce la colonna, max 150 invii ogni 10 minuti, riga nello Storico.
-  Poi `confirmContact_` manda la **mail di conferma** (MailApp, dal Gmail di Alice, nome «Alice & Max», `CONFIRM_CC` = Max sempre in copia) solo agli indirizzi non ancora confermati, nella lingua del sito; colonna J «Mail di conferma» = `✓ indirizzi` oppure `⏳ da inviare`.
-  Limite Gmail ~100 destinatari/giorno (la copia conta): se finito o se Gmail dà errore il contatto si salva lo stesso e resta ⏳; menu «Invia le mail di conferma mancanti» (`sendMissingConfirmations`). Menu «Mandami le mail di conferma di prova» manda le 3 lingue a chi ha pubblicato lo script (serve anche a dare il permesso MailApp).
-  Nei controlli Gmail è finto (`window.MailApp` in `FAKE_SHEETS_JS`): non mandare mai mail vere nelle prove.
+## État actuel : page « Save the date »
+- `index.html` est pour l'instant une save the date qui recueille les coordonnées, **un formulaire par invitation** (personne seule, couple ou famille) : noms, e-mail, portable WhatsApp ; en option, regroupés sous « Si vous êtes en couple » : deuxième e-mail et deuxième portable. Pas de bouton « ajouter une autre personne ».
+  Puis « Adresse postale (facultatif) », sans explication : rue, bâtiment/appartement, code postal, ville, pays (Europe + Royaume-Uni, noms via `Intl.DisplayNames`, pays de départ fr → BE, en → GB).
+  Tout ou rien : si un des champs est rempli, il faut rue, code postal (format par pays dans `ZIP_FORMATS` ; IE peut manquer) et ville. Payload `address: { street, street2, zip, city, country }` ou `null`.
+  Les codes pays de `ZIP_FORMATS` (site) et de `COUNTRY_NAMES_FR` (Code.gs) doivent coïncider : le contrôle le vérifie.
+  Après l'envoi, les données restent dans `localStorage` (`stdContact`) : à une visite suivante depuis le même appareil, on voit le récapitulatif avec « Modifier les coordonnées ». Les données ne sont jamais relues depuis le Sheet (personne ne doit pouvoir voir les coordonnées des autres).
+  En haut, une barre fixe (`.std-bar`, sticky) avec « A & M » et les langues. Pour déplacer le curseur sur un champ, utiliser `focusInView()` (il l'amène au milieu de l'écran) : avec un simple `focus()`, Chrome le laisse sous la barre.
+  Colonne de gauche : programme (dimanche à la Villa Marigola en grand, puis « La veille » avec le civil et l'apéritif du samedi côte à côte ; pas d'horaires précis), puis la photo. Colonne de droite : le formulaire.
+  Ses fichiers : `css/save-the-date.css` (après `css/style.css`), `js/save-the-date-i18n.js` (`window.STD_TRANSLATIONS`), `js/save-the-date.js`, photo `assets/img/alice-max.jpg`.
+- Le site complet est dans `site-complet.html` (aucun lien depuis la save the date). Ne pas le modifier tant qu'il reste caché, sauf demande.
+- Pour revenir au site complet : `git mv index.html save-the-date.html` et `git mv site-complet.html index.html` (voir README).
+- Envoi : POST `{ action: "contact", name, email, email2, phones: ["+32…"], lang, website, previousEmail? }` (previousEmail si l'e-mail enregistré sur l'appareil a changé) vers l'`endpoint` de `js/config.js` ; endpoint vide = faux envoi.
+  Numéros : indicatifs IT BE FR UK US PL NL CH (celui de départ selon la langue de la page : fr → BE, en → UK), chiffre national retiré (0, ou 1 pour les États-Unis ; en Italie le 0 reste), enregistrés comme `+32470123456`.
+- `Code.gs` : `doPost` envoie `action === 'contact'` à `saveContact_`, qui écrit dans l'onglet **Contacts** (toujours le premier ; colonnes « Code invitation » et « Notes (privées) » réservées à l'utilisateur), colonnes Date | Noms | E-mail | E-mail 2 | Portable (WhatsApp) | Portable 2 | Langue | Code invitation | Notes (privées) | E-mail de confirmation | Rue et numéro | Bâtiment / appartement | Code postal | Ville | Pays (K–O, `ADDRESS_COLUMN`) ; met à jour la ligne si l'e-mail principal (ou previousEmail) existe déjà (E-mail 2 ne compte pas pour les doublons) ; au maximum 150 envois toutes les 10 minutes, ligne dans l'Historique.
+  Puis `confirmContact_` envoie l'**e-mail de confirmation** (MailApp, depuis le Gmail de qui a publié le script, nom `CONFIRM_SENDER_NAME`, `CONFIRM_CC` = copie facultative, vide par défaut) seulement aux adresses pas encore confirmées, dans la langue du site ; colonne J « E-mail de confirmation » = `✓ adresses` ou `⏳ à envoyer`.
+  Limite Gmail ~100 destinataires/jour (la copie compte) : si elle est atteinte ou si Gmail renvoie une erreur, le contact est enregistré quand même et reste ⏳ ; menu « Envoyer les e-mails de confirmation manquants » (`sendMissingConfirmations`). Le menu « M'envoyer les e-mails de confirmation de test » envoie les 2 langues à qui a publié le script (sert aussi à donner l'autorisation MailApp).
+  Dans les contrôles, Gmail est simulé (`window.MailApp` dans `FAKE_SHEETS_JS`) : ne jamais envoyer de vrais e-mails pendant les tests.
 
-## Contesto e decisioni prese
-- Scopo: prima RSVP, poi aggiungere informazioni man mano (viaggio, alloggio…).
-- Lingue: italiano (predefinita), francese, inglese. Ogni testo nuovo va in tutte e tre.
-- Hosting: niente Azure. GitHub Pages (repo `abiolchi/matrimonio-sito`, pubblico, branch `main`, radice) con il dominio
-  **alicemaxlerici.it** (file `CNAME`, controllato da `SITE_DOMAIN` in `tests/controlla_sito.py`; scade il 28/10/2027).
-  Il sito è servito dalla radice del dominio: percorsi sempre relativi, mai `/matrimonio-sito/…`.
-  `staticwebapp.config.json` è un residuo della vecchia idea Azure e si può cancellare.
-- Stile "Limoni" (mediterraneo ed elegante). Palette e font in `css/style.css` `:root`.
-  Gli acquerelli (generati con Gemini) stanno in `assets/img/`; quello del golfo è in trasparenza (~30%) solo nella hero.
-- RSVP personalizzato, senza Tally:
-  - codice personale per invito (`LIMONE-4K7`), anche via link `?code=…`;
-  - dati in Google Sheet + Apps Script (`apps-script/Code.gs`), con le schede Invitati, Risposte (una riga per persona, sostituite a ogni modifica), Storico e Riepilogo;
-  - `js/config.js` → `endpoint` vuoto = modalità di prova con 4 invitati finti (gli stessi di TEST_GUESTS in Code.gs).
-  - Il flusso ricalca il vecchio modulo Tally "RSVP - Wedding of Alice & Max" (id eq1dQ0):
-    1. Parte 1 (domenica): sì/no per persona; sotto ogni persona compare un riquadro giallo (sunYes / sunNo "Perché?? 🤌🏼"). Niente messaggio libero.
-    2. Parte 2 (civile): solo se l'invito ha "Invitati al civile = sì"; sotto ogni persona un messaggio secondo la sua combinazione domenica+civile (msgBoth / msgSundayOnly / msgMondayOnly / msgNone).
-    +1: ogni invito con una sola persona può mettere il tick "+1" e scrivere il nome dell'accompagnatore (obbligatorio).
-      Tick nella Parte 1 → il +1 viene domenica (niente sì/no); nella Parte 2 ha la sua riga sì/no per il civile.
-      Nessun tick nella Parte 1 → nella Parte 2 ricompare il tick: se lo mette, il +1 viene solo al civile.
-      Il tick è chiaro e bloccato finché l'invitato non risponde "Ci sarò" a quell'evento; se passa a "no" si toglie da solo. In Risposte è una riga in più con "Sì" nella colonna G "+1 (accompagnatore)".
-    3. Grazie: simboli di Lerici in SVG e l'acquerello con la didascalia "non rispecchia la realtà".
-- Menu «Controlla i contatti» (`checkContacts` → `linkContacts_`, funzione pura provabile fuori da Google): collega Contatti ↔ Invitati 1 a 1 col codice.
-  Verde solo se tutti i nomi dell'invito sono nel contatto, l'invito è il più preciso (più nomi, poi più parole) ed è unico in entrambe le direzioni; altrimenti giallo con nota 🔎 sul nome.
-  A ogni giro prima toglie colori e note 🔎 da tutte le righe (anche vuote), poi ricolora. Non cancella/unisce righe, non cambia codici già scritti; in Invitati colonne F–I = formule INDEX/MATCH su Contatti.
-- Sicurezza: la lista non sta mai nel codice del sito; i codici sono casuali; blocco dopo 50 codici sbagliati in 10 minuti; campo trappola per i bot; testi protetti dall'interpretazione come formule.
+## Contexte et décisions prises
+- But : d'abord le RSVP, puis ajouter des informations au fur et à mesure (voyage, hébergement…).
+- Langues : français (par défaut) et anglais. L'italien du site d'origine a été retiré. Chaque nouveau texte doit exister dans les deux langues.
+- Code, commentaires, documentation, noms d'onglets et de colonnes du Sheet : en français.
+- Hébergement : GitHub Pages (branche `main`, racine) ou Cloudflare Pages / Netlify si le dépôt reste privé. Le fichier `CNAME` (contrôlé par `SITE_DOMAIN` dans `tests/controle_site.py`) contient le domaine de l'utilisateur, `marauxethenri2027.fr` (aussi `SITE_URL` dans `Code.gs`).
+  Le site est servi depuis la racine du domaine : chemins toujours relatifs.
+  `staticwebapp.config.json` est un reste d'une ancienne idée Azure et peut être supprimé.
+- Style « Citrons » (méditerranéen et élégant). Palette et polices dans `css/style.css` `:root`.
+  Les aquarelles sont dans `assets/img/` ; celle du golfe est en transparence (~30 %) seulement dans le hero.
+- RSVP personnalisé, sans Tally :
+  - code personnel par invitation (`CITRON-4K7`), aussi via le lien `?code=…` ;
+  - données dans un Google Sheet + Apps Script (`apps-script/Code.gs`), avec les onglets Invités, Réponses (une ligne par personne, remplacées à chaque modification), Historique et Récapitulatif ;
+  - `js/config.js` → `endpoint` vide = mode test avec des invités fictifs (ceux de TEST_GUESTS dans Code.gs, plus VILLA-2G3).
+  - Le déroulé reprend l'ancien formulaire Tally d'Alice & Max :
+    1. Partie 1 (dimanche) : oui/non par personne ; sous chaque personne apparaît un encadré jaune (sunYes / sunNo « Pourquoi ?? 🤌🏼 »). Pas de message libre.
+    2. Partie 2 (civil) : seulement si l'invitation a « Invités au civil = oui » ; sous chaque personne, un message selon sa combinaison dimanche + civil (msgBoth / msgSundayOnly / msgMondayOnly / msgNone).
+    +1 : chaque invitation d'une seule personne peut cocher « +1 » et écrire le nom de l'accompagnant (obligatoire).
+      Coché dans la Partie 1 → le +1 vient dimanche (pas de oui/non) ; dans la Partie 2, il a sa propre ligne oui/non pour le civil.
+      Pas coché dans la Partie 1 → dans la Partie 2 la case réapparaît : si elle est cochée, le +1 vient seulement au civil.
+      La case est pâle et bloquée tant que l'invité n'a pas répondu « Je serai là » à cet événement ; s'il passe à « non », elle se décoche toute seule. Dans Réponses, c'est une ligne de plus avec « Oui » dans la colonne G « +1 (accompagnant) ».
+    3. Merci : symboles de Lerici en SVG et l'aquarelle avec la légende « ne reflète pas du tout la réalité ».
+- Menu « Vérifier les contacts » (`checkContacts` → `linkContacts_`, fonction pure testable hors de Google) : relie Contacts ↔ Invités 1 à 1 par le code.
+  Vert seulement si tous les prénoms de l'invitation sont dans le contact, que l'invitation est la plus précise (plus de prénoms, puis plus de mots) et qu'elle est unique dans les deux sens ; sinon jaune avec une note 🔎 sur le nom.
+  À chaque passage, retire d'abord les couleurs et les notes 🔎 de toutes les lignes (même vides), puis recolore. Ne supprime/fusionne pas de lignes, ne change pas les codes déjà écrits ; dans Invités, colonnes F–I = formules INDEX/MATCH sur Contacts.
+- Formules du Récapitulatif : séparateur « ; » (Sheet en français) et noms d'onglets avec accents entre apostrophes (`'Invités'!A2:A`).
+- Sécurité : la liste n'est jamais dans le code du site ; les codes sont aléatoires ; blocage après 50 codes faux en 10 minutes ; champ piège pour les robots ; textes protégés contre l'interprétation comme formules.
 
-## Regole
-- Ogni Pull Request verso main deve passare **«Controllo del sito»** (`.github/workflows/controllo-sito.yml` → `tests/controlla_sito.py`, Python + Playwright, rete Google finta). Se cambi comportamento (testi, prefissi, campi, ID degli elementi, regole di «Controlla i contatti»), aggiorna anche i controlli e lanciali in locale prima del push.
-- Sito statico, niente framework né build step. HTML/CSS/JS semplici.
-- Testi solo in `js/i18n.js` / `js/save-the-date-i18n.js` (non scritti a mano nell'HTML se hanno `data-i18n`).
-- `index.html` deve funzionare anche aperto con doppio clic (niente fetch di file locali).
-- Dati che arrivano dal foglio (nomi) → sempre `textContent`, mai `innerHTML`.
-- Accessibilità: label sui campi, pulsanti ≥ 44px, contrasto buono, funzionare da telefono.
-- Le persone con cui lavori sono Alice e Max; rispondi in italiano salvo richiesta diversa.
-- Lavoro su git: un branch per argomento partito da `main` aggiornato, commit e Pull Request solo quando Alice lo chiede.
+## Règles
+- Chaque Pull Request vers main doit passer le **« Contrôle du site »** (`.github/workflows/controle-site.yml` → `tests/controle_site.py`, Python + Playwright, réseau Google simulé). Si tu changes un comportement (textes, indicatifs, champs, ID des éléments, règles de « Vérifier les contacts »), mets aussi à jour les contrôles et lance-les en local avant le push.
+- Site statique, sans framework ni étape de build. HTML/CSS/JS simples.
+- Textes seulement dans `js/i18n.js` / `js/save-the-date-i18n.js` (pas écrits à la main dans le HTML s'ils ont un `data-i18n` ; le texte de secours dans le HTML = la version française).
+- `index.html` doit aussi fonctionner ouvert par double-clic (pas de fetch de fichiers locaux).
+- Données qui viennent du Sheet (noms) → toujours `textContent`, jamais `innerHTML`.
+- Accessibilité : labels sur les champs, boutons ≥ 44 px, bon contraste, fonctionner sur téléphone.
+- Réponds en français.
+- Git : une branche par sujet partie de `main` à jour ; commits et Pull Requests seulement quand l'utilisateur le demande.
 
-## Provare senza toccare il foglio vero
-Il Google Sheet vero contiene (o conterrà) i dati veri degli invitati: **mai** usarlo per le prove.
-1. **Sito** (testi, grafica, modulo): `tests/controlla_sito.py` con la rete Google finta, e a mano la modalità di prova
-   (`endpoint: ""` in `js/config.js`, **solo in locale, mai committato**). Per i controlli nel browser locale servire con
-   `python3 -m http.server` e, se cambi un JS, cambiare host (`localhost` ↔ `127.0.0.1`) o ricaricare senza cache: il browser tiene i JS vecchi.
-2. **Script** (`Code.gs`): la logica pura si prova fuori da Google (vedi `linkContacts_` e il foglio finto in `tests/controlla_sito.py`).
-   Per il resto, Alice la prova su una **copia del foglio** con il suo deployment di prova; l'indirizzo di prova va in `js/config.js` solo in locale.
-3. **Prova finale sul foglio vero**: con l'invito di Alice e Max (`Alice; Max`), non con quello di ospiti veri.
-- `tests/controlla_sito.py` ha `PRODUCTION_ENDPOINT`: il controllo è rosso se `js/config.js` non ha esattamente quell'indirizzo.
-  Se Alice crea apposta un nuovo deployment, vanno aggiornati entrambi.
-- Non inviare mai dati di prova all'endpoint vero senza chiederlo ad Alice.
+## Tester sans toucher au vrai Sheet
+Le vrai Google Sheet contient (ou contiendra) les vraies données des invités : **ne jamais** l'utiliser pour les tests.
+1. **Site** (textes, graphisme, formulaire) : `tests/controle_site.py` avec le réseau Google simulé, et à la main le mode test
+   (`endpoint: ""` dans `js/config.js`). Pour tester dans le navigateur en local, servir avec
+   `python3 -m http.server` et, si tu changes un JS, changer d'hôte (`localhost` ↔ `127.0.0.1`) ou recharger sans cache : le navigateur garde les anciens JS.
+2. **Script** (`Code.gs`) : la logique pure se teste hors de Google (voir `linkContacts_` et le faux Sheet dans `tests/controle_site.py`).
+   Pour le reste, l'utilisateur teste sur une **copie du Sheet** avec son déploiement de test ; l'adresse de test va dans `js/config.js` seulement en local.
+3. **Test final sur le vrai Sheet** : avec l'invitation du couple lui-même, pas avec celle de vrais invités.
+- `tests/controle_site.py` a `PRODUCTION_ENDPOINT` : le contrôle est rouge si `js/config.js` n'a pas exactement cette adresse. Pour l'instant les deux sont vides (mode test).
+  Quand l'utilisateur publiera son script (ou créera exprès un nouveau déploiement), il faudra mettre à jour les deux.
+- Ne jamais envoyer de données de test à l'endpoint réel sans le demander à l'utilisateur.
 
-## Promemoria ad Alice dopo ogni modifica
-Ogni volta che modifichi il sito o lo script, chiudi la risposta con un blocco **«⚠️ Da ricordare»** con le azioni manuali,
-secondo i file cambiati (le stesse che `tests/promemoria.py` scrive come commento nelle Pull Request; puoi lanciarlo con
-`python3 tests/promemoria.py` per avere la lista):
-- `apps-script/Code.gs` → provare su una copia del foglio; incollare il codice in **Estensioni → Apps Script**; pubblicare una
-  **Nuova versione** del deployment esistente (mai «Nuovo deployment», che cambia indirizzo); ricaricare il foglio; se cambiano schede/colonne,
-  **Prepara il foglio**. Se cambiano insieme sito e script: script pubblicato **prima** del merge.
-- `js/config.js` → deve restare l'indirizzo vero (o aggiornare anche `PRODUCTION_ENDPOINT`).
-- `CNAME` → stesso dominio in GitHub Settings → Pages e in `SITE_DOMAIN`; DNS pronti **prima** del merge; poi Enforce HTTPS.
-- Sito → dopo il merge controllare il sito vero in incognito / dal telefono (cache); testi nelle tre lingue; rimettere l'indirizzo vero se si è provato in modalità di prova.
-Se aggiungi un nuovo tipo di modifica con azioni manuali, aggiungilo anche a `tests/promemoria.py`.
+## Rappels à l'utilisateur après chaque modification
+Chaque fois que tu modifies le site ou le script, termine ta réponse par un bloc **« ⚠️ À retenir »** avec les actions manuelles,
+selon les fichiers modifiés (les mêmes que `tests/rappels.py` écrit en commentaire dans les Pull Requests ; tu peux le lancer avec
+`python3 tests/rappels.py` pour avoir la liste) :
+- `apps-script/Code.gs` → tester sur une copie du Sheet ; coller le code dans **Extensions → Apps Script** ; publier une
+  **Nouvelle version** du déploiement existant (jamais « Nouveau déploiement », qui change l'adresse) ; recharger le Sheet ; si les onglets/colonnes changent,
+  **Préparer le Sheet**. Si le site et le script changent ensemble : script publié **avant** la fusion.
+- `js/config.js` → doit contenir la vraie adresse (ou mettre aussi à jour `PRODUCTION_ENDPOINT`).
+- `CNAME` → même domaine dans GitHub Settings → Pages et dans `SITE_DOMAIN` ; DNS prêts **avant** la fusion ; puis Enforce HTTPS.
+- Site → après la fusion, vérifier le vrai site en navigation privée / depuis le téléphone (cache) ; textes dans les deux langues ; remettre la vraie adresse si on a testé en mode test.
+Si tu ajoutes un nouveau type de modification avec des actions manuelles, ajoute-le aussi à `tests/rappels.py`.

@@ -6,7 +6,7 @@
   <title>Margaux &amp; Henri · Save the date · 10.07.2027 · Sébeville</title>
   <meta name="description" content="Margaux & Henri · Save the date · 10 juillet 2027 · Sébeville">
   <meta name="theme-color" content="#FBF7EE">
-  <link rel="icon" href="assets/huitre.jpg" type="image/jpeg">
+  <link rel="icon" href="assets/huitres-favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -37,16 +37,15 @@
   <!-- ======================= HERO (aquarelle : css/style.css, section Hero) ======================= -->
   <section class="hero std-hero">
     <div class="wrap hero-inner">
-      <svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true">
-        <defs>
-          <clipPath id="hero-sun-clip">
-            <path d="M50 80 A60 60 0 0 1 170 80 Z"/>
-          </clipPath>
-        </defs>
-        <image href="assets/huitre.jpg" x="50" y="20" width="120" height="120" clip-path="url(#hero-sun-clip)"/>
-        <path d="M20 88 Q47 78 74 88 T128 88 T182 88 T236 88" fill="none" stroke="#1F3A5F" stroke-width="2"/>
-        <path d="M0 100 Q27 90 54 100 T108 100 T162 100 T216 100" fill="none" stroke="#1F3A5F" stroke-width="2"/>
-        <path d="M20 112 Q47 102 74 112 T128 112 T182 112 T236 112" fill="none" stroke="#1F3A5F" stroke-width="2" opacity="0.5"/>
+      <!-- les deux huîtres gravées (assets/huitres.png, traits bleu marine sur fond transparent).
+           OPTION data-vagues : "true" = les trois vaguelettes sous les huîtres, "false" = sans vaguelettes. -->
+      <svg class="std-huitres" data-vagues="false" width="220" height="140" viewBox="0 0 220 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <image href="assets/huitres.png" x="55" y="0" width="110" height="110"/>
+        <g class="std-vagues">
+          <path d="M20 108 Q47 98 74 108 T128 108 T182 108 T236 108" fill="none" stroke="#1F3A5F" stroke-width="2"/>
+          <path d="M0 120 Q27 110 54 120 T108 120 T162 120 T216 120" fill="none" stroke="#1F3A5F" stroke-width="2"/>
+          <path d="M20 132 Q47 122 74 132 T128 132 T182 132 T236 132" fill="none" stroke="#1F3A5F" stroke-width="2" opacity="0.5"/>
+        </g>
       </svg>
       <h1 class="names">Margaux &amp; Henri</h1>
       <div class="kicker std-kicker" data-i18n="kicker">Save the date</div>
@@ -84,7 +83,7 @@
       </div>
 
       <figure class="std-photo">
-        <img src="assets/img/alice-max.jpg" width="1600" height="904" loading="lazy" alt="" data-i18n-alt="altPhoto">
+        <img src="assets/img/margaux-henri.jpg" width="1600" height="904" loading="lazy" alt="" data-i18n-alt="altPhoto">
       </figure>
     </div>
 

@@ -14,23 +14,12 @@
 /* quand la page défile jusqu'à un champ (erreur, « Modifier les coordonnées »), la barre ne le cache pas */
 html { scroll-padding-top: 88px; }
 
-/* ---------- Aquarelle du château en fond de TOUTE la page ----------
-   (sur le site complet, elle reste seulement dans le hero : voir css/style.css)
-   Elle défile avec la page et couvre toute sa hauteur ; transparence réglée avec « opacity ». */
-.std-hero::before { content: none; }
-body { position: relative; }
-body::before {
-  content: "";
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  opacity: .3;
-  background-image: url("../assets/img/chateau-vu-du-ciel.jpg");
-  background-size: cover;
-  background-position: center top;
-}
-
 /* ---------- Hero ---------- */
 .std-hero .hero-inner { padding-bottom: 72px; gap: 16px; }
 .std-kicker { margin-top: 8px; }
+/* option data-vagues="false" (index.html) : pas de vaguelettes, et le dessin est raccourci du bas (preserveAspectRatio slice) */
+.std-huitres[data-vagues="false"] { height: 112px; }
+.std-huitres[data-vagues="false"] .std-vagues { display: none; }
 .std-date {
   font-family: var(--serif); font-weight: 500;
   font-size: clamp(36px, 6vw, 56px); line-height: 1.1; letter-spacing: .06em;

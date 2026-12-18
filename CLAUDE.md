@@ -35,7 +35,7 @@ Lire aussi README.md et apps-script/GUIDE.md.
   Le site est servi depuis la racine du domaine : chemins toujours relatifs.
   `staticwebapp.config.json` est un reste d'une ancienne idée Azure et peut être supprimé.
 - Style « Citrons » (méditerranéen et élégant). Palette et polices dans `css/style.css` `:root`.
-  Les aquarelles sont dans `assets/img/` ; celle du Château de Sébeville vu du ciel (`chateau-vu-du-ciel.jpg`) est en transparence (~30 %) seulement dans le hero (`css/style.css`, commun avec `site-complet.html`).
+  Les aquarelles sont dans `assets/img/` ; celle du Château de Sébeville vu du ciel (`chateau-vu-du-ciel.jpg`) est en transparence (~30 %) : sur la save the date, en fond de toute la page (`body::before` dans `css/save-the-date.css`) ; sur le site complet, seulement dans le hero (`css/style.css`).
 - RSVP personnalisé, sans Tally :
   - code personnel par invitation (`CITRON-4K7`), aussi via le lien `?code=…` ;
   - données dans un Google Sheet + Apps Script (`apps-script/Code.gs`), avec les onglets Invités, Réponses (une ligne par personne, remplacées à chaque modification), Historique et Récapitulatif ;

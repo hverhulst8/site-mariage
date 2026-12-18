@@ -19,7 +19,7 @@ window.STD_TRANSLATIONS = {
     joyText: "Nous serions ravis de vous avoir avec nous pour célébrer ce jour, nous avons hâte !",
     nbLabel: "NB :",
     nbText: "remplir ce formulaire ne confirme pas officiellement votre présence : il nous sert seulement à recueillir vos coordonnées et à vous faire noter la date dans votre agenda. Vous recevrez une invitation personnalisée dans les prochains mois, vous avez encore le temps d'y réfléchir !",
-    altPhoto: "Margaux et Henri qui rient ensemble, elle tient une coupe de mousseux",
+    altPhoto: "Selfie de Margaux et Henri, souriants, dans un belvédère au-dessus de montagnes karstiques couvertes de forêt",
 
     /* Programme : la fête du samedi (civil + réception), puis le brunch du lendemain */
     eventsTitle: "Programme",
@@ -106,7 +106,7 @@ window.STD_TRANSLATIONS = {
     joyText: "We would be delighted to have you with us to celebrate this day, we can't wait!",
     nbLabel: "NB:",
     nbText: "filling in this form does not officially confirm your attendance: we only need it to collect your contact details and to let you mark the date in your calendar. You'll receive a personal invitation in the coming months, so there's still plenty of time to think about it!",
-    altPhoto: "Margaux and Henri laughing together, she is holding a glass of sparkling wine",
+    altPhoto: "Selfie of Margaux and Henri, smiling, in a lookout above forested karst mountains",
 
     eventsTitle: "Schedule",
     labelWhen: "When",

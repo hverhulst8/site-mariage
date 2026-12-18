@@ -32,7 +32,7 @@ index.html                 save the date : hero, programme + photo, formulaire d
 css/save-the-date.css      style en plus (se charge après css/style.css)
 js/save-the-date-i18n.js   textes de la save the date en français et en anglais
 js/save-the-date.js        changement de langue + vérification des numéros + envoi
-assets/img/alice-max.jpg   la photo du couple (noir et blanc, 900×724)
+assets/img/margaux-henri.jpg la photo du couple (1600×904)
 site-complet.html          le site complet
 ```
 
@@ -69,7 +69,9 @@ js/config.js               adresse du script Google (vide = mode test)
 js/i18n.js                 TOUS les textes du site complet, en français et en anglais
 js/main.js                 changement de langue + logique du RSVP
 assets/img/                aquarelles optimisées pour le web
-assets/huitre.jpg          favicon
+assets/huitres.png         les deux huîtres gravées au-dessus du nom (save the date)
+assets/huitres-favicon.png favicon de la save the date
+assets/huitre.jpg          ancien favicon, encore utilisé par site-complet.html
 apps-script/Code.gs        script à coller dans le Google Sheet
 apps-script/GUIDE.md       guide pas à pas pour brancher le Sheet
 tests/controle_site.py     contrôles automatiques (GitHub les lance à chaque Pull Request)

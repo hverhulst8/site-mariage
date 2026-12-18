@@ -63,7 +63,7 @@ nav a { text-decoration: none; }
 .langs button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: var(--cream); }
 
 /* ---------- Hero ----------
-   AQUARELLE DU CHÂTEAU DE SÉBEVILLE VU DU CIEL : l'image est assets/img/chateau-vu-du-ciel.jpg.
+   AQUARELLE DU BOCAGE DU COTENTIN : l'image est assets/img/bocage-cotentin.jpg.
    Pour la changer, il suffit de remplacer le fichier (même nom) ou le chemin ci-dessous.
    La transparence se règle avec « opacity » (0.25–0.35 conseillé).
 */
@@ -72,7 +72,7 @@ nav a { text-decoration: none; }
   content: "";
   position: absolute; inset: 0; z-index: 0;
   opacity: .3;
-  background-image: url("../assets/img/chateau-vu-du-ciel.jpg");
+  background-image: url("../assets/img/bocage-cotentin.jpg");
   background-size: cover;
   background-position: center 50%;
   -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);

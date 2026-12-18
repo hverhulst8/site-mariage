@@ -38,7 +38,12 @@
   <section class="hero std-hero">
     <div class="wrap hero-inner">
       <svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true">
-        <path d="M50 80 A60 60 0 0 1 170 80" fill="#E8B931"/>
+        <defs>
+          <clipPath id="hero-sun-clip">
+            <path d="M50 80 A60 60 0 0 1 170 80 Z"/>
+          </clipPath>
+        </defs>
+        <image href="assets/huitre.jpg" x="50" y="20" width="120" height="120" clip-path="url(#hero-sun-clip)"/>
         <path d="M20 88 Q47 78 74 88 T128 88 T182 88 T236 88" fill="none" stroke="#1F3A5F" stroke-width="2"/>
         <path d="M0 100 Q27 90 54 100 T108 100 T162 100 T216 100" fill="none" stroke="#1F3A5F" stroke-width="2"/>
         <path d="M20 112 Q47 102 74 112 T128 112 T182 112 T236 112" fill="none" stroke="#1F3A5F" stroke-width="2" opacity="0.5"/>

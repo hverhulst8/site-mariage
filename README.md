@@ -5,7 +5,7 @@ Il est adapté du site d'Alice & Max ([abiolchi/matrimonio-sito](https://github.
 Le style est « Citrons » : crème, bleu mer, accent jaune citron, polices Cormorant Garamond et Jost, aquarelles de Lerici.
 
 Programme actuel de la save the date (Margaux & Henri) :
-- **Samedi 10/7 :** mariage civil à Sébeville (matin) puis cérémonie symbolique et réception, Château de Sébeville, du début d'après-midi jusque tard dans la nuit
+- **Samedi 10/7 :** mariage civil à Sébeville (matin) puis cérémonie laïque et réception, Château de Sébeville, du début d'après-midi jusque tard dans la nuit
 - **Dimanche 11/7 :** brunch pour ceux qui seront encore sur place (lendemain, horaire et lieu à définir)
 
 

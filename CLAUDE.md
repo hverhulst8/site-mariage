@@ -3,8 +3,8 @@
 Site de mariage de l'utilisateur (dépôt `hverhulst8/site-mariage`, privé), adapté du site d'Alice & Max (`abiolchi/matrimonio-sito`, remote `upstream`). Ne jamais pousser vers `upstream`.
 Noms et dates de l'utilisateur (Margaux & Henri) : `index.html` (la save the date, en ligne) a déjà été mis à jour. `site-complet.html` (caché) a encore le contenu d'Alice & Max (Lerici) en attendant d'être personnalisé à son tour — voir README.md, « À personnaliser ».
 Contenu actuel de la save the date (Margaux & Henri, Sébeville, Normandie) :
-- **Samedi 10/7/2027 :** mariage civil à Sébeville (matin) puis cérémonie laïque et réception, Château de Sébeville, du début d'après-midi jusque tard dans la nuit.
-- **Dimanche 11/7/2027 :** brunch pour ceux qui seront encore sur place (lendemain, horaire et lieu à définir).
+- **Samedi 10/7/2027 :** mariage civil à Sébeville (matin, en petit comité), puis au Château de Sébeville : accueil des invités vers 13h, cérémonie laïque à 14h, cocktail et dîner du soir à 17h.
+- **Dimanche 11/7/2027 :** brunch à partir de 10h (lieu à préciser).
 - Dans le code du RSVP, `mon`/`monday`/`msgMondayOnly` désigne **le civil** (noms restés de l'époque où il avait lieu un lundi) : ne pas les renommer, c'est le format échangé entre le site et le Sheet.
 
 Lire aussi README.md et apps-script/GUIDE.md.
@@ -16,7 +16,7 @@ Lire aussi README.md et apps-script/GUIDE.md.
   Les codes pays de `ZIP_FORMATS` (site) et de `COUNTRY_NAMES_FR` (Code.gs) doivent coïncider : le contrôle le vérifie.
   Après l'envoi, les données restent dans `localStorage` (`stdContact`) : à une visite suivante depuis le même appareil, on voit le récapitulatif avec « Modifier les coordonnées ». Les données ne sont jamais relues depuis le Sheet (personne ne doit pouvoir voir les coordonnées des autres).
   En haut, une barre fixe (`.std-bar`, sticky) avec « A & M » et les langues. Pour déplacer le curseur sur un champ, utiliser `focusInView()` (il l'amène au milieu de l'écran) : avec un simple `focus()`, Chrome le laisse sous la barre.
-  Colonne de gauche : « Programme », puis le lieu (`.std-venue` : aquarelle `chateau-lumiere-reflets.jpg` à gauche, Quand / Lieu à droite), puis deux blocs au même niveau (`.std-days`, côte à côte, l'un sous l'autre sur téléphone) avec seulement le jour en titre et un sous-titre : « Samedi 10 juillet » (cérémonie laïque et réception) et « Dimanche 11 juillet » (brunch) ; puis la phrase « Nous serions ravis… » et la photo. Colonne de droite : le formulaire.
+  Colonne de gauche : « Programme », puis l'aquarelle du château seule et centrée (`.std-venue`, `chateau-lumiere-reflets.jpg`, 360 px max), puis les deux blocs l'un sous l'autre (`.std-days`) : « Samedi 10 juillet » (une ligne par moment : accueil 13h, cérémonie laïque 14h, cocktail et dîner 17h) et « Dimanche 11 juillet » (brunch à partir de 10h) ; puis la phrase « Nous serions ravis… » et la photo. Colonne de droite : le formulaire.
   Ses fichiers : `css/save-the-date.css` (après `css/style.css`), `js/save-the-date-i18n.js` (`window.STD_TRANSLATIONS`), `js/save-the-date.js`, photo `assets/img/alice-max.jpg`.
 - Le site complet est dans `site-complet.html` (aucun lien depuis la save the date). Ne pas le modifier tant qu'il reste caché, sauf demande.
 - Pour revenir au site complet : `git mv index.html save-the-date.html` et `git mv site-complet.html index.html` (voir README).

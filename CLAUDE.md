@@ -16,7 +16,7 @@ Lire aussi README.md et apps-script/GUIDE.md.
   Les codes pays de `ZIP_FORMATS` (site) et de `COUNTRY_NAMES_FR` (Code.gs) doivent coïncider : le contrôle le vérifie.
   Après l'envoi, les données restent dans `localStorage` (`stdContact`) : à une visite suivante depuis le même appareil, on voit le récapitulatif avec « Modifier les coordonnées ». Les données ne sont jamais relues depuis le Sheet (personne ne doit pouvoir voir les coordonnées des autres).
   En haut, une barre fixe (`.std-bar`, sticky) avec « A & M » et les langues. Pour déplacer le curseur sur un champ, utiliser `focusInView()` (il l'amène au milieu de l'écran) : avec un simple `focus()`, Chrome le laisse sous la barre.
-  Colonne de gauche : « Programme », puis le lieu (`.std-venue` : photo à gauche — provisoirement l'aquarelle de la villa, à remplacer par le Château de Sébeville —, Quand / Lieu à droite), puis deux blocs au même niveau (`.std-days`, côte à côte, l'un sous l'autre sur téléphone) avec seulement le jour en titre et un sous-titre : « Samedi 10 juillet » (cérémonie laïque et réception) et « Dimanche 11 juillet » (brunch) ; puis la phrase « Nous serions ravis… » et la photo. Colonne de droite : le formulaire.
+  Colonne de gauche : « Programme », puis le lieu (`.std-venue` : aquarelle `chateau-lumiere-reflets.jpg` à gauche, Quand / Lieu à droite), puis deux blocs au même niveau (`.std-days`, côte à côte, l'un sous l'autre sur téléphone) avec seulement le jour en titre et un sous-titre : « Samedi 10 juillet » (cérémonie laïque et réception) et « Dimanche 11 juillet » (brunch) ; puis la phrase « Nous serions ravis… » et la photo. Colonne de droite : le formulaire.
   Ses fichiers : `css/save-the-date.css` (après `css/style.css`), `js/save-the-date-i18n.js` (`window.STD_TRANSLATIONS`), `js/save-the-date.js`, photo `assets/img/alice-max.jpg`.
 - Le site complet est dans `site-complet.html` (aucun lien depuis la save the date). Ne pas le modifier tant qu'il reste caché, sauf demande.
 - Pour revenir au site complet : `git mv index.html save-the-date.html` et `git mv site-complet.html index.html` (voir README).
@@ -35,7 +35,7 @@ Lire aussi README.md et apps-script/GUIDE.md.
   Le site est servi depuis la racine du domaine : chemins toujours relatifs.
   `staticwebapp.config.json` est un reste d'une ancienne idée Azure et peut être supprimé.
 - Style « Citrons » (méditerranéen et élégant). Palette et polices dans `css/style.css` `:root`.
-  Les aquarelles sont dans `assets/img/` ; celle du golfe est en transparence (~30 %) seulement dans le hero.
+  Les aquarelles sont dans `assets/img/` ; celle du Château de Sébeville vu du ciel (`chateau-vu-du-ciel.jpg`) est en transparence (~30 %) seulement dans le hero (`css/style.css`, commun avec `site-complet.html`).
 - RSVP personnalisé, sans Tally :
   - code personnel par invitation (`CITRON-4K7`), aussi via le lien `?code=…` ;
   - données dans un Google Sheet + Apps Script (`apps-script/Code.gs`), avec les onglets Invités, Réponses (une ligne par personne, remplacées à chaque modification), Historique et Récapitulatif ;

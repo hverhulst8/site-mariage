@@ -21,16 +21,15 @@ window.STD_TRANSLATIONS = {
     nbText: "remplir ce formulaire ne confirme pas officiellement votre présence : il nous sert seulement à recueillir vos coordonnées et à vous faire noter la date dans votre agenda. Vous recevrez une invitation personnalisée dans les prochains mois, vous avez encore le temps d'y réfléchir !",
     altPhoto: "Selfie de Margaux et Henri, souriants, dans un belvédère au-dessus de montagnes karstiques couvertes de forêt",
 
-    /* Programme : le lieu (photo + Quand / Lieu), puis un bloc par jour, titre (le jour) + sous-titre */
+    /* Programme : l'aquarelle du château, puis un bloc par jour (le jour en titre, une ligne par moment) */
     eventsTitle: "Programme",
-    labelWhen: "Quand",
-    labelPlace: "Lieu",
-    venueWhen: "Du début d'après-midi jusque tard dans la nuit",
     altVenue: "Aquarelle du Château de Sébeville, sa façade se reflétant dans l’étang",
     satTitle: "Samedi 10 juillet",
-    satSub: "Cérémonie laïque et réception",
+    satWelcome: "Accueil des invités vers 13h",
+    satCeremony: "Cérémonie laïque à 14h",
+    satDinner: "Cocktail et dîner du soir à 17h",
     sunTitle: "Dimanche 11 juillet",
-    sunSub: "Brunch",
+    sunBrunch: "Brunch à partir de 10h",
 
     /* Formulaire */
     formTitle: "Vos coordonnées",
@@ -105,14 +104,13 @@ window.STD_TRANSLATIONS = {
     altPhoto: "Selfie of Margaux and Henri, smiling, in a lookout above forested karst mountains",
 
     eventsTitle: "Schedule",
-    labelWhen: "When",
-    labelPlace: "Location",
-    venueWhen: "From the early afternoon until late at night",
     altVenue: "Watercolour of the Château de Sébeville, its façade reflected in the pond",
     satTitle: "Saturday, 10 July",
-    satSub: "Secular ceremony & reception",
+    satWelcome: "Guests welcome from around 1 pm",
+    satCeremony: "Secular ceremony at 2 pm",
+    satDinner: "Cocktails and dinner at 5 pm",
     sunTitle: "Sunday, 11 July",
-    sunSub: "Brunch",
+    sunBrunch: "Brunch from 10 am",
 
     formTitle: "Your details",
     intro: "The proper invitation will follow later. In the meantime, leave us your details so we know where to send it.",

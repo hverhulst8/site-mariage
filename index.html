@@ -57,25 +57,26 @@
   <!-- ======================= PROGRAMME + PHOTO | COORDONNÉES ======================= -->
   <section class="wrap std" aria-labelledby="std-title">
     <div class="std-side">
-      <!-- programme : le titre, le lieu (photo à gauche, Quand / Lieu à droite), puis un bloc par jour au même niveau -->
+      <!-- programme : le titre, l'aquarelle du château centrée, puis un bloc par jour, l'un sous l'autre -->
       <div class="std-events">
         <h2 data-i18n="eventsTitle">Programme</h2>
-        <div class="std-venue">
-          <!-- aquarelle du Château de Sébeville -->
+        <figure class="std-venue">
           <img src="assets/img/chateau-lumiere-reflets.jpg" width="800" height="500" alt="" data-i18n-alt="altVenue">
-          <dl class="facts">
-            <div><dt data-i18n="labelWhen">Quand</dt><dd data-i18n="venueWhen">Du début d'après-midi jusque tard dans la nuit</dd></div>
-            <div><dt data-i18n="labelPlace">Lieu</dt><dd>Château de Sébeville</dd></div>
-          </dl>
-        </div>
+        </figure>
         <div class="std-days">
           <article class="std-day">
             <h3 data-i18n="satTitle">Samedi 10 juillet</h3>
-            <p class="std-day-sub" data-i18n="satSub">Cérémonie laïque et réception</p>
+            <ul class="std-day-list">
+              <li data-i18n="satWelcome">Accueil des invités vers 13h</li>
+              <li data-i18n="satCeremony">Cérémonie laïque à 14h</li>
+              <li data-i18n="satDinner">Cocktail et dîner du soir à 17h</li>
+            </ul>
           </article>
           <article class="std-day">
             <h3 data-i18n="sunTitle">Dimanche 11 juillet</h3>
-            <p class="std-day-sub" data-i18n="sunSub">Brunch</p>
+            <ul class="std-day-list">
+              <li data-i18n="sunBrunch">Brunch à partir de 10h</li>
+            </ul>
           </article>
         </div>
 

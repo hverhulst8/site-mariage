@@ -58,39 +58,29 @@
   <!-- ======================= PROGRAMME + PHOTO | COORDONNÉES ======================= -->
   <section class="wrap std" aria-labelledby="std-title">
     <div class="std-side">
-      <!-- programme, pour organiser le voyage : d'abord la fête, puis les événements de la veille -->
+      <!-- programme : le titre, le lieu (photo à gauche, Quand / Lieu à droite), puis un bloc par jour au même niveau -->
       <div class="std-events">
         <h2 data-i18n="eventsTitle">Programme</h2>
-        <article class="std-event">
-          <img src="assets/img/villa-marigola-giardino.jpg" width="800" height="793" alt="" data-i18n-alt="altVilla">
-          <div>
-            <div class="card-day" data-i18n="ev1Day">Samedi 10 juillet 2027</div>
-            <h3 data-i18n="ev1Title">Cérémonie symbolique et réception</h3>
-            <dl class="facts">
-              <div><dt data-i18n="labelWhen">Quand</dt><dd data-i18n="ev1When">Du début d'après-midi jusque tard dans la nuit</dd></div>
-              <div><dt data-i18n="labelPlace">Lieu</dt><dd>Château de Sébeville</dd></div>
-            </dl>
-          </div>
-        </article>
-
-        <p class="std-before-note" data-i18n="civilNote">Précédée du mariage civil, en petit comité, le matin même, à Sébeville.</p>
+        <div class="std-venue">
+          <!-- photo provisoire, à remplacer par une photo du Château de Sébeville -->
+          <img src="assets/img/villa-marigola-giardino.jpg" width="800" height="793" alt="" data-i18n-alt="altVenue">
+          <dl class="facts">
+            <div><dt data-i18n="labelWhen">Quand</dt><dd data-i18n="venueWhen">Du début d'après-midi jusque tard dans la nuit</dd></div>
+            <div><dt data-i18n="labelPlace">Lieu</dt><dd>Château de Sébeville</dd></div>
+          </dl>
+        </div>
+        <div class="std-days">
+          <article class="std-day">
+            <h3 data-i18n="satTitle">Samedi 10 juillet</h3>
+            <p class="std-day-sub" data-i18n="satSub">Cérémonie laïque et réception</p>
+          </article>
+          <article class="std-day">
+            <h3 data-i18n="sunTitle">Dimanche 11 juillet</h3>
+            <p class="std-day-sub" data-i18n="sunSub">Brunch</p>
+          </article>
+        </div>
 
         <p class="std-joy" data-i18n="joyText">Nous serions ravis de vous avoir avec nous pour célébrer ce jour, nous avons hâte !</p>
-
-        <!-- le lendemain, pour ceux qui sont encore sur place -->
-        <div class="std-before">
-          <div class="card-day" data-i18n="beforeDay">Dimanche 11 juillet 2027 · Le lendemain</div>
-          <p class="std-before-note" data-i18n="beforeNote">Pour ceux qui seront encore sur place : un brunch pour prolonger la fête.</p>
-          <div class="std-before-events">
-            <article class="std-mini">
-              <h3 data-i18n="brunchTitle">Brunch</h3>
-              <dl class="facts">
-                <div><dt data-i18n="labelWhen">Quand</dt><dd data-i18n="brunchWhen">Horaire à définir</dd></div>
-                <div><dt data-i18n="labelPlace">Lieu</dt><dd data-i18n="brunchPlace">À définir</dd></div>
-              </dl>
-            </article>
-          </div>
-        </div>
       </div>
 
       <figure class="std-photo">

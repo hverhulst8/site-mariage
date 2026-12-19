@@ -5,8 +5,8 @@ Il est adapté du site d'Alice & Max ([abiolchi/matrimonio-sito](https://github.
 Le style est « Citrons » : crème, bleu mer, accent jaune citron, polices Cormorant Garamond et Jost, aquarelles de Lerici.
 
 Programme actuel de la save the date (Margaux & Henri) :
-- **Samedi 10/7 :** mariage civil à Sébeville (matin, en petit comité), puis au Château de Sébeville : accueil des invités vers 13h, cérémonie laïque à 14h, cocktail et dîner du soir à 17h
-- **Dimanche 11/7 :** brunch à partir de 10h (lieu à préciser)
+- **Samedi 10/7, Château de Sébeville :** 13h accueil des invités, 15h cérémonie laïque & mariage civil, 17h cocktail et dîner du soir
+- **Dimanche 11/7, Château de Sébeville :** à partir de 10h, brunch
 
 
 ## À personnaliser
@@ -33,6 +33,8 @@ css/save-the-date.css      style en plus (se charge après css/style.css)
 js/save-the-date-i18n.js   textes de la save the date en français et en anglais
 js/save-the-date.js        changement de langue + vérification des numéros + envoi
 assets/img/margaux-henri.jpg la photo du couple (1600×904)
+assets/img/margaux-henri-masque.jpg  la photo du couple masqué au musée, sous la première (1536×1678, entière)
+assets/img/frise-pommier-verticale.png  banderole de pommier en fleurs entre les deux colonnes (se répète verticalement)
 site-complet.html          le site complet
 ```
 

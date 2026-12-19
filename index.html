@@ -39,7 +39,7 @@
     <div class="wrap hero-inner">
       <!-- les deux huîtres gravées (assets/huitres.png, traits bleu marine sur fond transparent).
            OPTION data-vagues : "true" = les trois vaguelettes sous les huîtres, "false" = sans vaguelettes. -->
-      <svg class="std-huitres" data-vagues="false" width="220" height="140" viewBox="0 0 220 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <svg class="std-huitres" data-vagues="true" width="220" height="140" viewBox="0 0 220 140" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <image href="assets/huitres.png" x="55" y="0" width="110" height="110"/>
         <g class="std-vagues">
           <path d="M20 108 Q47 98 74 108 T128 108 T182 108 T236 108" fill="none" stroke="#1F3A5F" stroke-width="2"/>
@@ -57,7 +57,8 @@
   <!-- ======================= PROGRAMME + PHOTO | COORDONNÉES ======================= -->
   <section class="wrap std" aria-labelledby="std-title">
     <div class="std-side">
-      <!-- programme : le titre, l'aquarelle du château centrée, puis un bloc par jour, l'un sous l'autre -->
+      <!-- programme : le titre, l'aquarelle du château (même largeur que les blocs), puis un bloc par jour, l'un sous l'autre.
+           Chaque ligne : l'heure, un séparateur (petite fleur de pommier, dessinée en CSS), puis ce qui se passe ; les séparateurs sont alignés. -->
       <div class="std-events">
         <h2 data-i18n="eventsTitle">Programme</h2>
         <figure class="std-venue">
@@ -65,17 +66,17 @@
         </figure>
         <div class="std-days">
           <article class="std-day">
-            <h3 data-i18n="satTitle">Samedi 10 juillet</h3>
+            <h3 data-i18n="satTitle">Samedi 10 juillet – Château&nbsp;de&nbsp;Sébeville</h3>
             <ul class="std-day-list">
-              <li data-i18n="satWelcome">Accueil des invités vers 13h</li>
-              <li data-i18n="satCeremony">Cérémonie laïque à 14h</li>
-              <li data-i18n="satDinner">Cocktail et dîner du soir à 17h</li>
+              <li><span class="std-time" data-i18n="satWelcomeTime">13h</span><span class="std-sep" aria-hidden="true"></span><span data-i18n="satWelcome">Accueil des invités</span></li>
+              <li><span class="std-time" data-i18n="satCeremonyTime">15h</span><span class="std-sep" aria-hidden="true"></span><span data-i18n="satCeremony">Cérémonie laïque &amp; Mariage civil</span></li>
+              <li><span class="std-time" data-i18n="satDinnerTime">17h</span><span class="std-sep" aria-hidden="true"></span><span data-i18n="satDinner">Cocktail &amp; Dîner du soir</span></li>
             </ul>
           </article>
           <article class="std-day">
-            <h3 data-i18n="sunTitle">Dimanche 11 juillet</h3>
+            <h3 data-i18n="sunTitle">Dimanche 11 juillet – Château&nbsp;de&nbsp;Sébeville</h3>
             <ul class="std-day-list">
-              <li data-i18n="sunBrunch">Brunch à partir de 10h</li>
+              <li><span class="std-time" data-i18n="sunBrunchTime">À partir de 10h</span><span class="std-sep" aria-hidden="true"></span><span data-i18n="sunBrunch">Brunch</span></li>
             </ul>
           </article>
         </div>
@@ -86,17 +87,17 @@
       <figure class="std-photo">
         <img src="assets/img/margaux-henri.jpg" width="1600" height="904" loading="lazy" alt="" data-i18n-alt="altPhoto">
       </figure>
+
+      <figure class="std-photo">
+        <img src="assets/img/margaux-henri-masque.jpg" width="1536" height="1678" loading="lazy" alt="" data-i18n-alt="altPhotoMasque">
+      </figure>
     </div>
 
     <div class="std-main">
-      <div class="std-message">
-        <p class="std-nb"><strong data-i18n="nbLabel">NB :</strong> <span data-i18n="nbText">remplir ce formulaire ne confirme pas officiellement votre présence : il nous sert seulement à recueillir vos coordonnées et à vous faire noter la date dans votre agenda. Vous recevrez une invitation personnalisée dans les prochains mois, vous avez encore le temps d'y réfléchir !</span></p>
-      </div>
-
+      <h2 id="std-title" data-i18n="formTitle">Confirmez votre présence</h2>
       <div class="std-card">
         <div id="std-form-box">
-          <h2 id="std-title" data-i18n="formTitle">Vos coordonnées</h2>
-          <p class="std-intro" data-i18n="intro">Le faire-part officiel arrivera plus tard. En attendant, laissez-nous vos coordonnées pour que nous sachions où vous l'envoyer.</p>
+          <p class="std-intro" data-i18n="intro">Le faire-part officiel arrivera plus tard. En attendant, laissez-nous vos coordonnées pour que nous sachions où vous l'envoyer et confirmer votre présence.</p>
 
           <form id="contact-form" class="stack" novalidate>
             <!-- piège à robots : invisible pour les humains -->
@@ -106,46 +107,48 @@
             </div>
 
             <div class="field">
-              <label for="name" data-i18n="nameLabel">Vos noms</label>
-              <p id="name-help" class="help" data-i18n="nameHelp">Votre prénom et nom, ou ceux de vous deux si vous êtes en couple (ex. Vanessa et Marco, Vanessa et Marco Rossi ou Vanessa Bianchi et Marco Rossi, comme vous préférez).</p>
-              <input id="name" name="name" type="text" maxlength="150" autocomplete="name" required aria-describedby="name-help name-error">
+              <label for="name" data-i18n="nameLabel">Nom &amp; Prénom</label>
+              <input id="name" name="name" type="text" maxlength="150" autocomplete="name" required aria-describedby="name-error">
               <div id="name-error" class="error" role="alert" hidden></div>
             </div>
 
             <div class="field">
               <label for="email" data-i18n="emailLabel">E-mail</label>
-              <p id="email-help" class="help" data-i18n="emailHelp">Plus tard, nous vous enverrons à cette adresse un lien personnel pour confirmer votre présence. Vous pourrez répondre et modifier votre réponse quand vous le souhaitez.</p>
-              <input id="email" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" required aria-describedby="email-help email-error">
+              <input id="email" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" required aria-describedby="email-error">
               <div id="email-error" class="error" role="alert" hidden></div>
             </div>
 
             <div class="field">
-              <label for="phone1" data-i18n="phoneLabel">Portable (WhatsApp)</label>
-              <p id="phone1-help" class="help" data-i18n="phoneHelp">Nous l'utiliserons uniquement pour vous envoyer des messages de dernière minute sur WhatsApp le jour du mariage.</p>
+              <label for="phone1" data-i18n="phoneLabel">Numéro de téléphone (WhatsApp)</label>
               <div class="phone">
                 <select id="cc1" class="cc" data-i18n-aria="ccLabel" aria-label="Indicatif du pays"></select>
-                <input id="phone1" name="phone1" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" required aria-describedby="phone1-help phone1-error">
+                <input id="phone1" name="phone1" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" required aria-describedby="phone1-error">
               </div>
               <div id="phone1-error" class="error" role="alert" hidden></div>
             </div>
 
-            <!-- champs facultatifs, pour l'autre personne du couple -->
+            <!-- champs facultatifs, pour la personne qui accompagne : les mêmes cases qu'au-dessus.
+                 Le nom est envoyé avec le premier (« Nom 1 & Nom 2 », colonne « Noms » du Sheet). -->
             <fieldset class="optional">
-              <legend data-i18n="optLegend">Si vous êtes en couple (facultatif)</legend>
+              <legend data-i18n="optLegend">Si vous venez accompagné (facultatif)</legend>
 
               <div class="field">
-                <label for="email2" data-i18n="email2Label">Deuxième e-mail</label>
-                <p id="email2-help" class="help" data-i18n="email2Help">Si vous souhaitez recevoir tous les deux nos e-mails.</p>
-                <input id="email2" name="email2" type="email" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="email2-help email2-error">
+                <label for="name2" data-i18n="nameLabel">Nom &amp; Prénom</label>
+                <input id="name2" name="name2" type="text" maxlength="150" autocomplete="off" aria-describedby="name2-error">
+                <div id="name2-error" class="error" role="alert" hidden></div>
+              </div>
+
+              <div class="field">
+                <label for="email2" data-i18n="emailLabel">E-mail</label>
+                <input id="email2" name="email2" type="email" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="email2-error">
                 <div id="email2-error" class="error" role="alert" hidden></div>
               </div>
 
               <div class="field">
-                <label for="phone2" data-i18n="phone2Label">Deuxième portable (WhatsApp)</label>
-                <p id="phone2-help" class="help" data-i18n="phone2Help">Si vous souhaitez recevoir tous les deux les messages du jour du mariage.</p>
+                <label for="phone2" data-i18n="phoneLabel">Numéro de téléphone (WhatsApp)</label>
                 <div class="phone">
                   <select id="cc2" class="cc" data-i18n-aria="ccLabel" aria-label="Indicatif du pays"></select>
-                  <input id="phone2" name="phone2" type="tel" maxlength="30" autocomplete="off" inputmode="tel" aria-describedby="phone2-help phone2-error">
+                  <input id="phone2" name="phone2" type="tel" maxlength="30" autocomplete="off" inputmode="tel" aria-describedby="phone2-error">
                 </div>
                 <div id="phone2-error" class="error" role="alert" hidden></div>
               </div>
@@ -153,7 +156,7 @@
 
             <!-- adresse postale : entièrement facultative, mais qui commence doit écrire rue, code postal et ville -->
             <fieldset class="optional">
-              <legend data-i18n="addrLegend">Adresse postale (facultatif)</legend>
+              <legend data-i18n="addrLegend">Adresse postale</legend>
 
               <div class="field">
                 <label for="street" data-i18n="streetLabel">Rue et numéro</label>
@@ -194,8 +197,6 @@
             <p id="send-wait" class="wait" role="status" data-i18n="slowWait" hidden>Un instant, cela peut prendre quelques secondes…</p>
             <div id="send-error" class="error" role="alert" hidden></div>
           </form>
-
-          <p id="demo-note" class="demo-note" data-i18n="demoNote" hidden>Mode test : les données ne sont envoyées à personne.</p>
         </div>
 
         <!-- après l'envoi, ou en revenant depuis le même appareil : ce qui a été enregistré -->
@@ -223,16 +224,16 @@
 
 <footer>
   <div class="symbols" aria-hidden="true">
-    <!-- maisons colorées -->
-    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 56V30l8-6 8 6v26z" fill="#F2C9A0"/><path d="M24 56V22l9-7 9 7v34z" fill="#E8B931"/><path d="M42 56V32l7-5 7 5v24z" fill="#E59A7E"/><path d="M4 56h56" fill="none"/></g><g fill="currentColor"><rect x="14" y="36" width="4" height="6"/><rect x="31" y="27" width="4" height="6"/><rect x="31" y="40" width="4" height="6"/><rect x="47" y="38" width="4" height="6"/></g></svg>
-    <!-- voilier -->
-    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M33 8v36" fill="none"/><path d="M33 10l15 30H33z" fill="#FBF7EE"/><path d="M31 15L19 40h12z" fill="#E8B931"/><path d="M12 45h40l-6 7H18z" fill="currentColor"/><path d="M4 59c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/></g></svg>
-    <!-- château San Giorgio -->
-    <svg viewBox="0 0 64 64" class="big"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 57c4-6 10-9 16-8 4-5 14-6 20-2 6-2 14 2 18 10z" fill="#D9CBA6"/><path d="M20 49V24h24v25" fill="#F3EBD7"/><path d="M18 24V18h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v6z" fill="#F3EBD7"/><path d="M29 49v-7a3 3 0 0 1 6 0v7z" fill="currentColor"/><path d="M32 18V7" fill="none"/><path d="M32 7l8 2.5-8 2.5z" fill="#E8B931"/></g><g fill="currentColor"><rect x="24.5" y="29" width="3" height="5"/><rect x="36.5" y="29" width="3" height="5"/></g></svg>
-    <!-- basilic -->
-    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M32 61C32 52 31 42 32 26" fill="none"/><path d="M31 48C26 54 12 54 5 44C9 33 25 35 31 48z" fill="#7FA06A"/><path d="M33 42C38 48 52 48 59 38C55 27 39 29 33 42z" fill="#7FA06A"/><path d="M32 30C25 31 17 25 17 17C25 14 31 21 32 30z" fill="#A3BD8A"/><path d="M32 28C39 29 47 23 47 15C39 12 33 19 32 28z" fill="#A3BD8A"/><path d="M31 48C23 43 14 42 5 44M33 42C41 37 50 36 59 38M32 30C28 25 23 20 17 17M32 28C36 23 41 18 47 15" fill="none" stroke-width="1.1"/></g></svg>
-    <!-- soleil sur la mer -->
-    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 40a14 14 0 0 1 28 0z" fill="#E8B931"/><path d="M32 20v-7M20 27l-5-5M44 27l5-5M13 38H6M51 38h7" fill="none"/><path d="M4 47c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/><path d="M4 55c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none" opacity=".55"/></g></svg>
+    <!-- huître -->
+    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M13 9C18 4 25 7 29 8C34 8 37 13 42 15C46 17 48 23 52 26C56 30 56 35 58 40C60 46 56 50 53 54C49 59 43 57 38 59C32 60 28 56 23 54C17 52 16 46 12 42C8 38 10 32 7 27C5 21 8 13 13 9z" fill="#C3BCA6"/><path d="M17 14C24 10 34 15 41 22C48 29 53 38 50 46C47 53 37 54 29 50C20 45 14 35 13 26C12 20 13 16 17 14z" fill="#FBF7EE"/><path d="M19 20C24 18 31 21 36 26M18 26C22 25 26 27 30 30M10 18C9 26 11 33 15 39M17 44C22 51 29 55 37 55" fill="none" stroke-width="1.1"/><circle cx="37" cy="41" r="6.5" fill="#F3DCD6"/><path d="M33.5 40a4 4 0 0 1 3-3" fill="none" stroke="#fff" stroke-width="1.6"/></g></svg>
+    <!-- vache normande -->
+    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 31C3 33 5 40 4 45" fill="none"/><path d="M4 44c-2 2-2 4-1 6 2-1 3-3 2-6z" fill="#A9714B"/><path d="M17 44h5v13h-5zM35 44h5v13h-5z" fill="#F3EBD7"/><path d="M22 45c0 5 9 5 9 0z" fill="#F2C4C6"/><path d="M10 44h6v13h-6zM41 44h6v13h-6z" fill="#FFFDFB"/><path d="M13 26h30c4 0 6 3 6 7v8c0 4-2 6-6 6H14c-4 0-6-3-6-7v-8c0-4 2-6 5-6z" fill="#FFFDFB"/><path d="M13 27h9c2 4-1 9-6 9-3 0-5 1-7 0v-4c0-3 1-5 4-5zM28 27h11c1 5-2 7-4 11-3 3-8 1-8-3 0-3 2-4 1-8z" fill="#A9714B" stroke="none"/><path d="M13 26h30c4 0 6 3 6 7v8c0 4-2 6-6 6H14c-4 0-6-3-6-7v-8c0-4 2-6 5-6z" fill="none"/><path d="M45 14c-3-1-4-4-3-6M55 14c3-1 4-4 3-6" fill="none"/><path d="M44 17c-3-2-6-1-7 1 2 3 5 3 7 2zM56 17c3-2 6-1 7 1-2 3-5 3-7 2z" fill="#A9714B"/><path d="M44 16c2-3 10-3 12 0l-1 14H45z" fill="#FFFDFB"/><path d="M44.8 17c2-1 4 0 4 3s-2 4-3.7 3zM55.2 17c-2-1-4 0-4 3s2 4 3.7 3z" fill="#A9714B" stroke="none"/><ellipse cx="50" cy="30" rx="7" ry="4.5" fill="#F2C4C6"/></g><g fill="currentColor"><circle cx="47" cy="20.5" r="1.2"/><circle cx="53" cy="20.5" r="1.2"/><circle cx="47.5" cy="30" r=".9"/><circle cx="52.5" cy="30" r=".9"/><path d="M10 54h6v3h-6zM17 54h5v3h-5zM35 54h5v3h-5zM41 54h6v3h-6z"/></g></svg>
+    <!-- château de Sébeville -->
+    <svg viewBox="0 0 100 64" class="big"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M21 28V10h4v18zM38 18V9h4v9zM58 18V9h4v9zM76 28V11h4v17z" fill="#F3EBD7"/><path d="M80 57V42h13v15z" fill="#F3EBD7"/><path d="M80 33l14 9H80z" fill="#7089A6"/><path d="M20 57V30h60v27z" fill="#F3EBD7"/><path d="M19 30l7-14h48l7 14z" fill="#7089A6"/><path d="M41 57V30h18v27z" fill="#FBF0C9"/><path d="M39 30l11-8 11 8z" fill="#E8B931"/><path d="M8 57V26h12v31z" fill="#F3EBD7"/><path d="M7 26c0-7 3-11 7-12 4 1 7 5 7 12z" fill="#7089A6"/><path d="M14 14V9M3 57h94" fill="none"/><path d="M17 62c4-2 7-2 11 0s7 2 11 0 7-2 11 0 7 2 11 0 7-2 11 0 7 2 11 0" fill="none" stroke-width="1.1" opacity=".6"/></g><g fill="currentColor"><rect x="24.5" y="35" width="2.6" height="5.5"/><rect x="24.5" y="46" width="2.6" height="5.5"/><rect x="30" y="35" width="2.6" height="5.5"/><rect x="30" y="46" width="2.6" height="5.5"/><rect x="35.5" y="35" width="2.6" height="5.5"/><rect x="35.5" y="46" width="2.6" height="5.5"/><rect x="62" y="35" width="2.6" height="5.5"/><rect x="62" y="46" width="2.6" height="5.5"/><rect x="67.5" y="35" width="2.6" height="5.5"/><rect x="67.5" y="46" width="2.6" height="5.5"/><rect x="73" y="35" width="2.6" height="5.5"/><rect x="73" y="46" width="2.6" height="5.5"/><rect x="12.7" y="33" width="2.6" height="5"/><rect x="12.7" y="44" width="2.6" height="5"/><rect x="43.7" y="35" width="2.6" height="5.5"/><rect x="53.7" y="35" width="2.6" height="5.5"/><rect x="48.7" y="35" width="2.6" height="5.5"/><path d="M47.5 57v-8a2.5 2.5 0 0 1 5 0v8z"/><rect x="85.2" y="46" width="2.6" height="5.5"/></g></svg>
+    <!-- mouton de pré-salé -->
+    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M22 44h4v13h-4zM29 44h4v13h-4zM42 44h4v13h-4zM49 44h4v13h-4z" fill="#4A5D78"/><path d="M20 24a7 7 0 0 1 11-5 7.5 7.5 0 0 1 12 0 7 7 0 0 1 11 5 6.5 6.5 0 0 1 4 10 6.5 6.5 0 0 1-4 10 7 7 0 0 1-10 4 7.5 7.5 0 0 1-12 0 7 7 0 0 1-11-4 6.5 6.5 0 0 1-3-10 6.5 6.5 0 0 1 2-10z" fill="#FFFDFB"/><path d="M32 28c2 3 5 3 7 0M43 35c2 3 5 3 7 0M31 39c2 3 5 3 7 0M44 25c1 2 4 2 5 0" fill="none" stroke-width="1.1"/><path d="M11 25c-4-1-7 1-8 4 3 2 6 1 8-1zM23 25c4-1 7 1 8 4-3 2-6 1-8-1z" fill="#4A5D78"/><path d="M10 24h14c1 8-2 17-7 17s-8-9-7-17z" fill="#4A5D78"/><path d="M9 25a4 4 0 0 1 2-7 5 5 0 0 1 8-2 4.5 4.5 0 0 1 6 4 3.5 3.5 0 0 1-1 6 4 4 0 0 1-6 1 4.5 4.5 0 0 1-9-2z" fill="#FFFDFB"/></g><g fill="#FFFDFB"><circle cx="13.8" cy="31" r="1.3"/><circle cx="20.2" cy="31" r="1.3"/></g><path d="M15.5 36.500l1.5 1.2 1.5-1.2" fill="none" stroke="#FFFDFB" stroke-width="1.1" stroke-linecap="round"/></svg>
+    <!-- fleur de pommier -->
+    <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M40 46C50 43 59 49 61 59C51 62 42 57 40 46z" fill="#A3BD8A"/><path d="M24 46C14 43 5 49 3 59C13 62 22 57 24 46z" fill="#7FA06A"/><path d="M42 48l12 8M22 48l-12 8" fill="none" stroke-width="1.1"/><path transform="rotate(0 32 31)" d="M32 29C24 26 19 15 25 8C28 5 31 6 32 8.500C33 6 36 5 39 8C45 15 40 26 32 29z" fill="#FFFDFB"/><path transform="rotate(0 32 31)" d="M25 9.500C28 6.500 31 8 32 10.500C33 8 36 6.500 39 9.500C37 14 34 13 32 15C30 13 27 14 25 9.500z" fill="#F2C4C6" stroke="none"/><path transform="rotate(72 32 31)" d="M32 29C24 26 19 15 25 8C28 5 31 6 32 8.500C33 6 36 5 39 8C45 15 40 26 32 29z" fill="#FFFDFB"/><path transform="rotate(72 32 31)" d="M25 9.500C28 6.500 31 8 32 10.500C33 8 36 6.500 39 9.500C37 14 34 13 32 15C30 13 27 14 25 9.500z" fill="#F2C4C6" stroke="none"/><path transform="rotate(144 32 31)" d="M32 29C24 26 19 15 25 8C28 5 31 6 32 8.500C33 6 36 5 39 8C45 15 40 26 32 29z" fill="#FFFDFB"/><path transform="rotate(144 32 31)" d="M25 9.500C28 6.500 31 8 32 10.500C33 8 36 6.500 39 9.500C37 14 34 13 32 15C30 13 27 14 25 9.500z" fill="#F2C4C6" stroke="none"/><path transform="rotate(216 32 31)" d="M32 29C24 26 19 15 25 8C28 5 31 6 32 8.500C33 6 36 5 39 8C45 15 40 26 32 29z" fill="#FFFDFB"/><path transform="rotate(216 32 31)" d="M25 9.500C28 6.500 31 8 32 10.500C33 8 36 6.500 39 9.500C37 14 34 13 32 15C30 13 27 14 25 9.500z" fill="#F2C4C6" stroke="none"/><path transform="rotate(288 32 31)" d="M32 29C24 26 19 15 25 8C28 5 31 6 32 8.500C33 6 36 5 39 8C45 15 40 26 32 29z" fill="#FFFDFB"/><path transform="rotate(288 32 31)" d="M25 9.500C28 6.500 31 8 32 10.500C33 8 36 6.500 39 9.500C37 14 34 13 32 15C30 13 27 14 25 9.500z" fill="#F2C4C6" stroke="none"/><g transform="rotate(36 32 31)"><path d="M32 28v-6" stroke-width="1.1"/><circle cx="32" cy="21" r="1.5" fill="#E8B931" stroke-width=".8"/></g><g transform="rotate(108 32 31)"><path d="M32 28v-6" stroke-width="1.1"/><circle cx="32" cy="21" r="1.5" fill="#E8B931" stroke-width=".8"/></g><g transform="rotate(180 32 31)"><path d="M32 28v-6" stroke-width="1.1"/><circle cx="32" cy="21" r="1.5" fill="#E8B931" stroke-width=".8"/></g><g transform="rotate(252 32 31)"><path d="M32 28v-6" stroke-width="1.1"/><circle cx="32" cy="21" r="1.5" fill="#E8B931" stroke-width=".8"/></g><g transform="rotate(324 32 31)"><path d="M32 28v-6" stroke-width="1.1"/><circle cx="32" cy="21" r="1.5" fill="#E8B931" stroke-width=".8"/></g><circle cx="32" cy="31" r="3" fill="#E8B931"/></g></svg>
   </div>
   <p data-i18n="footer">Avec amour, Margaux &amp; Henri</p>
   <p class="credits" data-i18n="credits">Réalisé par Margaux et Henri avec l'aide de Claude</p>

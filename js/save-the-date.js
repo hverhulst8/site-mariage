@@ -220,7 +220,7 @@
      ========================================================= */
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var FIELDS = ["name", "email", "phone1", "email2", "phone2", "street", "zip", "city"];
+  var FIELDS = ["name", "email", "phone1", "name2", "email2", "phone2", "street", "zip", "city"];
 
   function setError(id, key) {
     var input = $(id), err = $(id + "-error");
@@ -243,6 +243,8 @@
       key = value ? null : "errName";
     } else if (id === "email") {
       key = !value ? "errEmailEmpty" : EMAIL_RE.test(value) ? null : "errEmail";
+    } else if (id === "name2") {
+      key = null; // facultatif, sans format imposé
     } else if (id === "email2") {
       key = !value || EMAIL_RE.test(value) ? null : "errEmail"; // facultatif
     } else if (id === "street" || id === "city") {
@@ -342,7 +344,7 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
   }
 
-  var saved = loadSaved(); // { name, email, email2, phones: [{ cc, number, value }], address: { street, street2, zip, city, country } | null, savedAt }
+  var saved = loadSaved(); // { name, name2, email, email2, phones: [{ cc, number, value }], address: { street, street2, zip, city, country } | null, savedAt }
   var view = "form";       // "form" | "thanks" (tout juste envoyé) | "saved" (visite suivante)
 
   function show(next) {
@@ -361,6 +363,7 @@
     $("send-error").hidden = true;
     if (!saved) return;
     $("name").value = saved.name;
+    $("name2").value = saved.name2 || "";
     $("email").value = saved.email;
     $("email2").value = saved.email2 || "";
     saved.phones.forEach(function (p, i) {
@@ -413,6 +416,7 @@
       entered.push({ cc: $("cc" + n).value, number: $("phone" + n).value.trim(), value: r.value });
     });
     var name = $("name").value.trim();
+    var name2 = $("name2").value.trim(); // la personne qui accompagne, facultative
     var email = $("email").value.trim();
     var email2 = $("email2").value.trim();
     if (email2.toLowerCase() === email.toLowerCase()) email2 = ""; // le même e-mail deux fois : un seul suffit
@@ -420,7 +424,8 @@
       street: $("street").value.trim(), street2: $("street2").value.trim(),
       zip: normZip($("zip").value), city: $("city").value.trim(), country: $("country").value
     } : null;
-    var payload = { action: "contact", name: name, email: email, email2: email2, phones: phones, address: address, lang: current, website: $("website").value };
+    // les deux noms partent ensemble, comme avant (colonne « Noms » du Sheet) : « Nom 1 & Nom 2 »
+    var payload = { action: "contact", name: allNames(name, name2), email: email, email2: email2, phones: phones, address: address, lang: current, website: $("website").value };
     // si un autre e-mail avait déjà été envoyé depuis cet appareil, le Sheet met à jour cette ligne-là
     if (saved && saved.email.toLowerCase() !== email.toLowerCase()) payload.previousEmail = saved.email;
 
@@ -431,7 +436,7 @@
     api.save(payload)
       .then(function (res) {
         if (res && res.ok) {
-          saved = { name: name, email: email, email2: email2, phones: entered, address: address, savedAt: new Date().toISOString() };
+          saved = { name: name, name2: name2, email: email, email2: email2, phones: entered, address: address, savedAt: new Date().toISOString() };
           storeSaved(saved);
           show("thanks");
           focusInView($("thanks-title"));
@@ -458,6 +463,7 @@
   }
 
   function savedEmails() { return saved.email2 ? [saved.email, saved.email2] : [saved.email]; }
+  function allNames(a, b) { return b ? a + " & " + b : a; }
 
   // lignes les unes sous les autres (e-mails, portables) dans le récapitulatif
   function fillLines(box, lines) {
@@ -473,13 +479,13 @@
     if (view === "form" || !saved) return;
     // textContent : noms, e-mails et numéros ne sont jamais interprétés comme du HTML
     if (view === "thanks") {
-      $("thanks-title").textContent = fill(t("thanksTitle"), { name: saved.name });
+      $("thanks-title").textContent = fill(t("thanksTitle"), { name: allNames(saved.name, saved.name2) });
       $("thanks-body").textContent = fill(t("thanksBody"), { email: savedEmails().join(" " + t("and") + " ") });
     } else {
       $("thanks-title").textContent = t("savedTitle");
       $("thanks-body").textContent = fill(t("savedBody"), { date: formatDate(saved.savedAt) });
     }
-    $("sum-names").textContent = saved.name;
+    $("sum-names").textContent = allNames(saved.name, saved.name2);
     fillLines($("sum-email"), savedEmails());
     fillLines($("sum-phones"), saved.phones.map(function (p) { return prettyPhone(p.value); }));
     var a = saved.address;
@@ -491,7 +497,6 @@
      Démarrage
      ========================================================= */
 
-  $("demo-note").hidden = !isDemo;
   fillSelects();
   setLang(initialLang());
   resetSelects();

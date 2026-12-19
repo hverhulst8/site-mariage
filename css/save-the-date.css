@@ -28,36 +28,67 @@ html { scroll-padding-top: 88px; }
 /* ---------- Photo + formulaire ---------- */
 .std {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 64px; align-items: start;
-  max-width: 1080px; padding-top: 16px; padding-bottom: 88px;
+  gap: 72px; align-items: start;
+  max-width: 1120px; padding-top: 16px; padding-bottom: 88px;
+  position: relative;
+  /* fond des blocs samedi, dimanche et « Vos coordonnées » : crème à peine teinté, presque blanc,
+     dans le ton du fond de la page (--cream #FBF7EE) ; à changer ici pour les trois à la fois */
+  --std-bloc: #FFFFFD;
+}
+/* banderole de pommier en fleurs entre les deux colonnes (assets/img/frise-pommier-verticale.png).
+   L'image se raccorde en haut et en bas : elle est répétée verticalement, sans coupure,
+   du haut des blocs de texte (padding-top) jusqu'à leur bas (padding-bottom).
+   Elle est centrée dans l'espace entre les colonnes ; cachée quand les colonnes passent l'une sous l'autre. */
+.std::before {
+  content: ""; position: absolute; top: 16px; bottom: 88px; left: 50%;
+  width: 40px; transform: translateX(-50%); pointer-events: none;
+  opacity: .5; /* diaphane : 1 = opaque, plus petit = plus transparent */
+  background: url("../assets/img/frise-pommier-verticale.png") repeat-y center top / 40px auto;
 }
 
 /* colonne de gauche : programme, puis la photo */
 .std-side { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
 .std-events { display: flex; flex-direction: column; gap: 16px; }
-.std-events h2 { font-style: italic; font-size: 44px; line-height: 1.15; margin-bottom: 4px; }
-/* l'aquarelle du château, seule et centrée sous « Programme » (image entière, sans recadrage) */
-.std-venue { margin: 0; display: flex; justify-content: center; }
-.std-venue img { width: 100%; max-width: 360px; height: auto; border-radius: 4px; }
+/* les deux titres de colonne, « Programme » et « Confirmez votre présence », identiques et en face l'un de l'autre */
+.std-events h2, .std-main > h2 { font-style: italic; font-size: 44px; line-height: 1.15; margin-bottom: 4px; }
+/* l'aquarelle du château, seule sous « Programme », de la même largeur que les blocs (image entière, sans recadrage) */
+.std-venue { margin: 0; }
+.std-venue img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
 
 /* un bloc par jour, l'un sous l'autre : samedi, puis dimanche */
 .std-days { display: flex; flex-direction: column; gap: 16px; }
 .std-day {
   display: flex; flex-direction: column; gap: 8px;
-  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px;
+  background: var(--std-bloc);
+  border: 1px solid var(--line); border-radius: 8px; padding: 20px;
 }
 .std-day h3 { font-style: italic; font-size: 28px; line-height: 1.15; }
-/* une ligne par moment de la journée */
-.std-day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; line-height: 1.5; }
+/* une ligne par moment de la journée, en grille à 3 colonnes :
+   l'heure (calée à droite) | le séparateur | ce qui se passe (calé à gauche).
+   Les colonnes ont des largeurs FIXES (pas selon le texte) et la grille est centrée dans le bloc :
+   les séparateurs sont donc alignés dans un même bloc ET entre le samedi et le dimanche.
+   7.5em = la place de « À partir de 10h », l'heure la plus longue. */
+.std-day-list {
+  list-style: none; margin: 0; padding: 0; line-height: 1.5; font-size: 16px;
+  display: grid; grid-template-columns: 7.5em 16px 16em; justify-content: center;
+  column-gap: 10px; row-gap: 8px; align-items: start;
+}
+.std-day-list li { display: contents; }
+.std-time { font-weight: 500; text-align: right; }
+/* séparateur stylisé : une petite fleur de pommier blanche, seule
+   (SVG : 5 pétales blancs bordés de rose pâle, cœur doré ; couleurs écrites en %23… dans l'adresse data:) */
+.std-sep { position: relative; height: 1.5em; }
+.std-sep::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px;
+  transform: translate(-50%, -50%);
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%23fff' stroke='%23E3A9B0' stroke-width='.8'%3E%3Cellipse cx='0' cy='-4.6' rx='3.4' ry='4.4'/%3E%3Cellipse cx='0' cy='-4.6' rx='3.4' ry='4.4' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3.4' ry='4.4' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3.4' ry='4.4' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-4.6' rx='3.4' ry='4.4' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='2' fill='%23E8B931'/%3E%3Cg fill='%23C9971C'%3E%3Ccircle cx='0' cy='-1.1' r='.45'/%3E%3Ccircle cx='1' cy='.4' r='.45'/%3E%3Ccircle cx='-1' cy='.4' r='.45'/%3E%3C/g%3E%3C/svg%3E");
+}
 
 /* la phrase sous le programme */
 .std-joy { margin: 4px 0 0; line-height: 1.6; }
 
-/* colonne de droite : le NB pour les invités, puis le formulaire */
-.std-main { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.std-message p { margin: 0; line-height: 1.6; }
-.std-nb { font-size: 15px; color: var(--navy-soft); }
-.std-nb strong { font-weight: 500; color: var(--navy); }
+/* colonne de droite : le titre « Confirmez votre présence », puis le formulaire */
+.std-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; } /* même écart que dans le programme */
 
 /* photo en noir et blanc avec un cadre jaune décalé */
 .std-photo { position: relative; margin: 0 20px 20px 0; }
@@ -69,11 +100,11 @@ html { scroll-padding-top: 88px; }
 .std-photo img { position: relative; width: 100%; border-radius: 4px; }
 
 .std-card {
-  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--std-bloc); border: 1px solid var(--line); border-radius: 8px;
   padding: 40px 40px 44px;
 }
 .std-card h2 { font-style: italic; font-size: 44px; line-height: 1.15; }
-.std-intro { margin: 10px 0 28px; }
+.std-intro { margin: 0 0 28px; }
 
 .help { margin: 0; font-size: 14px; line-height: 1.5; color: var(--navy-soft); }
 /* description d'un champ : en italique, entre l'étiquette et la case */
@@ -94,8 +125,9 @@ html { scroll-padding-top: 88px; }
 .optional { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .optional legend {
   float: left; width: 100%; margin: 0;
-  font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500;
-  color: var(--navy-soft);
+  /* même police que le texte d'introduction du bloc (« Le faire-part officiel… ») */
+  font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 400;
+  color: var(--navy);
 }
 .field input[aria-invalid="true"] { border-color: var(--error); }
 
@@ -111,7 +143,6 @@ html { scroll-padding-top: 88px; }
 .std-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .std-actions .btn { flex: 1 1 160px; }
 #send-error { text-align: center; }
-.demo-note { margin-bottom: 0; }
 
 /* ---------- Merci / coordonnées déjà enregistrées ---------- */
 .std-thanks { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 0 0; }
@@ -134,17 +165,26 @@ html { scroll-padding-top: 88px; }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
 .summary dd span { display: block; }
 
+/* icônes du pied de page (huître, vache, château de Sébeville, mouton, fleur de pommier) : le château est plus large que haut */
+footer .symbols { gap: 14px; }
+footer .symbols svg.big { width: 106px; height: 68px; }
+
 /* ---------- Tablette et téléphone : photo au-dessus du formulaire ---------- */
 @media (max-width: 860px) {
   .std { grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 620px; }
+  .std::before { display: none; }
 }
 @media (max-width: 560px) {
   .std { padding-left: 16px; padding-right: 16px; padding-bottom: 56px; }
+  footer .symbols { gap: 8px; }
+  footer .symbols svg.big { width: 88px; height: 56px; }
   .std-photo { margin: 0 14px 14px 0; }
   .std-photo::before { transform: translate(14px, 14px); }
   .std-card { padding: 28px 18px 32px; }
-  .std-card h2, .std-events h2 { font-size: 36px; }
+  .std-card h2, .std-events h2, .std-main > h2 { font-size: 36px; }
   .std-days { gap: 12px; }
   .std-day { padding: 16px; }
   .std-day h3 { font-size: 24px; }
+  /* téléphone : la colonne du texte prend toute la place qui reste */
+  .std-day-list { font-size: 15px; grid-template-columns: 7.5em 16px minmax(0, 1fr); column-gap: 8px; }
 }

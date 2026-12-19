@@ -328,6 +328,8 @@ def form_checks(browser):
     page.click("#send-btn")
     check(not sent and page.is_visible("#email2-error"), "deuxième e-mail incorrect : erreur, pas d'envoi")
 
+    page.fill("#name", "Vanessa Rossi")
+    page.fill("#name2", "Marco Rossi")  # la personne qui accompagne
     page.fill("#email2", "marco@example.com")
     page.select_option("#cc2", "BE")
     page.fill("#phone2", "0470 12 34 56")
@@ -338,6 +340,8 @@ def form_checks(browser):
     check(payload.get("action") == "contact" and payload.get("email2") == "marco@example.com"
           and payload.get("phones") == ["+393331234567", "+32470123456"] and payload.get("website") == "",
           "envoi complet : bonnes données au bon format")
+    check(payload.get("name") == "Vanessa Rossi & Marco Rossi" and "Vanessa Rossi & Marco Rossi" in page.inner_text("#sum-names"),
+          "personne qui accompagne : son nom part avec le premier (« Nom 1 & Nom 2 ») et s'affiche dans le récapitulatif")
     check("marco@example.com" in page.inner_text("#thanks-body"), "merci : affiche aussi le deuxième e-mail")
     check(page.is_visible(".mail-hint") and "spam" in page.inner_text(".mail-hint"), "merci : prévient de l'e-mail de confirmation et des spams")
 
@@ -347,7 +351,8 @@ def form_checks(browser):
           "visite suivante depuis le même appareil : affiche le récapitulatif")
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.click("#edit-btn")
-    check(page.input_value("#email2") == "marco@example.com", "« Modifier les coordonnées » remplit le formulaire")
+    check(page.input_value("#email2") == "marco@example.com" and page.input_value("#name") == "Vanessa Rossi"
+          and page.input_value("#name2") == "Marco Rossi", "« Modifier les coordonnées » remplit le formulaire (les deux noms séparés)")
     check(not under_bar(page, "name"), "« Modifier les coordonnées » : le premier champ ne finit pas sous la barre du haut")
     check(not errors, "aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
     context.close()

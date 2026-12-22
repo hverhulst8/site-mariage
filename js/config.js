@@ -7,5 +7,5 @@
    ========================================================= */
 
 window.RSVP_CONFIG = {
-  endpoint: ""
+  endpoint: "https://script.google.com/macros/s/AKfycbw6zZHVdFNJ5m7T1t78qZx0_4FPxYZxByipnaMrYLA8-Pyv1cTw8RuuWeq1wLuo3bzp2A/exec"
 };

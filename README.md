@@ -15,7 +15,7 @@ Programme actuel de la save the date (Margaux & Henri) :
 |---|---|
 | Prénoms, dates, lieux, programme, textes | `js/save-the-date-i18n.js` et `js/i18n.js` (en français **et** en anglais), plus les quelques textes écrits en dur dans `index.html` et `site-complet.html` (prénoms, date, lieux, liens Google Maps, `<title>`) |
 | Photos et aquarelles | `assets/img/` (garder les mêmes noms, ou changer les chemins dans le HTML et `css/style.css`) |
-| Adresse de votre Google Sheet | `js/config.js` **et** `PRODUCTION_ENDPOINT` dans `tests/controle_site.py` (vides pour l'instant = mode test) |
+| Adresse de votre Google Sheet | `js/config.js` **et** `PRODUCTION_ENDPOINT` dans `tests/controle_site.py` (déjà remplis ; vide = mode test) |
 | Nom de l'expéditeur, copie et textes des e-mails de confirmation | en haut de `apps-script/Code.gs` (`CONFIRM_SENDER_NAME`, `CONFIRM_CC`, `CONFIRM_TEXTS`) |
 | Domaine | fichier `CNAME`, `SITE_DOMAIN` dans `tests/controle_site.py`, `SITE_URL` dans `Code.gs` (`margauxethenri2027.fr`) |
 | Lien « Le code sur GitHub » du pied de page | `index.html` et `site-complet.html` |
@@ -23,7 +23,7 @@ Programme actuel de la save the date (Margaux & Henri) :
 
 ## Pour l'instant : page « Save the date »
 
-Pour le moment, `index.html` est une page **save the date** qui recueille les coordonnées, avec un formulaire par invitation (personne seule, couple ou famille) : noms, e-mail, portable WhatsApp et, en option, un deuxième e-mail et un deuxième portable pour l'autre personne du couple, ainsi que l'adresse postale. Les coordonnées arrivent dans l'onglet **Contacts** du Google Sheet, et le script envoie tout de suite un **e-mail de confirmation** (depuis le Gmail de la personne qui a publié le script ; détails dans `apps-script/GUIDE.md`, « E-mail de confirmation »).
+Pour le moment, `index.html` est une page **save the date** qui recueille la présence (oui / non pour le samedi et pour le dimanche) et les coordonnées, avec un formulaire par invitation (personne seule ou couple) : noms, e-mail, portable WhatsApp et, en option, un deuxième e-mail et un deuxième portable pour l'autre personne du couple, ainsi que l'adresse postale. Les coordonnées arrivent dans l'onglet **Contacts** du Google Sheet, et le script envoie tout de suite un **e-mail de confirmation** (depuis le Gmail de la personne qui a publié le script ; détails dans `apps-script/GUIDE.md`, « E-mail de confirmation »).
 Après l'envoi, les données restent aussi dans le navigateur de l'invité : en revenant sur la page depuis le même appareil, il voit ce qu'il a enregistré et peut le corriger.
 Le site complet (programme, voyage, RSVP) est dans `site-complet.html` : il n'a pas de lien depuis la save the date, mais qui connaît l'adresse peut encore l'ouvrir.
 

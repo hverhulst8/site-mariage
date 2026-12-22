@@ -130,7 +130,27 @@ Dès qu'une invitation laisse ses coordonnées, le script lui envoie un e-mail d
 
 **La première fois** que les e-mails servent, Google demande une nouvelle autorisation (« Envoyer des e-mails en votre nom »). Pour la donner, après avoir collé le code, lancez **M'envoyer les e-mails de confirmation de test** depuis le menu et acceptez (si « Google n'a pas validé cette application » s'affiche : **Paramètres avancés → Accéder à … (non sécurisé)**, c'est votre script). Ensuite seulement, publiez la **nouvelle version** du déploiement. Tant que l'autorisation manque, les contacts s'enregistrent quand même mais les e-mails restent ⏳ : vous les enverrez ensuite avec **Envoyer les e-mails de confirmation manquants**.
 
-## Relier les contacts aux invitations (avant d'envoyer les RSVP)
+### Cagnotte (compte en banque dans l'e-mail)
+
+Le compte pour les cadeaux n'est **jamais** écrit dans `Code.gs`, ni ailleurs dans le dépôt GitHub : il est rangé dans les réglages privés du script, et il n'apparaît que dans l'e-mail de confirmation.
+
+1. Dans Apps Script, cliquez sur **⚙️ Paramètres du projet** (à gauche), tout en bas : **Propriétés du script → Ajouter une propriété du script**.
+2. Ajoutez ces trois propriétés (le nom à gauche, exactement comme ici) :
+
+   | Propriété | Valeur |
+   |---|---|
+   | `GIFT_HOLDER` | le titulaire du compte, tel qu'il est écrit à la banque |
+   | `GIFT_IBAN` | l'IBAN (avec ou sans espaces) |
+   | `GIFT_BIC` | le BIC |
+
+3. **Enregistrer les propriétés du script.** Pas besoin de nouvelle version du déploiement : l'e-mail lit les propriétés à chaque envoi.
+4. Vérifiez avec **💍 Mariage → M'envoyer les e-mails de confirmation de test**.
+
+Pour retirer la cagnotte de l'e-mail, supprimez `GIFT_IBAN`. Les e-mails déjà partis ne changent pas.
+
+Ce n'est pas un secret absolu : n'importe qui peut remplir le formulaire et recevoir l'e-mail. Mais l'IBAN n'est ni sur le site (où les robots le liraient), ni dans le dépôt, et chaque personne qui le reçoit laisse une ligne dans **Contacts**. Côté banque : un compte réservé aux cadeaux, des alertes à chaque mouvement et les prélèvements bloqués (ou seulement ceux que vous autorisez).
+
+$1 (avant d'envoyer les RSVP)
 
 À la fin, chaque invitation de l'onglet **Invités** doit avoir **un seul** contact, et chaque contact une seule invitation. Le lien est le **code de l'invitation**, écrit dans la colonne « Code invitation » de Contacts.
 

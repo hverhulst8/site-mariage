@@ -29,10 +29,10 @@ La feuille a maintenant cinq onglets :
 | Onglet | À quoi il sert |
 |---|---|
 | **Contacts** | Toujours le premier. Il se remplit tout seul avec les coordonnées laissées sur la page « save the date » (voir plus bas). |
-| **Invités** | Une ligne par invitation (couple, famille, personne seule). C'est ici que vous écrivez la liste. |
-| **Réponses** | Se remplit tout seul : une ligne par personne. Si une invitation modifie sa réponse, ses lignes sont remplacées. |
+| **Invités** | Une ligne par invitation (couple, famille, personne seule). Se remplit tout seul avec les réponses du site ; vous pouvez aussi y écrire votre liste à l'avance. |
+| **Réponses** | Se remplit tout seul : une ligne par personne, enfants compris, avec samedi et dimanche. Si une invitation modifie sa réponse, ses lignes sont remplacées. |
 | **Historique** | Toutes les réponses et modifications, dans l'ordre, pour que rien ne se perde. |
-| **Récapitulatif** | Les chiffres à jour : combien de oui et de non pour le dimanche et pour le civil du samedi. |
+| **Récapitulatif** | Les chiffres à jour : combien de personnes présentes le samedi et le dimanche, et plus tard les réponses du site complet. |
 
 ## 4. Publier le script comme « Application Web »
 
@@ -62,23 +62,27 @@ Tant que `endpoint` est vide, le site reste en **mode test** : tout fonctionne, 
 
 ## 6. Tester
 
-Ouvrez le site et utilisez les codes de test, par exemple `CITRON-4K7`. Après l'envoi, les réponses apparaissent dans l'onglet **Réponses**. En rouvrant avec le même code, les réponses sont déjà remplies et peuvent être modifiées.
+Ouvrez le site et remplissez le formulaire avec **vos propres coordonnées**. Après l'envoi :
 
-Quand tout vous convient :
+- **Contacts** a une nouvelle ligne, avec un code dans « Code invitation » ;
+- **Invités** a une ligne avec le même code et vos noms ;
+- **Réponses** a une ligne par personne ;
+- l'e-mail de confirmation arrive (regardez aussi dans les spams).
 
-1. supprimez les 4 lignes de test dans **Invités** (la colonne Notes indique « TEST ») ;
-2. supprimez les lignes de test dans **Réponses** et **Historique**.
+Modifiez ensuite votre réponse sur le site : les mêmes lignes changent, sans doublon. Pour finir, supprimez les lignes de test dans **Contacts**, **Invités**, **Réponses** et **Historique**.
 
 ## Saisir les vrais invités
 
-Dans l'onglet **Invités**, une ligne par invitation :
+Quand quelqu'un remplit le formulaire, le script cherche dans **Invités** une invitation avec les mêmes noms. S'il la trouve, il la relie sans rien y changer ; sinon, il en ajoute une avec la note « Ajouté par le site ». Vous pouvez donc écrire votre liste à l'avance (pour voir qui n'a pas encore répondu) ou laisser l'onglet se remplir tout seul.
+
+Pour écrire une invitation vous-même, une ligne dans l'onglet **Invités** :
 
 | Colonne | Quoi écrire |
 |---|---|
 | Code | Laissez-la vide, puis utilisez **💍 Mariage → Générer les codes manquants** |
 | Noms | Les prénoms séparés par `;`, par exemple `Giulia; Marco`. Tels que vous les écrivez ici, les invités les verront. |
 | Langue | `fr` ou `en` : la langue dans laquelle le formulaire s'ouvre pour cette invitation |
-| Invités au civil | `oui` si l'invitation comprend aussi le mariage civil du samedi, sinon `non`. Avec `non`, la Partie 2 n'apparaît pas. |
+| Invités le dimanche | `oui` si l'invitation comprend aussi le brunch du dimanche, sinon `non`. Sert seulement au RSVP du site complet. |
 | Notes | Seulement pour vous : jamais montré aux invités |
 
 **Attention :** si vous changez les noms d'une invitation qui a déjà répondu, demandez-lui de répondre à nouveau, car les réponses sont liées aux noms.
@@ -87,14 +91,17 @@ Dans l'onglet **Invités**, une ligne par invitation :
 
 ## Coordonnées de la « save the date »
 
-Tant que le site affiche la page save the date, chaque invitation (personne seule, couple ou famille) laisse ses noms, un e-mail, un portable et, si elle le souhaite, un deuxième e-mail et un deuxième portable (pour l'autre personne du couple). Le script les écrit dans l'onglet **Contacts**, une ligne par invitation :
+Tant que le site affiche la page save the date, chaque invitation (personne seule, couple ou famille) dit si elle vient (oui / non pour le samedi et pour le dimanche), puis laisse ses noms, un e-mail, un portable et, si elle le souhaite, un deuxième e-mail et un deuxième portable (pour l'autre personne du couple). Le script les écrit dans l'onglet **Contacts**, une ligne par invitation :
 
 | Colonne | Qui l'écrit |
 |---|---|
 | Date, Noms, E-mail, E-mail 2, Portable (WhatsApp), Portable 2, Langue | le script |
-| Code invitation, Notes (privées) | **vous** : le script n'y touche jamais |
+| Code invitation | le script, s'il est vide : le code de la ligne correspondante dans Invités. Un code déjà écrit ne change jamais |
+| Notes (privées) | **vous** : le script n'y touche jamais |
 | E-mail de confirmation | le script : `✓` et les adresses auxquelles il est parti, ou `⏳ à envoyer` |
 | Rue et numéro, Bâtiment / appartement, Code postal, Ville, Pays | le script : l'adresse postale, **facultative** (vides si elle n'a pas été donnée) |
+| Samedi 10/7, Dimanche 11/7 | le script : `Oui` ou `Non` pour chaque jour |
+| Adultes, Enfants, Prénoms des enfants | le script : 2 adultes si le nom de la personne qui accompagne est rempli, sinon 1 ; le nombre d'enfants et, s'ils ont été donnés, leurs prénoms |
 
 - Les numéros sont déjà au format international, par exemple `+32470123456`.
 - **Adresse postale** (facultative, une par invitation) : qui la commence doit écrire la rue, le code postal et la ville. Le site vérifie le format du code postal selon le pays choisi (Europe et Royaume-Uni ; en Irlande, le code postal peut manquer). Le code postal est enregistré comme texte, pour que `01000` ne perde pas ses zéros ; le pays est écrit en français. L'adresse apparaît aussi dans le récapitulatif sur le site et dans l'e-mail de confirmation, pour que l'invité puisse repérer une erreur. Si l'invité renvoie le formulaire sans adresse, les colonnes se vident.
@@ -102,7 +109,7 @@ Tant que le site affiche la page save the date, chaque invitation (personne seul
 - Si quelqu'un renvoie le formulaire avec **le même e-mail principal**, sa ligne est mise à jour (Code invitation et Notes restent tels que vous les avez écrits).
 - Le site se souvient des données envoyées **sur cet appareil** : en revenant sur la page, l'invité voit ce qu'il a enregistré et peut le corriger. S'il corrige aussi son e-mail, c'est la même ligne qui est mise à jour au lieu d'en créer une nouvelle. Depuis un autre téléphone ou ordinateur, le formulaire repart vide, et avec un e-mail différent une nouvelle ligne arrive.
 - Chaque envoi arrive aussi dans l'**Historique** (« Nouvelles coordonnées » ou « Coordonnées mises à jour »).
-- Le **Récapitulatif** contient les lignes « Coordonnées reçues (save the date) » et « Adresses postales reçues ».
+- Le **Récapitulatif** contient les lignes « Formulaires reçus (save the date) », « Adresses postales reçues » et, pour chaque jour, le nombre d'**adultes** présents et absents et d'**enfants** présents. La réponse vaut pour toutes les personnes du formulaire.
 - Si l'onglet Contacts manque, le script le recrée tout seul au premier envoi.
 - Protection : au maximum 150 envois toutes les 10 minutes au total. Au-delà, le site demande de réessayer plus tard.
 
@@ -110,12 +117,12 @@ Si la feuille existait déjà avant la save the date, après avoir collé le nou
 
 ### E-mail de confirmation
 
-Dès qu'une invitation laisse ses coordonnées, le script lui envoie un e-mail de confirmation dans la langue choisie sur le site : le récapitulatif de ce qu'elle a écrit, la date, le fait que ce n'est pas encore le RSVP, le conseil d'ajouter votre adresse à ses contacts et de marquer l'e-mail comme « Non spam », et le lien vers le site pour corriger.
+Dès qu'une invitation laisse ses coordonnées, le script lui envoie un e-mail de confirmation dans la langue choisie sur le site : sa réponse pour chaque jour, le récapitulatif de ce qu'elle a écrit, la date (ou « Vous allez nous manquer ! »), le conseil d'ajouter votre adresse à ses contacts et de marquer l'e-mail comme « Non spam », et le lien vers le site pour corriger.
 
 - **Expéditeur :** le Gmail de la personne qui a publié le script, avec le nom `CONFIRM_SENDER_NAME` (en haut de `Code.gs`). Si quelqu'un répond, la réponse arrive dans ce Gmail.
 - **Copie :** `CONFIRM_CC` (en haut de `Code.gs`) est une adresse toujours mise en copie, par exemple celle de votre partenaire. Vide (`''`) par défaut : pas de copie.
 - **Destinataires :** l'e-mail principal et le deuxième e-mail, s'il y en a un.
-- **Une seule fois par adresse :** si l'invité corrige seulement son nom ou son portable, rien ne part. S'il change d'e-mail, l'e-mail ne part qu'à la nouvelle adresse.
+- **Une seule fois par adresse :** si l'invité corrige seulement son nom, son portable ou sa présence, rien ne part (la réponse est bien mise à jour dans le Sheet). S'il change d'e-mail, l'e-mail ne part qu'à la nouvelle adresse.
 - **Limite de Gmail :** environ **100 destinataires par jour**, et la copie compte. Chaque confirmation en utilise donc 1 ou 2 (une de plus avec la copie) : de 30 à 100 confirmations par jour. Quand la limite est atteinte, le contact est enregistré quand même, et la colonne « E-mail de confirmation » indique `⏳ à envoyer`.
 - **Les e-mails restants :** **💍 Mariage → Envoyer les e-mails de confirmation manquants** envoie tous ceux marqués ⏳ (ou jamais partis), tant que la limite le permet. On peut le relancer autant de fois que nécessaire : il n'envoie jamais deux fois le même. Le **Récapitulatif** contient la ligne « E-mails de confirmation à envoyer ».
 - **Erreurs :** si Gmail renvoie une erreur, le contact est enregistré quand même, la cellule reste ⏳ et la raison arrive dans l'**Historique** (« E-mail de confirmation non parti »).

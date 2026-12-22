@@ -21,14 +21,17 @@ var SHEET_LOG = 'Historique';
 var SHEET_SUMMARY = 'Récapitulatif';
 
 // Save the date : onglet des coordonnées (toujours le premier du fichier).
-// « Code invitation » et « Notes (privées) » sont à vous : le script n'y écrit jamais.
+// « Notes (privées) » est à vous : le script n'y écrit jamais. « Code invitation » : rempli s'il est vide, jamais changé ensuite.
 var SHEET_CONTACTS = 'Contacts';
 // Une ligne par invitation (personne seule, couple ou famille).
 var CONTACT_HEADERS = ['Date', 'Noms', 'E-mail', 'E-mail 2', 'Portable (WhatsApp)', 'Portable 2', 'Langue', 'Code invitation', 'Notes (privées)', 'E-mail de confirmation',
-  'Rue et numéro', 'Bâtiment / appartement', 'Code postal', 'Ville', 'Pays'];
+  'Rue et numéro', 'Bâtiment / appartement', 'Code postal', 'Ville', 'Pays',
+  'Samedi 10/7', 'Dimanche 11/7', 'Adultes', 'Enfants', 'Prénoms des enfants'];
 var CONTACT_SCRIPT_COLUMNS = 7; // de « Date » à « Langue »
 var CONFIRM_COLUMN = 10;        // J, « E-mail de confirmation » : à qui il est parti (✓), ou ⏳ s'il manque encore
 var ADDRESS_COLUMN = 11;        // K–O, adresse postale (facultative)
+var ATTENDANCE_COLUMN = 16;     // P–T, présence : samedi (Oui / Non), dimanche (Oui / Non), adultes (1 ou 2), enfants (nombre), prénoms des enfants
+var MAX_KIDS = 10;              // comme le menu « Nombre d'enfants » du site
 
 // Pays acceptés pour l'adresse (Europe + Royaume-Uni), avec le nom écrit dans le Sheet.
 // Les codes sont les mêmes que ZIP_FORMATS dans js/save-the-date.js.
@@ -53,19 +56,17 @@ var CONFIRM_CC = '';
 var CONFIRM_PENDING = '⏳ à envoyer';
 var SITE_URL = 'https://margauxethenri2027.fr';
 
-var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invités au civil (oui / non)', 'Notes (privées)'];
-// Dans le code, « monday » désigne le mariage civil (nom resté de l'époque où il avait lieu un lundi : il est maintenant le samedi 18/9).
-var ANSWER_HEADERS = ['Date de réponse', 'Code', 'Nom', 'Dimanche 19/9 – cérémonie et réception', 'Samedi 18/9 – mariage civil', 'Langue', '+1 (accompagnant)'];
+var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invités le dimanche (oui / non)', 'Notes (privées)'];
+// Réponses : une ligne par personne, écrite par la save the date (et plus tard par le RSVP du site complet).
+// Dans le code du RSVP, « sunday » est la première question (colonne D, samedi) et « monday » la deuxième (colonne E, dimanche) :
+// noms restés du site d'origine, à ne pas renommer (format échangé entre le site et le Sheet).
+var ANSWER_HEADERS = ['Date de réponse', 'Code', 'Nom', 'Samedi 10/7 – cérémonie, cocktail et dîner', 'Dimanche 11/7 – brunch', 'Langue', '+1 (accompagnant)', 'Enfant'];
 var LOG_HEADERS = ['Date', 'Code', 'Action', 'Détail (JSON)'];
 
-// Invités de test : les mêmes que ceux du mode test du site.
-// Supprimez-les du Sheet quand vous saisissez la vraie liste.
-var TEST_GUESTS = [
-  ['CITRON-4K7', 'Giulia; Marco', 'fr', 'oui', 'TEST – à supprimer'],
-  ['VAGUE-9RT', 'Claire', 'fr', 'non', 'TEST – à supprimer'],
-  ['VOILE-3MX', 'Luca; Sara; Tommaso', 'fr', 'oui', 'TEST – à supprimer'],
-  ['SOLEIL-8PW', 'Emma; James', 'en', 'oui', 'TEST – à supprimer']
-];
+// Note des anciens invités de test (versions précédentes du script) : « Préparer le Sheet » les retire.
+var TEST_NOTE = 'TEST – à supprimer';
+// Note des invitations créées par le formulaire du site. Tant qu'elle est là, le script tient les noms à jour.
+var AUTO_NOTE = 'Ajouté par le site';
 
 var CODE_WORDS = ['CITRON', 'VAGUE', 'VOILE', 'PHARE', 'SOLEIL', 'ROCHER', 'MOUETTE', 'CHATEAU', 'PORT', 'BATEAU', 'OLIVIER', 'MER'];
 var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L pour éviter les confusions
@@ -94,8 +95,8 @@ function setupSheets() {
   getOrCreateContactsSheet_(ss);
 
   var guests = getOrCreateSheet_(ss, SHEET_GUESTS, GUEST_HEADERS);
-  if (guests.getLastRow() < 2) {
-    guests.getRange(2, 1, TEST_GUESTS.length, TEST_GUESTS[0].length).setValues(TEST_GUESTS);
+  for (var g = guests.getLastRow(); g >= 2; g--) {
+    if (String(guests.getRange(g, 5).getValue()) === TEST_NOTE) guests.deleteRow(g);
   }
   guests.setColumnWidth(1, 130).setColumnWidth(2, 260).setColumnWidth(3, 140).setColumnWidth(4, 200).setColumnWidth(5, 240);
 
@@ -109,25 +110,26 @@ function setupSheets() {
   var summary = getOrCreateSheet_(ss, SHEET_SUMMARY, ['Élément', 'Nombre']);
   var rows = [
     ['Invitations (foyers)', '=COUNTA(' + G + 'A2:A)'],
-    ['Personnes invitées', '=SUMPRODUCT((LEN(TRIM(' + G + 'B2:B))>0)*(LEN(' + G + 'B2:B)-LEN(SUBSTITUTE(' + G + 'B2:B;";";""))+1))'],
+    ['Adultes invités', '=SUMPRODUCT((LEN(TRIM(' + G + 'B2:B))>0)*(LEN(' + G + 'B2:B)-LEN(SUBSTITUTE(' + G + 'B2:B;";";""))+1))'],
     ['Invitations qui ont répondu', '=COUNTUNIQUEIFS(' + A + 'B2:B;' + A + 'B2:B;"<>")'],
-    ['Dimanche – présents', '=COUNTIF(' + A + 'D2:D;"Oui")'],
-    ['Dimanche – absents', '=COUNTIF(' + A + 'D2:D;"Non")'],
-    ['Samedi (civil) – présents', '=COUNTIF(' + A + 'E2:E;"Oui")'],
-    ['Samedi (civil) – absents', '=COUNTIF(' + A + 'E2:E;"Non")'],
-    ['Accompagnants (+1)', '=COUNTIF(' + A + 'G2:G;"Oui")'],
-    ['Coordonnées reçues (save the date)', '=COUNTA(' + C + 'C2:C)'],
+    ['Samedi 10/7 – adultes présents', '=COUNTIFS(' + A + 'D2:D;"Oui";' + A + 'H2:H;"<>Oui")'],
+    ['Samedi 10/7 – enfants présents', '=COUNTIFS(' + A + 'D2:D;"Oui";' + A + 'H2:H;"Oui")'],
+    ['Samedi 10/7 – adultes absents', '=COUNTIFS(' + A + 'D2:D;"Non";' + A + 'H2:H;"<>Oui")'],
+    ['Dimanche 11/7 – adultes présents', '=COUNTIFS(' + A + 'E2:E;"Oui";' + A + 'H2:H;"<>Oui")'],
+    ['Dimanche 11/7 – enfants présents', '=COUNTIFS(' + A + 'E2:E;"Oui";' + A + 'H2:H;"Oui")'],
+    ['Dimanche 11/7 – adultes absents', '=COUNTIFS(' + A + 'E2:E;"Non";' + A + 'H2:H;"<>Oui")'],
+    ['Formulaires reçus (save the date)', '=COUNTA(' + C + 'C2:C)'],
     ['E-mails de confirmation à envoyer', '=COUNTIF(' + C + 'J2:J;"*⏳*")'],
     ['Adresses postales reçues', '=COUNTA(' + C + 'K2:K)']
   ];
+  while (rows.length < 17) rows.push(['', '']); // efface les lignes en trop d'une version précédente
   // Formules avec « ; » comme séparateur, comme dans un Sheet en français.
   // Si un jour le Sheet passe à une langue avec la virgule (par ex. l'anglais), il faut les remplacer par « , ».
   summary.getRange(2, 1, rows.length, 2).setValues(rows);
-  summary.setColumnWidth(1, 260);
+  summary.setColumnWidth(1, 360);
 
-  ss.setActiveSheet(guests);
-  SpreadsheetApp.getUi().alert('C\'est fait ! Le Sheet est prêt, avec 4 invités de test.\n\n' +
-    'Publiez maintenant le script comme « Application Web » (voir le guide, étape 4).');
+  SpreadsheetApp.getUi().alert('C\'est fait ! Le Sheet est prêt.\n\n' +
+    'Si ce n\'est pas encore fait, publiez le script comme « Application Web » (voir le guide, étape 4).');
 }
 
 function generateMissingCodes() {
@@ -267,9 +269,9 @@ function save_(data) {
 }
 
 
-/* ---------- Save the date : coordonnées ---------- */
+/* ---------- Save the date : présence et coordonnées ---------- */
 
-// Enregistre les noms, l'e-mail (plus un deuxième facultatif) et les portables dans l'onglet « Contacts ».
+// Enregistre la présence (samedi, dimanche), les noms, l'e-mail (plus un deuxième facultatif) et les portables dans l'onglet « Contacts ».
 // Si l'e-mail principal existe déjà (majuscules et minuscules ne comptent pas), cette ligne est mise à jour.
 // Si l'invité corrige son e-mail depuis le même appareil, le site envoie aussi
 // previousEmail : dans ce cas, c'est la ligne de l'ancien e-mail qui est mise à jour.
@@ -284,6 +286,18 @@ function saveContact_(data) {
   if (!name || !emailRe.test(email)) return { ok: false, error: 'invalid' };
   if (email2 && !emailRe.test(email2)) return { ok: false, error: 'invalid' };
   if (email2.toLowerCase() === email.toLowerCase()) email2 = '';
+
+  // présence : une réponse oui / non par jour, valable pour toutes les personnes du formulaire
+  var att = data.attendance || {};
+  if (typeof att.sat !== 'boolean' || typeof att.sun !== 'boolean') return { ok: false, error: 'invalid' };
+  var attendance = { sat: att.sat, sun: att.sun };
+  // les noms un par un (le site les envoie aussi ensemble dans « name »)
+  var names = (Array.isArray(data.names) ? data.names : []).slice(0, 2).map(cleanName_).filter(String);
+  if (!names.length) names = [cleanName_(name)];
+  var people = names.length;
+  var kids = Number(data.kids || 0);
+  if (kids !== Math.floor(kids) || kids < 0 || kids > MAX_KIDS) return { ok: false, error: 'invalid' };
+  var kidsNames = kids ? String(data.kidsNames || '').trim().slice(0, 200) : '';
 
   var phones = [];
   var given = Array.isArray(data.phones) ? data.phones : [];
@@ -341,25 +355,92 @@ function saveContact_(data) {
       }
     }
     row = row || previousRow;
-    // seulement les colonnes du script : « Code invitation » et « Notes (privées) » restent telles quelles
+    // seulement les colonnes du script : « Notes (privées) » et un « Code invitation » déjà écrit restent tels quels
     sheet.getRange(row || last + 1, 1, 1, CONTACT_SCRIPT_COLUMNS).setValues([values]);
     // adresse : le code postal toujours en texte, sinon « 01000 » deviendrait 1000
     sheet.getRange(row || last + 1, ADDRESS_COLUMN, 1, 5).setValues([address ? [
       safeText_(address.street), safeText_(address.street2), address.zip ? "'" + address.zip : '',
       safeText_(address.city), COUNTRY_NAMES_FR[address.country]
     ] : ['', '', '', '', '']]);
+    sheet.getRange(row || last + 1, ATTENDANCE_COLUMN, 1, 5).setValues([[yesNo_(attendance.sat), yesNo_(attendance.sun), people, kids, safeText_(kidsNames)]]);
 
     var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
     log.appendRow([
       now, '', row ? 'Coordonnées mises à jour' : 'Nouvelles coordonnées',
-      safeText_(JSON.stringify({ name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }))
+      safeText_(JSON.stringify({ attendance: attendance, people: people, kids: kids, kidsNames: kidsNames, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }))
     ]);
+    // Invités et Réponses ; en cas d'erreur, le contact reste enregistré et la raison va dans l'Historique
+    try {
+      recordAnswers_(ss, sheet, row || last + 1, { names: names, kids: kids, kidsNames: kidsNames, attendance: attendance, lang: lang, date: now });
+    } catch (err) {
+      log.appendRow([now, '', 'Invités / Réponses non mis à jour', safeText_(email + ' – ' + err)]);
+    }
     // e-mail de confirmation seulement aux nouvelles adresses : qui change seulement son portable ne le reçoit pas une deuxième fois
-    mail = confirmContact_(sheet, row || last + 1, { name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }, log);
+    mail = confirmContact_(sheet, row || last + 1, { attendance: attendance, kids: kids, kidsNames: kidsNames, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }, log);
   } finally {
     lock.releaseLock();
   }
   return { ok: true, mail: mail };
+}
+
+function yesNo_(v) { return v ? 'Oui' : 'Non'; }
+
+// Un nom pour l'onglet Invités, où « ; » sépare les personnes
+function cleanName_(s) { return String(s || '').replace(/[;\n]+/g, ',').trim().slice(0, 150); }
+
+// Met à jour Invités (une ligne par invitation) et Réponses (une ligne par personne) d'après un contact.
+// Le lien est le code : celui déjà écrit dans Contacts, sinon celui d'une invitation de votre liste avec les mêmes noms,
+// sinon une nouvelle invitation est créée. Les noms que vous avez écrits vous-même dans Invités ne changent jamais.
+function recordAnswers_(ss, contactsSheet, row, c) {
+  var guests = getOrCreateSheet_(ss, SHEET_GUESTS, GUEST_HEADERS);
+  var answers = getOrCreateSheet_(ss, SHEET_ANSWERS, ANSWER_HEADERS);
+  var count = lastDataRow_(guests, GUEST_HEADERS.length) - 1;
+  var list = count > 0 ? guests.getRange(2, 1, count, GUEST_HEADERS.length).getValues() : [];
+  var codeCell = contactsSheet.getRange(row, 8);
+  var code = String(codeCell.getValue()).trim();
+  var nameText = safeText_(c.names.join('; '));
+
+  if (!code) {
+    var rows = contactsSheet.getRange(2, 1, row - 1, 8).getValues();
+    var match = linkContacts_(
+      list.map(function (r) {
+        var skip = !String(r[0]).trim() || String(r[4]) === TEST_NOTE;
+        return { code: String(r[0]).trim(), names: skip ? [] : String(r[1]).split(/[;\n]/).map(function (x) { return x.trim(); }).filter(String) };
+      }),
+      rows.map(function (r) { return { name: String(r[1]), emails: [r[2], r[3]], phones: [r[4], r[5]], code: String(r[7]).trim() }; })
+    );
+    code = match.contacts[row - 2].newCode;
+    if (!code) {
+      var used = {};
+      list.forEach(function (r) { used[normalizeCode_(r[0])] = true; });
+      do { code = randomCode_(); } while (used[normalizeCode_(code)]);
+      guests.getRange(count + 2, 1, 1, GUEST_HEADERS.length).setValues([[code, nameText, c.lang, 'oui', AUTO_NOTE]]);
+    }
+    codeCell.setValue(code);
+  } else {
+    list.forEach(function (r, i) {
+      if (normalizeCode_(r[0]) !== normalizeCode_(code)) return;
+      code = String(r[0]).trim();
+      if (String(r[4]).indexOf(AUTO_NOTE) === 0) guests.getRange(i + 2, 2, 1, 2).setValues([[nameText, c.lang]]);
+    });
+  }
+
+  deleteAnswerRows_(answers, code);
+  var line = function (name, isKid) {
+    return [c.date, code, safeText_(name), yesNo_(c.attendance.sat), yesNo_(c.attendance.sun), c.lang, '', isKid ? 'Oui' : ''];
+  };
+  var out = c.names.map(function (n) { return line(n, false); })
+    .concat(kidNames_(c.kids, c.kidsNames, c.names[0]).map(function (n) { return line(n, true); }));
+  answers.getRange(answers.getLastRow() + 1, 1, out.length, ANSWER_HEADERS.length).setValues(out);
+}
+
+// « Léo, Mia » et 3 enfants → ['Léo', 'Mia', 'Enfant 3 de Julie'] : toujours autant de lignes que d'enfants
+function kidNames_(kids, text, parent) {
+  var given = String(text || '').split(/\s*[,;&\/\n]\s*|\s+(?:et|and)\s+/).map(function (x) { return x.trim(); }).filter(String);
+  var out = [];
+  for (var i = 0; i < kids; i++) out.push(given[i] || 'Enfant ' + (i + 1) + ' de ' + parent);
+  if (given.length > kids && kids) out[kids - 1] = given.slice(kids - 1).join(', ');
+  return out;
 }
 
 // L'onglet « Contacts », créé s'il manque et toujours remis en première position
@@ -379,11 +460,11 @@ function getOrCreateContactsSheet_(ss) {
     sheet.getRange(1, 4).setValue('E-mail 2').setFontWeight('bold');
     sheet.setColumnWidth(4, 240);
   }
-  // colonnes ajoutées plus tard (e-mail de confirmation, adresse) : si elles manquent, on les ajoute à la fin
+  // colonnes ajoutées plus tard (e-mail de confirmation, adresse, présence) : si elles manquent, on les ajoute à la fin
   for (var c = CONFIRM_COLUMN; c <= CONTACT_HEADERS.length; c++) {
     if (String(sheet.getRange(1, c).getValue()) !== '') continue;
     sheet.getRange(1, c).setValue(CONTACT_HEADERS[c - 1]).setFontWeight('bold');
-    sheet.setColumnWidth(c, c === CONFIRM_COLUMN ? 300 : c === ADDRESS_COLUMN + 2 ? 90 : 180);
+    sheet.setColumnWidth(c, c === CONFIRM_COLUMN ? 300 : c === ADDRESS_COLUMN + 2 ? 90 : c >= ATTENDANCE_COLUMN ? 120 : 180);
   }
   if (sheet.getIndex() !== 1) {
     var active = ss.getActiveSheet();
@@ -410,25 +491,33 @@ function contactLimitReached_() {
 // Textes de l'e-mail, dans la langue choisie sur le site. {name} = les noms écrits dans le formulaire.
 var CONFIRM_TEXTS = {
   fr: {
-    subject: 'Margaux & Henri · Nous avons bien reçu vos coordonnées',
+    subject: 'Margaux & Henri · Nous avons bien reçu votre réponse',
     hello: 'Bonjour {name},',
-    intro: 'merci ! Nous avons bien reçu vos coordonnées :',
-    names: 'Noms', email: 'E-mail', phones: 'Portables', address: 'Adresse',
-    date: 'Notez la date : samedi 10 juillet 2027 à Sébeville (Normandie).',
-    notRsvp: 'Cet e-mail ne confirme pas votre présence : dans les prochains mois, vous recevrez une invitation personnalisée à cette adresse.',
-    spam: 'Pour être sûrs de la recevoir, ajoutez cette adresse à vos contacts. Si vous avez trouvé cet e-mail dans les spams ou les promotions, marquez-le comme « Non spam » ou déplacez-le dans votre boîte de réception.',
-    fix: 'Quelque chose ne va pas ? Vous pouvez corriger vos données sur le site, depuis le même appareil, ou répondre à cet e-mail :',
+    intro: 'merci ! Nous avons bien reçu votre réponse :',
+    sat: 'Samedi 10 juillet', sun: 'Dimanche 11 juillet', yes: 'Oui', no: 'Non',
+    kids: 'Enfants', names: 'Noms', email: 'E-mail', phones: 'Portables', address: 'Adresse',
+    date: 'Rendez-vous au Château de Sébeville (Normandie), les 10 et 11 juillet 2027 !',
+    dateSat: 'Rendez-vous le samedi 10 juillet 2027 au Château de Sébeville (Normandie) !',
+    dateSun: 'Rendez-vous le dimanche 11 juillet 2027 au Château de Sébeville (Normandie) !',
+    dateNo: 'Vous allez nous manquer !',
+    later: 'Le faire-part officiel arrivera plus tard.',
+    spam: 'Pour être sûrs de recevoir nos prochains messages, ajoutez cette adresse à vos contacts. Si vous avez trouvé cet e-mail dans les spams ou les promotions, marquez-le comme « Non spam » ou déplacez-le dans votre boîte de réception.',
+    fix: 'Vos plans changent, ou quelque chose ne va pas ? Vous pouvez modifier votre réponse sur le site, depuis le même appareil, ou répondre à cet e-mail :',
     bye: 'À bientôt !'
   },
   en: {
-    subject: "Margaux & Henri · We've received your details",
+    subject: "Margaux & Henri · We've received your reply",
     hello: 'Hi {name},',
-    intro: "thank you! We've received your details:",
-    names: 'Names', email: 'Email', phones: 'Mobiles', address: 'Address',
-    date: 'Save the date: Saturday 10 July 2027 in Sébeville (Normandy).',
-    notRsvp: "This email doesn't confirm your attendance: in the coming months you'll receive a personal invitation at this address.",
-    spam: "To make sure you get it, add this address to your contacts. If you found this email in spam or promotions, mark it as \"Not spam\" or move it to your inbox.",
-    fix: 'Something not right? You can correct your details on the website, from the same device, or just reply to this email:',
+    intro: "thank you! We've received your reply:",
+    sat: 'Saturday, 10 July', sun: 'Sunday, 11 July', yes: 'Yes', no: 'No',
+    kids: 'Children', names: 'Names', email: 'Email', phones: 'Mobiles', address: 'Address',
+    date: 'See you at the Château de Sébeville (Normandy) on 10 and 11 July 2027!',
+    dateSat: 'See you on Saturday 10 July 2027 at the Château de Sébeville (Normandy)!',
+    dateSun: 'See you on Sunday 11 July 2027 at the Château de Sébeville (Normandy)!',
+    dateNo: "We'll miss you!",
+    later: 'The proper invitation will follow later.',
+    spam: "To make sure you get our next messages, add this address to your contacts. If you found this email in spam or promotions, mark it as \"Not spam\" or move it to your inbox.",
+    fix: 'Change of plans, or something not right? You can change your answer on the website, from the same device, or just reply to this email:',
     bye: 'See you soon!'
   }
 };
@@ -482,7 +571,14 @@ function confirmMessage_(to, cc, contact) {
   var emails = [contact.email, contact.email2].filter(String).join(', ');
   var phones = contact.phones.join(', ');
   var hello = T.hello.replace('{name}', contact.name);
-  var rows = [[T.names, contact.name], [T.email, emails], [T.phones, phones]];
+  // présence (absente seulement si la ligne a été ajoutée à la main dans le Sheet) : elle change aussi la phrase sur la date
+  var att = contact.attendance;
+  var date = !att || (att.sat && att.sun) ? T.date : att.sat ? T.dateSat : att.sun ? T.dateSun : T.dateNo;
+  var coming = !att || att.sat || att.sun;
+  var rows = att ? [[T.sat, att.sat ? T.yes : T.no], [T.sun, att.sun ? T.yes : T.no]] : [];
+  rows.push([T.names, contact.name]);
+  if (contact.kids) rows.push([T.kids, contact.kids + (contact.kidsNames ? ' (' + contact.kidsNames + ')' : '')]);
+  rows.push([T.email, emails], [T.phones, phones]);
   var a = contact.address;
   if (a) {
     rows.push([T.address, [a.street, a.street2, (a.zip + ' ' + a.city).trim(), countryName_(a.country, contact.lang)]
@@ -492,7 +588,7 @@ function confirmMessage_(to, cc, contact) {
   var body = [
     hello, '', T.intro, ''
   ].concat(rows.map(function (r) { return r[0] + ': ' + r[1]; })).concat(['',
-    T.date, '', T.notRsvp, '', T.spam, '', T.fix, SITE_URL, '', T.bye, 'Margaux & Henri'
+    date, ''], coming ? [T.later, ''] : [], [T.spam, '', T.fix, SITE_URL, '', T.bye, 'Margaux & Henri'
   ]).join('\n');
 
   var p = function (s) { return '<p style="margin:0 0 14px">' + s + '</p>'; };
@@ -502,7 +598,7 @@ function confirmMessage_(to, cc, contact) {
     rows.map(function (r) {
       return '<tr><td style="padding:2px 16px 2px 0;color:#5b6b80">' + escapeHtml_(r[0]) + '</td><td style="color:#1f3a5f">' + escapeHtml_(r[1]) + '</td></tr>';
     }).join('') + '</table>' +
-    p('<strong>' + escapeHtml_(T.date) + '</strong>') + p(escapeHtml_(T.notRsvp)) + p(escapeHtml_(T.spam)) +
+    p('<strong>' + escapeHtml_(date) + '</strong>') + (coming ? p(escapeHtml_(T.later)) : '') + p(escapeHtml_(T.spam)) +
     p(escapeHtml_(T.fix) + ' <a href="' + SITE_URL + '">' + SITE_URL.replace('https://', '') + '</a>') +
     p(escapeHtml_(T.bye) + '<br>Margaux &amp; Henri') + '</div>';
 
@@ -556,7 +652,11 @@ function runMissingConfirmations_(ss) {
       phones: [clean(r[4]), clean(r[5])].filter(String), lang: LANGS.indexOf(lang) > -1 ? lang : DEFAULT_LANG,
       address: clean(r[10]) ? {
         street: clean(r[10]), street2: clean(r[11]), zip: clean(r[12]), city: clean(r[13]), country: codeOf[clean(r[14])] || clean(r[14])
-      } : null
+      } : null,
+      attendance: clean(r[ATTENDANCE_COLUMN - 1]) ? {
+        sat: clean(r[ATTENDANCE_COLUMN - 1]) === 'Oui', sun: clean(r[ATTENDANCE_COLUMN]) === 'Oui'
+      } : null,
+      kids: Number(clean(r[ATTENDANCE_COLUMN + 2])) || 0, kidsNames: clean(r[ATTENDANCE_COLUMN + 3])
     }, log);
     if (result === 'sent') sent++;
     if (result === 'pending') pending++;
@@ -572,6 +672,7 @@ function sendTestConfirmations() {
   var me = Session.getEffectiveUser().getEmail();
   LANGS.forEach(function (lang) {
     MailApp.sendEmail(confirmMessage_([me], '', {
+      attendance: { sat: true, sun: true }, kids: 2, kidsNames: 'Léo, Mia',
       name: 'Vanessa et Marco Rossi', email: me, email2: '', phones: ['+33612345678'], lang: lang,
       address: { street: '1 rue des Citrons', street2: '', zip: '75011', city: 'Paris', country: 'FR' }
     }));
@@ -938,7 +1039,7 @@ function readAnswers_(code) {
   var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, ANSWER_HEADERS.length).getValues();
   var people = [], updatedAt = null;
   values.forEach(function (r) {
-    if (String(r[1]) !== code) return;
+    if (String(r[1]) !== code || r[7] === 'Oui') return; // les enfants n'ont pas de question à eux dans le RSVP
     var person = {
       name: String(r[2]).replace(/^'/, ''),
       sunday: r[3] === 'Oui' ? true : r[3] === 'Non' ? false : null,

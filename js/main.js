@@ -110,8 +110,7 @@
     };
   }
 
-  // Les mêmes invités de test que ceux créés dans le Google Sheet par « Préparer le Sheet »
-  // (plus VILLA-2G3, une personne seule non invitée au civil, pour essayer le +1 sans Partie 2)
+  // Invités fictifs du mode test (VILLA-2G3 : une personne seule non invitée au civil, pour essayer le +1 sans Partie 2)
   var DEMO_GUESTS = [
     { code: "CITRON-4K7", names: ["Giulia", "Marco"], lang: "fr", civil: true },
     { code: "VAGUE-9RT", names: ["Claire"], lang: "fr", civil: true },

@@ -34,7 +34,7 @@ BASE_LANG = "fr"  # la langue de référence : chaque texte doit exister aussi d
 # elle reste vide ("") : le site est alors en mode test. Quand vous aurez publié votre script
 # (apps-script/GUIDE.md), mettez la même adresse ici et dans js/config.js.
 SITE_DOMAIN = "margauxethenri2027.fr"  # le domaine du site (fichier CNAME, lu par GitHub Pages)
-PRODUCTION_ENDPOINT = ""
+PRODUCTION_ENDPOINT = "https://script.google.com/macros/s/AKfycbw6zZHVdFNJ5m7T1t78qZx0_4FPxYZxByipnaMrYLA8-Pyv1cTw8RuuWeq1wLuo3bzp2A/exec"
 SIZES = {"ordinateur": (1280, 900), "téléphone": (390, 844)}
 
 failures = []
@@ -257,8 +257,9 @@ def form_checks(browser):
     context, page, errors = open_page(browser, "index.html", "fr", sent=sent)
 
     page.click("#send-btn")
-    check(page.evaluate("document.activeElement.id") == "name", "formulaire vide : le curseur va sur le premier champ")
-    check(not under_bar(page, "name"), "formulaire vide : le champ avec le curseur ne finit pas sous la barre du haut")
+    check(page.evaluate("document.activeElement.name") == "sat", "formulaire vide : le curseur va sur la première question (samedi)")
+    check(page.is_visible("#sat-error") and page.is_visible("#sun-error"), "formulaire vide : il faut répondre pour les deux jours")
+    check(not under_bar(page, "sat"), "formulaire vide : le champ avec le curseur ne finit pas sous la barre du haut")
     check(page.is_visible("#phone1-error"), "formulaire vide : erreur sur le portable")
     check(not sent, "formulaire vide : rien n'est envoyé")
 
@@ -268,6 +269,9 @@ def form_checks(browser):
         check(page.input_value("#cc1") == cc, f"indicatif de départ en {lang} : {cc}")
     page.click('.langs [data-lang="fr"]')
 
+    page.check('input[name="sat"][value="yes"]', force=True)
+    check(not page.is_visible("#sat-error") and page.is_visible("#sun-error"), "répondre pour le samedi retire seulement son erreur")
+    page.check('input[name="sun"][value="no"]', force=True)
     page.fill("#name", "Vanessa e Marco Rossi")
     page.fill("#email", "vanessa@example.com")
     for cc, number, result in PHONE_CASES:
@@ -320,13 +324,23 @@ def form_checks(browser):
     check("SW1A 1AA Lerici" in page.inner_text("#sum-address"), "récapitulatif : affiche l'adresse")
     page.click("#edit-btn")
     check(page.input_value("#country") == "GB" and page.input_value("#street") == "Via dei Limoni 1",
-          "« Modifier les coordonnées » remet l'adresse")
+          "« Modifier ma réponse » remet l'adresse")
     for id in ("street", "zip", "city"):
         page.fill("#" + id, "")
+    check(sent[-1].get("people") == 1 and sent[-1].get("kids") == 0 and sent[-1].get("kidsNames") == "",
+          "personne seule : compte pour 1, sans enfants")
+    check(not page.is_visible("#kids-names"), "sans enfants : la case des prénoms est cachée")
+    page.select_option("#kids", "2")
+    check(page.is_visible("#kids-names"), "avec des enfants : la case des prénoms apparaît")
+    page.fill("#kids-names", "Léo, Mia")
     page.fill("#email2", "marco@")
     sent.clear()
     page.click("#send-btn")
     check(not sent and page.is_visible("#email2-error"), "deuxième e-mail incorrect : erreur, pas d'envoi")
+
+    page.fill("#email2", "marco@example.com")
+    page.click("#send-btn")
+    check(not sent and page.is_visible("#name2-error"), "e-mail de la personne qui accompagne sans son nom : erreur, pas d'envoi")
 
     page.fill("#name", "Vanessa Rossi")
     page.fill("#name2", "Marco Rossi")  # la personne qui accompagne
@@ -342,6 +356,11 @@ def form_checks(browser):
           "envoi complet : bonnes données au bon format")
     check(payload.get("name") == "Vanessa Rossi & Marco Rossi" and "Vanessa Rossi & Marco Rossi" in page.inner_text("#sum-names"),
           "personne qui accompagne : son nom part avec le premier (« Nom 1 & Nom 2 ») et s'affiche dans le récapitulatif")
+    check(payload.get("attendance") == {"sat": True, "sun": False} and payload.get("people") == 2 and payload.get("names") == ["Vanessa Rossi", "Marco Rossi"],
+          "présence envoyée : oui le samedi, non le dimanche, 2 personnes")
+    check(payload.get("kids") == 2 and payload.get("kidsNames") == "Léo, Mia" and page.inner_text("#sum-kids") == "2 (Léo, Mia)",
+          "enfants : nombre et prénoms envoyés, et affichés dans le récapitulatif")
+    check(page.inner_text("#sum-sat") == "Oui" and page.inner_text("#sum-sun") == "Non", "récapitulatif : affiche la réponse de chaque jour")
     check("marco@example.com" in page.inner_text("#thanks-body"), "merci : affiche aussi le deuxième e-mail")
     check(page.is_visible(".mail-hint") and "spam" in page.inner_text(".mail-hint"), "merci : prévient de l'e-mail de confirmation et des spams")
 
@@ -352,8 +371,20 @@ def form_checks(browser):
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.click("#edit-btn")
     check(page.input_value("#email2") == "marco@example.com" and page.input_value("#name") == "Vanessa Rossi"
-          and page.input_value("#name2") == "Marco Rossi", "« Modifier les coordonnées » remplit le formulaire (les deux noms séparés)")
-    check(not under_bar(page, "name"), "« Modifier les coordonnées » : le premier champ ne finit pas sous la barre du haut")
+          and page.input_value("#name2") == "Marco Rossi", "« Modifier ma réponse » remplit le formulaire (les deux noms séparés)")
+    check(page.is_checked('input[name="sat"][value="yes"]') and page.is_checked('input[name="sun"][value="no"]'),
+          "« Modifier ma réponse » remet la présence")
+    check(page.input_value("#kids") == "2" and page.is_visible("#kids-names") and page.input_value("#kids-names") == "Léo, Mia",
+          "« Modifier ma réponse » remet les enfants")
+    page.select_option("#kids", "0")  # les prénoms déjà écrits ne doivent plus partir
+    check(not under_bar(page, "name"), "« Modifier ma réponse » : le premier champ ne finit pas sous la barre du haut")
+    page.check('input[name="sat"][value="no"]', force=True)
+    page.click("#send-btn")
+    page.wait_for_selector("#std-thanks:not([hidden])")
+    check(sent[-1].get("attendance") == {"sat": False, "sun": False} and "manquer" in page.inner_text("#thanks-body"),
+          "absent les deux jours : réponse envoyée et message adapté")
+    check(sent[-1].get("kids") == 0 and sent[-1].get("kidsNames") == "" and not page.is_visible("#sum-kids-row"),
+          "enfants remis à 0 : leurs prénoms ne partent plus")
     check(not errors, "aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
     context.close()
 
@@ -443,6 +474,7 @@ window.makeSpreadsheet = function (tabs) {
     S.getIndex = () => Object.keys(sheets).indexOf(name) + 1;
     S.getLastRow = () => { for (let r = S.data.length; r >= 1; r--) if ((S.data[r - 1] || []).some(v => v !== '' && v != null)) return r; return 0; };
     S.setFrozenRows = () => S; S.setColumnWidth = () => S; S.insertColumnAfter = () => S;
+    S.deleteRow = r => { S.data.splice(r - 1, 1); return S; };
     S.appendRow = r => { S.data.splice(S.getLastRow(), 0, r.slice()); return S; };
     S.getRange = (r, c, nr = 1, nc = 1) => {
       const R = {
@@ -535,6 +567,52 @@ def sheet_checks(browser):
     page.close()
 
 
+def answers_checks(browser):
+    section("Formulaire → onglets Invités et Réponses (faux Sheet)")
+    page = browser.new_page()
+    page.set_content("<!doctype html><title>t</title>")
+    page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
+    page.add_script_tag(content=FAKE_SHEETS_JS)
+    r = page.evaluate("""() => {
+        const ss = makeSpreadsheet({ [SHEET_CONTACTS]: [CONTACT_HEADERS], [SHEET_LOG]: [LOG_HEADERS], [SHEET_GUESTS]: [GUEST_HEADERS,
+            ['CITRON-4K7', 'Giulia; Marco', 'fr', 'oui', TEST_NOTE], ['PHARE-AAA', 'Anna', 'fr', 'oui', 'notre note']] });
+        const C = ss.sheets[SHEET_CONTACTS], I = ss.sheets[SHEET_GUESTS];
+        let n = 0;
+        const send = d => saveContact_(Object.assign({ phones: ['+3247012340' + (n++)], lang: 'fr', attendance: { sat: true, sun: false } }, d));
+        const answers = code => ss.sheets[SHEET_ANSWERS].data.slice(1).filter(r => r[1] === code).map(r => [r[2], r[3], r[4], r[7]]);
+        const out = {};
+        send({ name: 'Julie Martin & Paul Durand', names: ['Julie Martin', 'Paul Durand'], email: 'j@x.fr', kids: 3, kidsNames: 'Léo et Mia' });
+        const code = C.data[1][7];
+        out.invite = I.data[3].slice(1, 5); out.sameCode = !!code && I.data[3][0] === code;
+        out.header = ss.sheets[SHEET_ANSWERS].data[0].slice(3, 5);
+        out.first = answers(code);
+        send({ name: 'Julie Martin', names: ['Julie Martin'], email: 'j@x.fr', attendance: { sat: true, sun: true } });
+        out.changed = answers(code); out.invites = I.getLastRow() - 1; out.renamed = I.data[3][1]; out.code2 = C.data[1][7] === code;
+        send({ name: 'Anna Petit', names: ['Anna Petit'], email: 'a@x.fr' });
+        out.known = [C.data[2][7], I.getLastRow() - 1, I.data[2][1], I.data[2][4]];
+        send({ name: 'Giulia & Marco', names: ['Giulia', 'Marco'], email: 'g@x.fr' });
+        out.notTest = C.data[3][7] !== 'CITRON-4K7' && !!C.data[3][7];
+        checkContacts();
+        out.green = [2, 3, 4].map(k => C.bg[k + ',1']);
+        setupSheets();
+        out.testGone = !I.data.some(r => r[4] === TEST_NOTE) && I.getLastRow() === 4;
+        out.log = ss.sheets[SHEET_LOG].data.map(r => r[2]).join(' | ');
+        return out;
+    }""")
+    check(r["sameCode"] and r["invite"] == ["Julie Martin; Paul Durand", "fr", "oui", "Ajouté par le site"], "nouveau formulaire : l'invitation s'ajoute dans Invités, avec le même code que dans Contacts")
+    check("Samedi" in r["header"][0] and "Dimanche" in r["header"][1], "Réponses : une colonne samedi et une colonne dimanche")
+    check(r["first"] == [["Julie Martin", "Oui", "Non", ""], ["Paul Durand", "Oui", "Non", ""], ["Léo", "Oui", "Non", "Oui"], ["Mia", "Oui", "Non", "Oui"], ["Enfant 3 de Julie Martin", "Oui", "Non", "Oui"]],
+          "Réponses : une ligne par personne, enfants compris" + f" ({r['first']})")
+    check(r["changed"] == [["Julie Martin", "Oui", "Oui", ""]] and r["invites"] == 3 and r["renamed"] == "Julie Martin" and r["code2"],
+          "réponse modifiée : les lignes sont remplacées, sans deuxième invitation")
+    check(r["known"] == ["PHARE-AAA", 3, "Anna", "notre note"], "nom déjà dans votre liste : reliée à votre invitation, sans rien y changer")
+    check(r["notTest"], "un invité ne se relie jamais à une ligne de test")
+    check(r["green"] == ["#d9ead3"] * 3, "« Vérifier les contacts » : les invitations créées par le site sont vertes" + f" ({r['green']})")
+    check(r["testGone"], "« Préparer le Sheet » retire les anciens invités de test, et eux seulement")
+    check("non mis à jour" not in r["log"], "aucune erreur dans l'Historique")
+    page.close()
+
+
 def mail_checks(browser):
     section("E-mails de confirmation (faux Gmail)")
     page = browser.new_page()
@@ -545,7 +623,7 @@ def mail_checks(browser):
         const old = CONTACT_HEADERS.slice(0, 9);   // onglet créé avant les e-mails de confirmation
         const ss = makeSpreadsheet({ [SHEET_CONTACTS]: [old], [SHEET_LOG]: [LOG_HEADERS] });
         const C = ss.sheets[SHEET_CONTACTS];
-        const send = d => saveContact_(Object.assign({ phones: ['+393331234567'], lang: 'fr', website: '' }, d));
+        const send = d => saveContact_(Object.assign({ phones: ['+393331234567'], lang: 'fr', website: '', attendance: { sat: true, sun: true }, people: 1 }, d));
         const out = {};
 
         out.first = send({ name: 'Vanessa <b>Rossi</b>', email: 'v@x.it', email2: 'm@x.it' });
@@ -585,6 +663,21 @@ def mail_checks(browser):
         out.noZip = send({ name: 'Y', email: 'y@x.it', address: { street: 'A', zip: '', city: 'B', country: 'IT' } });
         out.irish = send({ name: 'Z', email: 'z@x.ie', address: { street: 'A', zip: '', city: 'Dublin', country: 'IE' } });
 
+        const last = () => (mails[mails.length - 1] || {}).body || '';
+        send({ name: 'Léa & Tom', names: ['Léa', 'Tom'], email: 'l@x.fr', people: 2, kids: 2, kidsNames: 'Léo, Mia', attendance: { sat: true, sun: false } });
+        out.attendance = { cols: C.data[C.getLastRow() - 1].slice(ATTENDANCE_COLUMN - 1, ATTENDANCE_COLUMN + 4),
+                           header: C.data[0].slice(ATTENDANCE_COLUMN - 1, ATTENDANCE_COLUMN + 4), body: last() };
+        const before = C.getLastRow();
+        send({ name: 'Léa & Tom', names: ['Léa', 'Tom'], email: 'L@x.fr', people: 2, attendance: { sat: false, sun: false } });
+        out.attendanceChanged = { cols: C.data[C.getLastRow() - 1].slice(ATTENDANCE_COLUMN - 1, ATTENDANCE_COLUMN + 4), same: C.getLastRow() === before };
+        mailQuota = 0;
+        send({ name: 'Paul', email: 'paul@x.fr', attendance: { sat: false, sun: false } });
+        mailQuota = 100;
+        sendMissingConfirmations();
+        out.absentBody = last();
+        out.badKids = [-1, 1.5, 99, 'x'].map(k => send({ name: 'K', email: 'k@x.fr', kids: k }).error);
+        out.noAnswer = send({ name: 'W', email: 'w@x.fr', attendance: { sat: true } });
+
         MailApp.sendEmail = () => { throw new Error('Autorisation requise'); };
         out.broken = send({ name: 'Pinco', email: 'p@x.it' });
         out.log = ss.sheets[SHEET_LOG].data.map(r => r[2]).join(' | ');
@@ -594,7 +687,7 @@ def mail_checks(browser):
     check(r["header"] == "E-mail de confirmation", "l'onglet Contacts déjà existant reçoit la colonne « E-mail de confirmation »")
     check(r["first"].get("mail") == "sent" and m.get("to") == "v@x.it,m@x.it" and "cc" not in m,
           "nouveau contact : un e-mail aux deux adresses, sans copie (CONFIRM_CC vide)")
-    check(m.get("name") == "Margaux & Henri" and "coordonnées" in m.get("subject", ""), "expéditeur « Margaux & Henri », texte dans la langue du site (fr)")
+    check(m.get("name") == "Margaux & Henri" and "réponse" in m.get("subject", ""), "expéditeur « Margaux & Henri », texte dans la langue du site (fr)")
     check("&lt;b&gt;Rossi&lt;/b&gt;" in m.get("htmlBody", "") and "<b>Rossi" not in m.get("htmlBody", ""),
           "dans l'e-mail, les noms écrits par les invités ne deviennent pas du HTML")
     check("spam" in m.get("body", "") and SITE_DOMAIN in m.get("body", ""), "l'e-mail parle des spams et renvoie au site")
@@ -616,6 +709,15 @@ def mail_checks(browser):
           "adresse dans les colonnes K–O, code postal en texte (01000 reste 01000)" + ("" if a["cols"][2] == "'01000" else f" ({a['cols']})"))
     check("1 rue de la Paix, Bâtiment B, 01000 Bourg-en-Bresse, France" in a["body"], "l'e-mail de confirmation reprend l'adresse")
     check(r["badCountry"].get("error") == "invalid" and r["noZip"].get("error") == "invalid", "pays hors liste ou code postal manquant : refusés")
+    t = r["attendance"]
+    check(t["header"] == ["Samedi 10/7", "Dimanche 11/7", "Adultes", "Enfants", "Prénoms des enfants"] and t["cols"] == ["Oui", "Non", 2, 2, "Léo, Mia"],
+          "présence dans les colonnes P–T : samedi, dimanche, adultes, enfants, prénoms" + ("" if t["cols"] == ["Oui", "Non", 2, 2, "Léo, Mia"] else f" ({t['cols']})"))
+    check("Samedi 10 juillet: Oui" in t["body"] and "Dimanche 11 juillet: Non" in t["body"] and "samedi 10 juillet 2027" in t["body"]
+          and "Enfants: 2 (Léo, Mia)" in t["body"], "l'e-mail de confirmation reprend la présence et les enfants")
+    check(r["attendanceChanged"] == {"cols": ["Non", "Non", 2, 0, ""], "same": True}, "réponse modifiée : même ligne mise à jour")
+    check("manquer" in r["absentBody"] and "Rendez-vous" not in r["absentBody"], "absent les deux jours : e-mail adapté, même envoyé plus tard par le menu")
+    check(r["noAnswer"].get("error") == "invalid", "réponse manquante pour un jour : refusée")
+    check(r["badKids"] == ["invalid"] * 4, "nombre d'enfants impossible : refusé")
     check(r["irish"].get("ok"), "Irlande : le code postal (Eircode) peut manquer")
     page.close()
 
@@ -634,7 +736,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
+        for part in (translation_checks, page_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, answers_checks, mail_checks):
             run(part, browser)
         browser.close()
 

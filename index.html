@@ -106,8 +106,29 @@
               <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
             </div>
 
+            <!-- présence : une réponse par jour, obligatoire, valable pour toutes les personnes du formulaire -->
+            <div class="attend">
+              <p class="attend-title" data-i18n="attTitle">Serez-vous des nôtres ?</p>
+              <fieldset class="attend-day" id="sat" role="radiogroup" aria-describedby="sat-error">
+                <legend><span data-i18n="attSat">Samedi 10 juillet</span> <small data-i18n="attSatWhat">Cérémonie, cocktail &amp; dîner</small></legend>
+                <div class="choice">
+                  <label><input type="radio" name="sat" value="yes"><span data-i18n="yes">Oui</span></label>
+                  <label><input type="radio" name="sat" value="no"><span data-i18n="no">Non</span></label>
+                </div>
+                <div id="sat-error" class="error" role="alert" hidden></div>
+              </fieldset>
+              <fieldset class="attend-day" id="sun" role="radiogroup" aria-describedby="sun-error">
+                <legend><span data-i18n="attSun">Dimanche 11 juillet</span> <small data-i18n="attSunWhat">Brunch</small></legend>
+                <div class="choice">
+                  <label><input type="radio" name="sun" value="yes"><span data-i18n="yes">Oui</span></label>
+                  <label><input type="radio" name="sun" value="no"><span data-i18n="no">Non</span></label>
+                </div>
+                <div id="sun-error" class="error" role="alert" hidden></div>
+              </fieldset>
+            </div>
+
             <div class="field">
-              <label for="name" data-i18n="nameLabel">Nom &amp; Prénom</label>
+              <label for="name" data-i18n="nameLabel">Prénom &amp; Nom</label>
               <input id="name" name="name" type="text" maxlength="150" autocomplete="name" required aria-describedby="name-error">
               <div id="name-error" class="error" role="alert" hidden></div>
             </div>
@@ -133,7 +154,7 @@
               <legend data-i18n="optLegend">Si vous venez accompagné (facultatif)</legend>
 
               <div class="field">
-                <label for="name2" data-i18n="nameLabel">Nom &amp; Prénom</label>
+                <label for="name2" data-i18n="nameLabel">Prénom &amp; Nom</label>
                 <input id="name2" name="name2" type="text" maxlength="150" autocomplete="off" aria-describedby="name2-error">
                 <div id="name2-error" class="error" role="alert" hidden></div>
               </div>
@@ -151,6 +172,24 @@
                   <input id="phone2" name="phone2" type="tel" maxlength="30" autocomplete="off" inputmode="tel" aria-describedby="phone2-error">
                 </div>
                 <div id="phone2-error" class="error" role="alert" hidden></div>
+              </div>
+            </fieldset>
+
+            <!-- enfants : 0 par défaut ; la case des prénoms (facultative) n'apparaît qu'à partir d'un enfant -->
+            <fieldset class="optional">
+              <legend data-i18n="kidsLegend">Si des enfants viennent avec vous</legend>
+
+              <div class="field">
+                <label for="kids" data-i18n="kidsLabel">Nombre d'enfants</label>
+                <select id="kids" name="kids" class="country" autocomplete="off">
+                  <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                  <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+                </select>
+              </div>
+
+              <div class="field" id="kids-names-field" hidden>
+                <label for="kids-names" data-i18n="kidsNamesLabel">Prénoms des enfants (facultatif)</label>
+                <input id="kids-names" name="kids-names" type="text" maxlength="200" autocomplete="off">
               </div>
             </fieldset>
 
@@ -203,18 +242,21 @@
         <div id="std-thanks" class="std-thanks" hidden>
           <h2 id="thanks-title" tabindex="-1"></h2>
           <p id="thanks-body"></p>
-          <p class="mail-hint" data-i18n="mailHint">Nous vous avons envoyé un e-mail de confirmation. Vous ne le trouvez pas ? Regardez dans les spams ou les promotions et marquez-le comme « Non spam » : ainsi, vous recevrez aussi l'invitation.</p>
+          <p class="mail-hint" data-i18n="mailHint">Nous vous avons envoyé un e-mail de confirmation. Vous ne le trouvez pas ? Regardez dans les spams ou les promotions et marquez-le comme « Non spam » : ainsi, vous recevrez aussi nos prochains messages.</p>
           <div class="summary">
             <p data-i18n="summaryIntro">Voici ce que nous avons enregistré :</p>
             <dl>
+              <div id="sum-sat-row"><dt data-i18n="attSat">Samedi 10 juillet</dt><dd id="sum-sat"></dd></div>
+              <div id="sum-sun-row"><dt data-i18n="attSun">Dimanche 11 juillet</dt><dd id="sum-sun"></dd></div>
               <div><dt data-i18n="sumNames">Noms</dt><dd id="sum-names"></dd></div>
+              <div id="sum-kids-row" hidden><dt data-i18n="sumKids">Enfants</dt><dd id="sum-kids"></dd></div>
               <div><dt data-i18n="sumEmail">E-mail</dt><dd id="sum-email"></dd></div>
               <div><dt data-i18n="sumPhones">Portables</dt><dd id="sum-phones"></dd></div>
               <div id="sum-address-row" hidden><dt data-i18n="sumAddress">Adresse</dt><dd id="sum-address"></dd></div>
             </dl>
           </div>
-          <p class="help" data-i18n="editHint">Quelque chose ne va pas ? Vous pouvez corriger vos données quand vous le souhaitez.</p>
-          <button type="button" id="edit-btn" class="btn btn-ghost" data-i18n="editBtn">Modifier les coordonnées</button>
+          <p class="help" data-i18n="editHint">Quelque chose ne va pas ? Vous pouvez modifier votre réponse quand vous le souhaitez.</p>
+          <button type="button" id="edit-btn" class="btn btn-ghost" data-i18n="editBtn">Modifier ma réponse</button>
         </div>
       </div>
     </div>

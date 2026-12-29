@@ -48,6 +48,7 @@
 
     fillCountries();
     followLang();
+    updateMeals();
     render();
   }
 
@@ -274,8 +275,48 @@
   }
 
   DAYS.forEach(function (day) {
-    $(day).addEventListener("change", function () { setError(day, null); });
+    $(day).addEventListener("change", function () { setError(day, null); updateMeals(); });
   });
+
+  /* ---------- Repas : menu du dîner du samedi (par adulte) ----------
+     Le bloc n'apparaît que si l'invitation vient le samedi. Le menu est alors obligatoire :
+     pour la première personne, et pour la deuxième si son nom est écrit.
+     Cases à cocher : chacun peut en choisir plusieurs (par ex. viande et poisson), au moins une.
+     Les enfants n'ont pas de choix de menu. */
+
+  var MEALS = { meat: "mealMeat", fish: "mealFish", veg: "mealVeg" }; // valeur envoyée → clé du texte (dans cet ordre)
+  var MEAL_PEOPLE = ["1", "2"];
+
+  // les menus cochés par une personne, dans l'ordre de MEALS (["meat", "fish"]) ; [] si aucun
+  function mealAnswer(n) {
+    return Object.keys(MEALS).filter(function (m) {
+      return document.querySelector('input[name="meal' + n + '"][value="' + m + '"]').checked;
+    });
+  }
+
+  // les groupes de menu à remplir en ce moment ("1", et "2" si la personne qui accompagne a un nom)
+  function mealsAsked() {
+    if (answer("sat") !== true) return [];
+    return $("name2").value.trim() ? MEAL_PEOPLE : ["1"];
+  }
+
+  // montre ou cache le bloc et les menus, et met les prénoms dans les titres (textContent : jamais du HTML)
+  function updateMeals() {
+    var asked = mealsAsked();
+    $("meal-box").hidden = answer("sat") !== true;
+    MEAL_PEOPLE.forEach(function (n) {
+      var group = $("meal" + n);
+      group.hidden = asked.indexOf(n) === -1;
+      if (group.hidden) setError("meal" + n, null);
+      var who = $(n === "1" ? "name" : "name2").value.trim();
+      $("meal" + n + "-who").textContent = who ? fill(t("mealFor"), { name: who }) : t(n === "1" ? "mealYou" : "mealOther");
+    });
+  }
+
+  MEAL_PEOPLE.forEach(function (n) {
+    $("meal" + n).addEventListener("change", function () { setError("meal" + n, null); });
+  });
+  ["name", "name2"].forEach(function (id) { $(id).addEventListener("input", updateMeals); });
 
   // enfants : la case des prénoms n'apparaît que s'il y en a
   function showKidsNames() { $("kids-names-field").hidden = $("kids").value === "0"; }
@@ -361,7 +402,7 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
   }
 
-  var saved = loadSaved(); // { attendance: { sat, sun } (true = oui), name, name2, kids (nombre), kidsNames, email, email2, phones: [{ cc, number, value }], address: { street, street2, zip, city, country } | null, savedAt }
+  var saved = loadSaved(); // { attendance: { sat, sun } (true = oui), name, name2, kids (nombre), kidsNames, meals: [["meat", "fish"], ["veg"]] (une liste par personne, dans l'ordre des noms), email, email2, phones: [{ cc, number, value }], address: { street, street2, zip, city, country } | null, savedAt }
   var view = "form";       // "form" | "thanks" (tout juste envoyé) | "saved" (visite suivante)
 
   function show(next) {
@@ -381,7 +422,7 @@
     showKidsNames();
     DAYS.concat(FIELDS).forEach(function (id) { setError(id, null); });
     $("send-error").hidden = true;
-    if (!saved) return;
+    if (!saved) { updateMeals(); return; }
     DAYS.forEach(function (day) {
       if (!saved.attendance) return; // envoyé avant que la présence soit demandée : à remplir
       document.querySelector('input[name="' + day + '"][value="' + (saved.attendance[day] ? "yes" : "no") + '"]').checked = true;
@@ -404,6 +445,13 @@
       $("city").value = a.city;
       if (ZIP_FORMATS[a.country]) { $("country").value = a.country; countryTouched = true; }
     }
+    (saved.meals || []).forEach(function (list, i) {
+      [].concat(list).forEach(function (m) { // [].concat : une réponse d'avant les cases à cocher était un seul menu
+        var input = MEAL_PEOPLE[i] && document.querySelector('input[name="meal' + MEAL_PEOPLE[i] + '"][value="' + m + '"]');
+        if (input) input.checked = true;
+      });
+    });
+    updateMeals();
   }
 
   // Donne le curseur à un élément et l'amène au milieu de l'écran : laissé tout en haut,
@@ -434,8 +482,18 @@
       setError(day, "errAttend");
       if (!firstBad) firstBad = day;
     });
-    FIELDS.forEach(function (id) { if (!check(id) && !firstBad) firstBad = id; });
-    if (firstBad) { focusInView(DAYS.indexOf(firstBad) > -1 ? $(firstBad).querySelector("input") : $(firstBad)); return; }
+    FIELDS.forEach(function (id) {
+      // les menus sont entre les personnes et l'adresse : on les vérifie dans cet ordre, pour que le curseur aille au premier problème
+      if (id === "street") {
+        mealsAsked().forEach(function (n) {
+          if (mealAnswer(n).length) return;
+          setError("meal" + n, "errMeal");
+          if (!firstBad) firstBad = "meal" + n;
+        });
+      }
+      if (!check(id) && !firstBad) firstBad = id;
+    });
+    if (firstBad) { focusInView($(firstBad).tagName === "FIELDSET" ? $(firstBad).querySelector("input") : $(firstBad)); return; }
 
     var phones = [], entered = [];
     PHONES.forEach(function (n) {
@@ -449,6 +507,8 @@
     var name2 = $("name2").value.trim(); // la personne qui accompagne, facultative
     var kids = Number($("kids").value);
     var kidsNames = kids ? $("kids-names").value.trim() : "";
+    // menus dans l'ordre des noms (vide si personne ne vient le samedi)
+    var meals = mealsAsked().map(mealAnswer);
     var email = $("email").value.trim();
     var email2 = $("email2").value.trim();
     if (email2.toLowerCase() === email.toLowerCase()) email2 = ""; // le même e-mail deux fois : un seul suffit
@@ -457,7 +517,7 @@
       zip: normZip($("zip").value), city: $("city").value.trim(), country: $("country").value
     } : null;
     // les deux noms partent ensemble, comme avant (colonne « Noms » du Sheet) : « Nom 1 & Nom 2 »
-    var payload = { action: "contact", name: allNames(name, name2), names: name2 ? [name, name2] : [name], people: name2 ? 2 : 1, kids: kids, kidsNames: kidsNames, attendance: attendance, email: email, email2: email2, phones: phones, address: address, lang: current, website: $("website").value };
+    var payload = { action: "contact", name: allNames(name, name2), names: name2 ? [name, name2] : [name], people: name2 ? 2 : 1, kids: kids, kidsNames: kidsNames, attendance: attendance, meals: meals, email: email, email2: email2, phones: phones, address: address, lang: current, website: $("website").value };
     // si un autre e-mail avait déjà été envoyé depuis cet appareil, le Sheet met à jour cette ligne-là
     if (saved && saved.email.toLowerCase() !== email.toLowerCase()) payload.previousEmail = saved.email;
 
@@ -468,7 +528,7 @@
     api.save(payload)
       .then(function (res) {
         if (res && res.ok) {
-          saved = { attendance: attendance, name: name, name2: name2, kids: kids, kidsNames: kidsNames, email: email, email2: email2, phones: entered, address: address, savedAt: new Date().toISOString() };
+          saved = { attendance: attendance, name: name, name2: name2, kids: kids, kidsNames: kidsNames, meals: meals, email: email, email2: email2, phones: entered, address: address, savedAt: new Date().toISOString() };
           storeSaved(saved);
           show("thanks");
           focusInView($("thanks-title"));
@@ -524,6 +584,14 @@
     $("sum-names").textContent = allNames(saved.name, saved.name2);
     $("sum-kids-row").hidden = !saved.kids;
     $("sum-kids").textContent = saved.kids ? saved.kids + (saved.kidsNames ? " (" + saved.kidsNames + ")" : "") : "";
+    // menu : « Viande, Poisson », ou une ligne par personne si elles sont deux (« Vanessa Rossi : Viande, Poisson »)
+    var meals = saved.meals || [];
+    $("sum-meals-row").hidden = !meals.length;
+    var names = [saved.name, saved.name2];
+    fillLines($("sum-meals"), meals.map(function (list, i) {
+      var text = [].concat(list).map(function (m) { return t(MEALS[m]); }).join(", ");
+      return meals.length > 1 ? names[i] + (current === "fr" ? " : " : ": ") + text : text;
+    }));
     fillLines($("sum-email"), savedEmails());
     fillLines($("sum-phones"), saved.phones.map(function (p) { return prettyPhone(p.value); }));
     var a = saved.address;

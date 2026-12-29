@@ -26,12 +26,22 @@ var SHEET_CONTACTS = 'Contacts';
 // Une ligne par invitation (personne seule, couple ou famille).
 var CONTACT_HEADERS = ['Date', 'Noms', 'E-mail', 'E-mail 2', 'Portable (WhatsApp)', 'Portable 2', 'Langue', 'Code invitation', 'Notes (privées)', 'E-mail de confirmation',
   'Rue et numéro', 'Bâtiment / appartement', 'Code postal', 'Ville', 'Pays',
-  'Samedi 10/7', 'Dimanche 11/7', 'Adultes', 'Enfants', 'Prénoms des enfants'];
+  'Samedi 10/7', 'Dimanche 11/7', 'Adultes', 'Enfants', 'Prénoms des enfants',
+  'Menu (personne 1)', 'Menu (personne 2)'];
 var CONTACT_SCRIPT_COLUMNS = 7; // de « Date » à « Langue »
 var CONFIRM_COLUMN = 10;        // J, « E-mail de confirmation » : à qui il est parti (✓), ou ⏳ s'il manque encore
 var ADDRESS_COLUMN = 11;        // K–O, adresse postale (facultative)
 var ATTENDANCE_COLUMN = 16;     // P–T, présence : samedi (Oui / Non), dimanche (Oui / Non), adultes (1 ou 2), enfants (nombre), prénoms des enfants
+var MEAL_COLUMN = 21;           // U–V, repas : menu(s) du dîner du samedi de chaque adulte
 var MAX_KIDS = 10;              // comme le menu « Nombre d'enfants » du site
+
+// Menus du dîner du samedi : valeur envoyée par le site → nom écrit dans le Sheet (en français) et dans l'e-mail.
+// Chaque adulte peut en cocher plusieurs : ils sont écrits dans cet ordre, séparés par « , » (« Viande, Poisson »).
+var MEAL_NAMES = {
+  meat: { fr: 'Viande', en: 'Meat' },
+  fish: { fr: 'Poisson', en: 'Fish' },
+  veg: { fr: 'Végétarien', en: 'Vegetarian' }
+};
 
 // Pays acceptés pour l'adresse (Europe + Royaume-Uni), avec le nom écrit dans le Sheet.
 // Les codes sont les mêmes que ZIP_FORMATS dans js/save-the-date.js.
@@ -65,7 +75,7 @@ var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invi
 // Réponses : une ligne par personne, écrite par la save the date (et plus tard par le RSVP du site complet).
 // Dans le code du RSVP, « sunday » est la première question (colonne D, samedi) et « monday » la deuxième (colonne E, dimanche) :
 // noms restés du site d'origine, à ne pas renommer (format échangé entre le site et le Sheet).
-var ANSWER_HEADERS = ['Date de réponse', 'Code', 'Nom', 'Samedi 10/7 – cérémonie, cocktail et dîner', 'Dimanche 11/7 – brunch', 'Langue', '+1 (accompagnant)', 'Enfant'];
+var ANSWER_HEADERS = ['Date de réponse', 'Code', 'Nom', 'Samedi 10/7 – cérémonie, cocktail et dîner', 'Dimanche 11/7 – brunch', 'Langue', '+1 (accompagnant)', 'Enfant', 'Menu (samedi soir)'];
 var LOG_HEADERS = ['Date', 'Code', 'Action', 'Détail (JSON)'];
 
 // Note des anciens invités de test (versions précédentes du script) : « Préparer le Sheet » les retire.
@@ -125,9 +135,13 @@ function setupSheets() {
     ['Dimanche 11/7 – adultes absents', '=COUNTIFS(' + A + 'E2:E;"Non";' + A + 'H2:H;"<>Oui")'],
     ['Formulaires reçus (save the date)', '=COUNTA(' + C + 'C2:C)'],
     ['E-mails de confirmation à envoyer', '=COUNTIF(' + C + 'J2:J;"*⏳*")'],
-    ['Adresses postales reçues', '=COUNTA(' + C + 'K2:K)']
+    ['Adresses postales reçues', '=COUNTA(' + C + 'K2:K)'],
+    // plusieurs menus possibles par personne (« Viande, Poisson ») : on compte les cellules qui contiennent le mot
+    ['Adultes qui ont coché viande (samedi soir)', '=COUNTIF(' + A + 'I2:I;"*' + MEAL_NAMES.meat.fr + '*")'],
+    ['Adultes qui ont coché poisson (samedi soir)', '=COUNTIF(' + A + 'I2:I;"*' + MEAL_NAMES.fish.fr + '*")'],
+    ['Adultes qui ont coché végétarien (samedi soir)', '=COUNTIF(' + A + 'I2:I;"*' + MEAL_NAMES.veg.fr + '*")']
   ];
-  while (rows.length < 17) rows.push(['', '']); // efface les lignes en trop d'une version précédente
+  while (rows.length < 20) rows.push(['', '']); // efface les lignes en trop d'une version précédente
   // Formules avec « ; » comme séparateur, comme dans un Sheet en français.
   // Si un jour le Sheet passe à une langue avec la virgule (par ex. l'anglais), il faut les remplacer par « , ».
   summary.getRange(2, 1, rows.length, 2).setValues(rows);
@@ -303,6 +317,18 @@ function saveContact_(data) {
   var kids = Number(data.kids || 0);
   if (kids !== Math.floor(kids) || kids < 0 || kids > MAX_KIDS) return { ok: false, error: 'invalid' };
   var kidsNames = kids ? String(data.kidsNames || '').trim().slice(0, 200) : '';
+  // menus seulement si l'invitation vient le samedi : une liste par adulte, dans l'ordre des noms (["meat", "fish"]).
+  // Une valeur inconnue est refusée ; une liste absente reste vide (par ex. une ancienne version du site encore dans le cache).
+  var meals = [];
+  if (attendance.sat) {
+    var givenMeals = Array.isArray(data.meals) ? data.meals : [];
+    for (var m = 0; m < people; m++) {
+      var picked = givenMeals[m] == null ? [] : [].concat(givenMeals[m]).map(String);
+      if (picked.some(function (v) { return !MEAL_NAMES[v]; })) return { ok: false, error: 'invalid' };
+      // sans doublons, et toujours dans l'ordre de MEAL_NAMES
+      meals.push(Object.keys(MEAL_NAMES).filter(function (k) { return picked.indexOf(k) > -1; }));
+    }
+  }
 
   var phones = [];
   var given = Array.isArray(data.phones) ? data.phones : [];
@@ -368,20 +394,21 @@ function saveContact_(data) {
       safeText_(address.city), COUNTRY_NAMES_FR[address.country]
     ] : ['', '', '', '', '']]);
     sheet.getRange(row || last + 1, ATTENDANCE_COLUMN, 1, 5).setValues([[yesNo_(attendance.sat), yesNo_(attendance.sun), people, kids, safeText_(kidsNames)]]);
+    sheet.getRange(row || last + 1, MEAL_COLUMN, 1, 2).setValues([[mealName_(meals[0], 'fr'), mealName_(meals[1], 'fr')]]);
 
     var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
     log.appendRow([
       now, '', row ? 'Coordonnées mises à jour' : 'Nouvelles coordonnées',
-      safeText_(JSON.stringify({ attendance: attendance, people: people, kids: kids, kidsNames: kidsNames, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }))
+      safeText_(JSON.stringify({ attendance: attendance, people: people, kids: kids, kidsNames: kidsNames, meals: meals, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }))
     ]);
     // Invités et Réponses ; en cas d'erreur, le contact reste enregistré et la raison va dans l'Historique
     try {
-      recordAnswers_(ss, sheet, row || last + 1, { names: names, kids: kids, kidsNames: kidsNames, attendance: attendance, lang: lang, date: now });
+      recordAnswers_(ss, sheet, row || last + 1, { names: names, kids: kids, kidsNames: kidsNames, attendance: attendance, meals: meals, lang: lang, date: now });
     } catch (err) {
       log.appendRow([now, '', 'Invités / Réponses non mis à jour', safeText_(email + ' – ' + err)]);
     }
     // e-mail de confirmation seulement aux nouvelles adresses : qui change seulement son portable ne le reçoit pas une deuxième fois
-    mail = confirmContact_(sheet, row || last + 1, { attendance: attendance, kids: kids, kidsNames: kidsNames, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }, log);
+    mail = confirmContact_(sheet, row || last + 1, { attendance: attendance, kids: kids, kidsNames: kidsNames, names: names, meals: meals, name: name, email: email, email2: email2, phones: phones, address: address, lang: lang }, log);
   } finally {
     lock.releaseLock();
   }
@@ -389,6 +416,14 @@ function saveContact_(data) {
 }
 
 function yesNo_(v) { return v ? 'Oui' : 'Non'; }
+
+// ['meat', 'fish'] → 'Viande, Poisson' (ou 'Meat, Fish' en anglais) ; vide si pas de menu
+function mealName_(meals, lang) {
+  return [].concat(meals || []).map(function (k) {
+    var m = MEAL_NAMES[k];
+    return m ? m[lang] || m[DEFAULT_LANG] : '';
+  }).filter(String).join(', ');
+}
 
 // Un nom pour l'onglet Invités, où « ; » sépare les personnes
 function cleanName_(s) { return String(s || '').replace(/[;\n]+/g, ',').trim().slice(0, 150); }
@@ -431,11 +466,11 @@ function recordAnswers_(ss, contactsSheet, row, c) {
   }
 
   deleteAnswerRows_(answers, code);
-  var line = function (name, isKid) {
-    return [c.date, code, safeText_(name), yesNo_(c.attendance.sat), yesNo_(c.attendance.sun), c.lang, '', isKid ? 'Oui' : ''];
+  var line = function (name, isKid, meal) {
+    return [c.date, code, safeText_(name), yesNo_(c.attendance.sat), yesNo_(c.attendance.sun), c.lang, '', isKid ? 'Oui' : '', mealName_(meal, 'fr')];
   };
-  var out = c.names.map(function (n) { return line(n, false); })
-    .concat(kidNames_(c.kids, c.kidsNames, c.names[0]).map(function (n) { return line(n, true); }));
+  var out = c.names.map(function (n, i) { return line(n, false, (c.meals || [])[i]); })
+    .concat(kidNames_(c.kids, c.kidsNames, c.names[0]).map(function (n) { return line(n, true, ''); }));
   answers.getRange(answers.getLastRow() + 1, 1, out.length, ANSWER_HEADERS.length).setValues(out);
 }
 
@@ -465,7 +500,7 @@ function getOrCreateContactsSheet_(ss) {
     sheet.getRange(1, 4).setValue('E-mail 2').setFontWeight('bold');
     sheet.setColumnWidth(4, 240);
   }
-  // colonnes ajoutées plus tard (e-mail de confirmation, adresse, présence) : si elles manquent, on les ajoute à la fin
+  // colonnes ajoutées plus tard (e-mail de confirmation, adresse, présence, repas) : si elles manquent, on les ajoute à la fin
   for (var c = CONFIRM_COLUMN; c <= CONTACT_HEADERS.length; c++) {
     if (String(sheet.getRange(1, c).getValue()) !== '') continue;
     sheet.getRange(1, c).setValue(CONTACT_HEADERS[c - 1]).setFontWeight('bold');
@@ -500,7 +535,7 @@ var CONFIRM_TEXTS = {
     hello: 'Bonjour {name},',
     intro: 'merci ! Nous avons bien reçu votre réponse :',
     sat: 'Samedi 10 juillet', sun: 'Dimanche 11 juillet', yes: 'Oui', no: 'Non',
-    kids: 'Enfants', names: 'Noms', email: 'E-mail', phones: 'Portables', address: 'Adresse',
+    kids: 'Enfants', meals: 'Menu (samedi soir)', names: 'Noms', email: 'E-mail', phones: 'Portables', address: 'Adresse',
     date: 'Rendez-vous au Château de Sébeville (Normandie), les 10 et 11 juillet 2027 !',
     dateSat: 'Rendez-vous le samedi 10 juillet 2027 au Château de Sébeville (Normandie) !',
     dateSun: 'Rendez-vous le dimanche 11 juillet 2027 au Château de Sébeville (Normandie) !',
@@ -518,7 +553,7 @@ var CONFIRM_TEXTS = {
     hello: 'Hi {name},',
     intro: "thank you! We've received your reply:",
     sat: 'Saturday, 10 July', sun: 'Sunday, 11 July', yes: 'Yes', no: 'No',
-    kids: 'Children', names: 'Names', email: 'Email', phones: 'Mobiles', address: 'Address',
+    kids: 'Children', meals: 'Menu (Saturday dinner)', names: 'Names', email: 'Email', phones: 'Mobiles', address: 'Address',
     date: 'See you at the Château de Sébeville (Normandy) on 10 and 11 July 2027!',
     dateSat: 'See you on Saturday 10 July 2027 at the Château de Sébeville (Normandy)!',
     dateSun: 'See you on Sunday 11 July 2027 at the Château de Sébeville (Normandy)!',
@@ -589,6 +624,15 @@ function confirmMessage_(to, cc, contact) {
   var rows = att ? [[T.sat, att.sat ? T.yes : T.no], [T.sun, att.sun ? T.yes : T.no]] : [];
   rows.push([T.names, contact.name]);
   if (contact.kids) rows.push([T.kids, contact.kids + (contact.kidsNames ? ' (' + contact.kidsNames + ')' : '')]);
+  // menus : « Viande, Poisson », ou « Léa : Viande, Poisson ; Tom : Végétarien » quand ils sont deux
+  var mealLabels = (contact.meals || []).map(function (list) { return mealName_(list, contact.lang); });
+  if (mealLabels.some(String)) {
+    var mealNames = contact.names || [];
+    rows.push([T.meals, mealLabels.map(function (label, i) {
+      if (!label || mealLabels.length < 2) return label;
+      return (mealNames[i] || '') + (contact.lang === 'fr' ? ' : ' : ': ') + label;
+    }).filter(String).join(' ; ')]);
+  }
   rows.push([T.email, emails], [T.phones, phones]);
   var a = contact.address;
   if (a) {
@@ -672,6 +716,8 @@ function runMissingConfirmations_(ss) {
   var rows = count > 0 ? sheet.getRange(2, 1, count, CONTACT_HEADERS.length).getValues() : [];
   var codeOf = {};
   Object.keys(COUNTRY_NAMES_FR).forEach(function (k) { codeOf[COUNTRY_NAMES_FR[k]] = k; });
+  var mealOf = {};
+  Object.keys(MEAL_NAMES).forEach(function (k) { mealOf[MEAL_NAMES[k].fr] = k; });
   var sent = 0, pending = 0;
   rows.forEach(function (r, i) {
     var clean = function (v) { return String(v).replace(/^'/, '').trim(); };
@@ -687,7 +733,12 @@ function runMissingConfirmations_(ss) {
       attendance: clean(r[ATTENDANCE_COLUMN - 1]) ? {
         sat: clean(r[ATTENDANCE_COLUMN - 1]) === 'Oui', sun: clean(r[ATTENDANCE_COLUMN]) === 'Oui'
       } : null,
-      kids: Number(clean(r[ATTENDANCE_COLUMN + 2])) || 0, kidsNames: clean(r[ATTENDANCE_COLUMN + 3])
+      kids: Number(clean(r[ATTENDANCE_COLUMN + 2])) || 0, kidsNames: clean(r[ATTENDANCE_COLUMN + 3]),
+      // menus : les noms écrits dans le Sheet (« Viande, Poisson ») redeviennent les valeurs du site (['meat', 'fish'])
+      meals: [clean(r[MEAL_COLUMN - 1]), clean(r[MEAL_COLUMN])].filter(String).map(function (v) {
+        return v.split(/\s*,\s*/).map(function (x) { return mealOf[x]; }).filter(Boolean);
+      }),
+      names: clean(r[1]).split(' & ')
     }, log);
     if (result === 'sent') sent++;
     if (result === 'pending') pending++;
@@ -704,6 +755,7 @@ function sendTestConfirmations() {
   LANGS.forEach(function (lang) {
     MailApp.sendEmail(confirmMessage_([me], '', {
       attendance: { sat: true, sun: true }, kids: 2, kidsNames: 'Léo, Mia',
+      names: ['Vanessa Rossi', 'Marco Rossi'], meals: [['meat', 'fish'], ['veg']],
       name: 'Vanessa et Marco Rossi', email: me, email2: '', phones: ['+33612345678'], lang: lang,
       address: { street: '1 rue des Citrons', street2: '', zip: '75011', city: 'Paris', country: 'FR' }
     }));

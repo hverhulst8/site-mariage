@@ -30,7 +30,7 @@ La feuille a maintenant cinq onglets :
 |---|---|
 | **Contacts** | Toujours le premier. Il se remplit tout seul avec les coordonnées laissées sur la page « save the date » (voir plus bas). |
 | **Invités** | Une ligne par invitation (couple, famille, personne seule). Se remplit tout seul avec les réponses du site ; vous pouvez aussi y écrire votre liste à l'avance. |
-| **Réponses** | Se remplit tout seul : une ligne par personne, enfants compris, avec samedi et dimanche. Si une invitation modifie sa réponse, ses lignes sont remplacées. |
+| **Réponses** | Se remplit tout seul : une ligne par personne, enfants compris, avec samedi, dimanche et le menu du samedi soir. Si une invitation modifie sa réponse, ses lignes sont remplacées. |
 | **Historique** | Toutes les réponses et modifications, dans l'ordre, pour que rien ne se perde. |
 | **Récapitulatif** | Les chiffres à jour : combien de personnes présentes le samedi et le dimanche, et plus tard les réponses du site complet. |
 
@@ -102,6 +102,7 @@ Tant que le site affiche la page save the date, chaque invitation (personne seul
 | Rue et numéro, Bâtiment / appartement, Code postal, Ville, Pays | le script : l'adresse postale, **facultative** (vides si elle n'a pas été donnée) |
 | Samedi 10/7, Dimanche 11/7 | le script : `Oui` ou `Non` pour chaque jour |
 | Adultes, Enfants, Prénoms des enfants | le script : 2 adultes si le nom de la personne qui accompagne est rempli, sinon 1 ; le nombre d'enfants et, s'ils ont été donnés, leurs prénoms |
+| Menu (personne 1), Menu (personne 2) | le script : le ou les menus du dîner du samedi de chaque adulte (`Viande`, `Poisson`, `Végétarien`, plusieurs possibles : par ex. `Viande, Poisson` ; vide s'il ne vient pas le samedi) |
 
 - Les numéros sont déjà au format international, par exemple `+32470123456`.
 - **Adresse postale** (facultative, une par invitation) : qui la commence doit écrire la rue, le code postal et la ville. Le site vérifie le format du code postal selon le pays choisi (Europe et Royaume-Uni ; en Irlande, le code postal peut manquer). Le code postal est enregistré comme texte, pour que `01000` ne perde pas ses zéros ; le pays est écrit en français. L'adresse apparaît aussi dans le récapitulatif sur le site et dans l'e-mail de confirmation, pour que l'invité puisse repérer une erreur. Si l'invité renvoie le formulaire sans adresse, les colonnes se vident.
@@ -109,11 +110,12 @@ Tant que le site affiche la page save the date, chaque invitation (personne seul
 - Si quelqu'un renvoie le formulaire avec **le même e-mail principal**, sa ligne est mise à jour (Code invitation et Notes restent tels que vous les avez écrits).
 - Le site se souvient des données envoyées **sur cet appareil** : en revenant sur la page, l'invité voit ce qu'il a enregistré et peut le corriger. S'il corrige aussi son e-mail, c'est la même ligne qui est mise à jour au lieu d'en créer une nouvelle. Depuis un autre téléphone ou ordinateur, le formulaire repart vide, et avec un e-mail différent une nouvelle ligne arrive.
 - Chaque envoi arrive aussi dans l'**Historique** (« Nouvelles coordonnées » ou « Coordonnées mises à jour »).
-- Le **Récapitulatif** contient les lignes « Formulaires reçus (save the date) », « Adresses postales reçues » et, pour chaque jour, le nombre d'**adultes** présents et absents et d'**enfants** présents. La réponse vaut pour toutes les personnes du formulaire.
+- Le **Récapitulatif** contient les lignes « Formulaires reçus (save the date) », « Adresses postales reçues » et, pour chaque jour, le nombre d'**adultes** présents et absents et d'**enfants** présents. La réponse vaut pour toutes les personnes du formulaire. Il compte aussi combien d'**adultes** ont coché viande, poisson ou végétarien pour le samedi soir (d'après la colonne « Menu (samedi soir) » de Réponses ; qui a coché viande et poisson compte dans les deux lignes).
+- **Repas** : le menu n'est demandé qu'à qui vient le samedi, pour chaque adulte (les enfants n'en ont pas) ; ce sont des cases à cocher : chacun peut en choisir plusieurs, au moins une (obligatoire sur le site).
 - Si l'onglet Contacts manque, le script le recrée tout seul au premier envoi.
 - Protection : au maximum 150 envois toutes les 10 minutes au total. Au-delà, le site demande de réessayer plus tard.
 
-Si la feuille existait déjà avant la save the date, après avoir collé le nouveau code, relancez **💍 Mariage → Préparer le Sheet** : il ajoute l'onglet Contacts et la ligne du Récapitulatif sans toucher aux invités ni aux réponses.
+Si la feuille existait déjà avant la save the date, après avoir collé le nouveau code, relancez **💍 Mariage → Préparer le Sheet** : il ajoute l'onglet Contacts et les lignes du Récapitulatif sans toucher aux invités ni aux réponses.
 
 ### E-mail de confirmation
 

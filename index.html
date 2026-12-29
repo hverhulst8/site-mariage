@@ -193,6 +193,33 @@
               </div>
             </fieldset>
 
+            <!-- repas : visible seulement si l'invitation vient le samedi (dîner).
+                 Menu obligatoire : un par adulte, le deuxième si « name2 » est rempli ;
+                 cases à cocher : on peut en choisir plusieurs (par ex. viande et poisson), au moins une. -->
+            <fieldset class="optional" id="meal-box" hidden>
+              <legend data-i18n="mealLegend">Repas</legend>
+
+              <fieldset class="attend-day" id="meal1" aria-describedby="meal1-error">
+                <legend><span id="meal1-who">Votre menu</span> <small data-i18n="mealWhat">Dîner du samedi · plusieurs choix possibles</small></legend>
+                <div class="choice">
+                  <label><input type="checkbox" name="meal1" value="meat"><span data-i18n="mealMeat">Viande</span></label>
+                  <label><input type="checkbox" name="meal1" value="fish"><span data-i18n="mealFish">Poisson</span></label>
+                  <label><input type="checkbox" name="meal1" value="veg"><span data-i18n="mealVeg">Végétarien</span></label>
+                </div>
+                <div id="meal1-error" class="error" role="alert" hidden></div>
+              </fieldset>
+
+              <fieldset class="attend-day" id="meal2" aria-describedby="meal2-error" hidden>
+                <legend><span id="meal2-who">Menu de la personne qui vous accompagne</span> <small data-i18n="mealWhat">Dîner du samedi · plusieurs choix possibles</small></legend>
+                <div class="choice">
+                  <label><input type="checkbox" name="meal2" value="meat"><span data-i18n="mealMeat">Viande</span></label>
+                  <label><input type="checkbox" name="meal2" value="fish"><span data-i18n="mealFish">Poisson</span></label>
+                  <label><input type="checkbox" name="meal2" value="veg"><span data-i18n="mealVeg">Végétarien</span></label>
+                </div>
+                <div id="meal2-error" class="error" role="alert" hidden></div>
+              </fieldset>
+            </fieldset>
+
             <!-- adresse postale : entièrement facultative, mais qui commence doit écrire rue, code postal et ville -->
             <fieldset class="optional">
               <legend data-i18n="addrLegend">Adresse postale</legend>
@@ -250,6 +277,7 @@
               <div id="sum-sun-row"><dt data-i18n="attSun">Dimanche 11 juillet</dt><dd id="sum-sun"></dd></div>
               <div><dt data-i18n="sumNames">Noms</dt><dd id="sum-names"></dd></div>
               <div id="sum-kids-row" hidden><dt data-i18n="sumKids">Enfants</dt><dd id="sum-kids"></dd></div>
+              <div id="sum-meals-row" hidden><dt data-i18n="sumMeals">Menu</dt><dd id="sum-meals"></dd></div>
               <div><dt data-i18n="sumEmail">E-mail</dt><dd id="sum-email"></dd></div>
               <div><dt data-i18n="sumPhones">Portables</dt><dd id="sum-phones"></dd></div>
               <div id="sum-address-row" hidden><dt data-i18n="sumAddress">Adresse</dt><dd id="sum-address"></dd></div>

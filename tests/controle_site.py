@@ -269,10 +269,25 @@ def form_checks(browser):
         check(page.input_value("#cc1") == cc, f"indicatif de départ en {lang} : {cc}")
     page.click('.langs [data-lang="fr"]')
 
+    check(not page.is_visible("#meal-box"), "repas : caché tant qu'on n'a pas répondu oui à un jour")
     page.check('input[name="sat"][value="yes"]', force=True)
     check(not page.is_visible("#sat-error") and page.is_visible("#sun-error"), "répondre pour le samedi retire seulement son erreur")
     page.check('input[name="sun"][value="no"]', force=True)
+    check(page.is_visible("#meal1") and not page.is_visible("#meal2") and page.inner_text("#meal1-who") == "Votre menu",
+          "samedi oui : un menu à choisir (« Votre menu »), pas encore de deuxième")
     page.fill("#name", "Vanessa e Marco Rossi")
+    page.fill("#email", "vanessa@example.com")
+    page.fill("#phone1", "333 1234567")
+    page.select_option("#cc1", "IT")
+    sent.clear()
+    page.click("#send-btn")
+    check(not sent and page.is_visible("#meal1-error") and page.evaluate("document.activeElement.name") == "meal1",
+          "samedi oui sans menu : erreur, le curseur va sur le menu, pas d'envoi")
+    page.check('input[name="meal1"][value="meat"]', force=True)
+    check(page.locator('input[name="meal1"][type="checkbox"]').count() == 3 and "plusieurs choix" in page.inner_text("#meal1"),
+          "menus : trois cases à cocher, et il est écrit qu'on peut en choisir plusieurs")
+    check(not page.is_visible("#meal1-error") and page.inner_text("#meal1-who") == "Menu de Vanessa e Marco Rossi",
+          "menu choisi : l'erreur part ; le titre porte le nom écrit")
     page.fill("#email", "vanessa@example.com")
     for cc, number, result in PHONE_CASES:
         page.fill("#phone1", "")
@@ -348,8 +363,17 @@ def form_checks(browser):
     page.select_option("#cc2", "BE")
     page.fill("#phone2", "0470 12 34 56")
     page.click("#send-btn")
+    check(not sent and page.is_visible("#meal2-error") and page.inner_text("#meal2-who") == "Menu de Marco Rossi",
+          "personne qui accompagne : son menu est demandé aussi, avec son nom")
+    page.check('input[name="meal2"][value="meat"]', force=True)
+    page.check('input[name="meal2"][value="fish"]', force=True)
+    page.click("#send-btn")
     page.wait_for_selector("#std-thanks:not([hidden])")
     payload = sent[-1] if sent else {}
+    check(payload.get("meals") == [["meat"], ["meat", "fish"]] and "allergies" not in payload,
+          "repas envoyés : les menus de chaque adulte" + f" ({payload.get('meals')})")
+    check("Vanessa Rossi : Viande" in page.inner_text("#sum-meals") and "Marco Rossi : Viande, Poisson" in page.inner_text("#sum-meals")
+          , "récapitulatif : menu de chacun")
     check(payload.get("address") is None and not page.is_visible("#sum-address-row"), "sans adresse : aucune adresse envoyée ni dans le récapitulatif")
     check(payload.get("action") == "contact" and payload.get("email2") == "marco@example.com"
           and payload.get("phones") == ["+393331234567", "+32470123456"] and payload.get("website") == "",
@@ -376,6 +400,7 @@ def form_checks(browser):
           "« Modifier ma réponse » remet la présence")
     check(page.input_value("#kids") == "2" and page.is_visible("#kids-names") and page.input_value("#kids-names") == "Léo, Mia",
           "« Modifier ma réponse » remet les enfants")
+    check(page.is_checked('input[name="meal1"][value="meat"]') and page.is_checked('input[name="meal2"][value="meat"]') and page.is_checked('input[name="meal2"][value="fish"]'), "« Modifier ma réponse » remet les menus")
     page.select_option("#kids", "0")  # les prénoms déjà écrits ne doivent plus partir
     check(not under_bar(page, "name"), "« Modifier ma réponse » : le premier champ ne finit pas sous la barre du haut")
     page.check('input[name="sat"][value="no"]', force=True)
@@ -383,6 +408,8 @@ def form_checks(browser):
     page.wait_for_selector("#std-thanks:not([hidden])")
     check(sent[-1].get("attendance") == {"sat": False, "sun": False} and "manquer" in page.inner_text("#thanks-body"),
           "absent les deux jours : réponse envoyée et message adapté")
+    check(sent[-1].get("meals") == [] and not page.is_visible("#sum-meals-row") and page.locator("#allergies").count() == 0,
+          "absent les deux jours : pas de menus ; et il n'y a pas de case « allergies »")
     check(sent[-1].get("kids") == 0 and sent[-1].get("kidsNames") == "" and not page.is_visible("#sum-kids-row"),
           "enfants remis à 0 : leurs prénoms ne partent plus")
     check(not errors, "aucune erreur JavaScript" + (f" : {errors[0]}" if errors else ""))
@@ -679,6 +706,23 @@ def mail_checks(browser):
         sendMissingConfirmations();
         out.absentBody = last();
         out.badKids = [-1, 1.5, 99, 'x'].map(k => send({ name: 'K', email: 'k@x.fr', kids: k }).error);
+
+        // repas : menus (samedi), dans Contacts U–V, dans Réponses (colonne I) et dans l'e-mail
+        send({ name: 'Zoé & Max', names: ['Zoé', 'Max'], email: 'zm@x.fr', people: 2, kids: 1, meals: [['fish'], ['fish', 'meat', 'fish']] });
+        const zRow = C.data[C.getLastRow() - 1];
+        out.mealHeaders = C.data[0].length;
+        const zAnswers = ss.sheets[SHEET_ANSWERS].data.filter(a => a[1] === zRow[7]).map(a => [a[2], a[8]]);
+        out.meals = { cols: zRow.slice(MEAL_COLUMN - 1, MEAL_COLUMN + 1), header: C.data[0].slice(MEAL_COLUMN - 1, MEAL_COLUMN + 2),
+                      answers: zAnswers, answerHeader: ss.sheets[SHEET_ANSWERS].data[0][8], body: last() };
+        out.badMeal = send({ name: 'M', email: 'm2@x.fr', meals: [['meat', 'pizza']] }).error;
+        out.oldSite = send({ name: 'O', email: 'o@x.fr' }).ok && C.data[C.getLastRow() - 1][MEAL_COLUMN - 1] === '';
+        send({ name: 'B', email: 'b@x.fr', attendance: { sat: false, sun: true }, meals: [['meat']] });
+        out.brunchOnly = C.data[C.getLastRow() - 1].slice(MEAL_COLUMN - 1, MEAL_COLUMN + 1);
+        mailQuota = 0;
+        send({ name: 'Ann', names: ['Ann'], email: 'ann@x.co', lang: 'en', meals: [['meat', 'veg']] });
+        mailQuota = 100;
+        sendMissingConfirmations();
+        out.lateMeals = last();
         out.noAnswer = send({ name: 'W', email: 'w@x.fr', attendance: { sat: true } });
 
         out.noGift = mails[0].body.indexOf('IBAN') === -1 && mails[0].htmlBody.indexOf('IBAN') === -1;
@@ -737,6 +781,16 @@ def mail_checks(browser):
     check(not found, "aucun IBAN écrit dans les fichiers du site ni du script" + (f" ({', '.join(found)})" if found else ""))
     check(r["noAnswer"].get("error") == "invalid", "réponse manquante pour un jour : refusée")
     check(r["badKids"] == ["invalid"] * 4, "nombre d'enfants impossible : refusé")
+    me = r["meals"]
+    check(me["header"] == ["Menu (personne 1)", "Menu (personne 2)"] and me["cols"] == ["Poisson", "Viande, Poisson"],
+          "repas dans les colonnes U–V : menus de chaque adulte (plusieurs, sans doublon, dans l'ordre), et pas de colonne après" + ("" if me["cols"] == ["Poisson", "Viande, Poisson"] else f" ({me['cols']}, {me['header']})"))
+    check(me["answerHeader"] == "Menu (samedi soir)" and me["answers"] == [["Zoé", "Poisson"], ["Max", "Viande, Poisson"], ["Enfant 1 de Zoé", ""]],
+          "Réponses : le menu de chaque adulte en colonne I, rien pour les enfants" + f" ({me['answers']})")
+    check("Zoé : Poisson ; Max : Viande, Poisson" in me["body"] and "Allergie" not in me["body"], "l'e-mail de confirmation reprend les menus")
+    check(r["badMeal"] == "invalid" and r["oldSite"], "menu inconnu : refusé ; sans menus (ancienne version du site en cache) : accepté")
+    check(r["brunchOnly"] == ["", ""], "seulement le brunch : pas de menu" + f" ({r['brunchOnly']})")
+    check("Menu (Saturday dinner): Meat, Vegetarian" in r["lateMeals"],
+          "e-mail envoyé plus tard par le menu : relit les menus dans le Sheet (ici en anglais)")
     check(r["irish"].get("ok"), "Irlande : le code postal (Eircode) peut manquer")
     page.close()
 

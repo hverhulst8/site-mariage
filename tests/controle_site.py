@@ -513,6 +513,9 @@ window.makeSpreadsheet = function (tabs) {
     getRemainingDailyQuota: () => window.mailQuota,
     sendEmail: m => { window.mails.push(m); window.mailQuota -= m.to.split(',').length + (m.cc ? 1 : 0); }
   };
+  // Fausses Propriétés du script : vides au départ (pas de cagnotte)
+  window.scriptProps = {};
+  window.PropertiesService = { getScriptProperties: () => ({ getProperty: k => window.scriptProps[k] || null }) };
   window.Session = { getEffectiveUser: () => ({ getEmail: () => 'alice@example.com' }) };
   return ss;
 };
@@ -678,6 +681,12 @@ def mail_checks(browser):
         out.badKids = [-1, 1.5, 99, 'x'].map(k => send({ name: 'K', email: 'k@x.fr', kids: k }).error);
         out.noAnswer = send({ name: 'W', email: 'w@x.fr', attendance: { sat: true } });
 
+        out.noGift = mails[0].body.indexOf('IBAN') === -1 && mails[0].htmlBody.indexOf('IBAN') === -1;
+        scriptProps = { GIFT_HOLDER: 'Margaux & Henri <b>', GIFT_IBAN: 'fr76 3000 6000 0112 3456 7890 189', GIFT_BIC: 'agri frpp xxx' };
+        send({ name: 'Rose', email: 'rose@x.fr', attendance: { sat: false, sun: false } });
+        const gm = mails[mails.length - 1];
+        out.gift = { body: gm.body, html: gm.htmlBody };
+
         MailApp.sendEmail = () => { throw new Error('Autorisation requise'); };
         out.broken = send({ name: 'Pinco', email: 'p@x.it' });
         out.log = ss.sheets[SHEET_LOG].data.map(r => r[2]).join(' | ');
@@ -716,6 +725,16 @@ def mail_checks(browser):
           and "Enfants: 2 (Léo, Mia)" in t["body"], "l'e-mail de confirmation reprend la présence et les enfants")
     check(r["attendanceChanged"] == {"cols": ["Non", "Non", 2, 0, ""], "same": True}, "réponse modifiée : même ligne mise à jour")
     check("manquer" in r["absentBody"] and "Rendez-vous" not in r["absentBody"], "absent les deux jours : e-mail adapté, même envoyé plus tard par le menu")
+    check(r["noGift"], "sans compte dans les Propriétés du script : l'e-mail ne parle pas de cagnotte")
+    gb = r["gift"]
+    check("IBAN: FR76 3000 6000 0112 3456 7890 189" in gb["body"] and "BIC: AGRIFRPPXXX" in gb["body"] and "cagnotte" in gb["body"],
+          "avec le compte : l'e-mail donne titulaire, IBAN (par groupes de 4) et BIC")
+    check("&lt;b&gt;" in gb["html"] and "Henri <b>" not in gb["html"], "dans l'e-mail, le titulaire ne devient pas du HTML")
+    # un vrai IBAN (2 lettres, 2 chiffres, au moins 12 caractères de plus) ne doit être nulle part dans le dépôt, sauf l'IBAN fictif de ce contrôle
+    iban = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,}")
+    found = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and p.suffix in (".gs", ".js", ".html", ".css", ".md", ".json")
+                   and ".git" not in p.parts and iban.search(p.read_text(encoding="utf-8", errors="ignore")))
+    check(not found, "aucun IBAN écrit dans les fichiers du site ni du script" + (f" ({', '.join(found)})" if found else ""))
     check(r["noAnswer"].get("error") == "invalid", "réponse manquante pour un jour : refusée")
     check(r["badKids"] == ["invalid"] * 4, "nombre d'enfants impossible : refusé")
     check(r["irish"].get("ok"), "Irlande : le code postal (Eircode) peut manquer")

@@ -174,7 +174,7 @@ html { scroll-padding-top: 88px; }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
 .summary dd span { display: block; }
 
-/* icônes du pied de page (huître, vache, château de Sébeville, mouton, fleur de pommier) : le château est plus large que haut */
+/* icônes du pied de page (coquille Saint-Jacques, vache, château de Sébeville, mouton, fleur de pommier) : le château est plus large que haut */
 footer .symbols { gap: 14px; }
 footer .symbols svg.big { width: 106px; height: 68px; }
 

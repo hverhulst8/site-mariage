@@ -56,6 +56,11 @@ var CONFIRM_CC = '';
 var CONFIRM_PENDING = '⏳ à envoyer';
 var SITE_URL = 'https://margauxethenri2027.fr';
 
+// Cagnotte : le compte en banque n'est JAMAIS écrit ici (ce code est dans le dépôt GitHub).
+// Il est dans les « Propriétés du script » (Apps Script → ⚙️ Paramètres du projet), avec ces trois noms :
+// GIFT_HOLDER (titulaire), GIFT_IBAN, GIFT_BIC. Sans GIFT_IBAN, l'e-mail ne parle pas de cagnotte.
+var GIFT_PROPERTIES = ['GIFT_HOLDER', 'GIFT_IBAN', 'GIFT_BIC'];
+
 var GUEST_HEADERS = ['Code', 'Noms (séparés par ;)', 'Langue (fr / en)', 'Invités le dimanche (oui / non)', 'Notes (privées)'];
 // Réponses : une ligne par personne, écrite par la save the date (et plus tard par le RSVP du site complet).
 // Dans le code du RSVP, « sunday » est la première question (colonne D, samedi) et « monday » la deuxième (colonne E, dimanche) :
@@ -503,6 +508,9 @@ var CONFIRM_TEXTS = {
     later: 'Le faire-part officiel arrivera plus tard.',
     spam: 'Pour être sûrs de recevoir nos prochains messages, ajoutez cette adresse à vos contacts. Si vous avez trouvé cet e-mail dans les spams ou les promotions, marquez-le comme « Non spam » ou déplacez-le dans votre boîte de réception.',
     fix: 'Vos plans changent, ou quelque chose ne va pas ? Vous pouvez modifier votre réponse sur le site, depuis le même appareil, ou répondre à cet e-mail :',
+    giftTitle: 'Liste de mariage',
+    gift: 'Votre présence est le plus beau des cadeaux. Si vous souhaitez malgré tout nous faire plaisir, vous pouvez participer à notre cagnotte par virement :',
+    holder: 'Titulaire', iban: 'IBAN', bic: 'BIC',
     bye: 'À bientôt !'
   },
   en: {
@@ -518,6 +526,9 @@ var CONFIRM_TEXTS = {
     later: 'The proper invitation will follow later.',
     spam: "To make sure you get our next messages, add this address to your contacts. If you found this email in spam or promotions, mark it as \"Not spam\" or move it to your inbox.",
     fix: 'Change of plans, or something not right? You can change your answer on the website, from the same device, or just reply to this email:',
+    giftTitle: 'Wedding gifts',
+    gift: "Your presence is the best gift of all. If you would still like to give us something, you can contribute to our wedding fund by bank transfer:",
+    holder: 'Account holder', iban: 'IBAN', bic: 'BIC',
     bye: 'See you soon!'
   }
 };
@@ -585,10 +596,15 @@ function confirmMessage_(to, cc, contact) {
       .filter(String).join(', ')]);
   }
 
+  // cagnotte : seulement si le compte est rempli dans les Propriétés du script
+  var g = giftAccount_();
+  var giftRows = g ? [[T.holder, g.holder], [T.iban, g.iban], [T.bic, g.bic]].filter(function (r) { return r[1]; }) : [];
+
   var body = [
     hello, '', T.intro, ''
   ].concat(rows.map(function (r) { return r[0] + ': ' + r[1]; })).concat(['',
-    date, ''], coming ? [T.later, ''] : [], [T.spam, '', T.fix, SITE_URL, '', T.bye, 'Margaux & Henri'
+    date, ''], coming ? [T.later, ''] : [],
+    g ? [T.giftTitle.toUpperCase(), T.gift].concat(giftRows.map(function (r) { return r[0] + ': ' + r[1]; }), ['']) : [], [T.spam, '', T.fix, SITE_URL, '', T.bye, 'Margaux & Henri'
   ]).join('\n');
 
   var p = function (s) { return '<p style="margin:0 0 14px">' + s + '</p>'; };
@@ -598,13 +614,28 @@ function confirmMessage_(to, cc, contact) {
     rows.map(function (r) {
       return '<tr><td style="padding:2px 16px 2px 0;color:#5b6b80">' + escapeHtml_(r[0]) + '</td><td style="color:#1f3a5f">' + escapeHtml_(r[1]) + '</td></tr>';
     }).join('') + '</table>' +
-    p('<strong>' + escapeHtml_(date) + '</strong>') + (coming ? p(escapeHtml_(T.later)) : '') + p(escapeHtml_(T.spam)) +
+    p('<strong>' + escapeHtml_(date) + '</strong>') + (coming ? p(escapeHtml_(T.later)) : '') +
+    (g ? p('<strong>' + escapeHtml_(T.giftTitle) + '</strong><br>' + escapeHtml_(T.gift)) +
+      '<table style="margin:0 0 14px;border-collapse:collapse">' + giftRows.map(function (r) {
+        return '<tr><td style="padding:2px 16px 2px 0;color:#5b6b80">' + escapeHtml_(r[0]) + '</td><td style="color:#1f3a5f;font-family:monospace;font-size:15px">' + escapeHtml_(r[1]) + '</td></tr>';
+      }).join('') + '</table>' : '') +
+    p(escapeHtml_(T.spam)) +
     p(escapeHtml_(T.fix) + ' <a href="' + SITE_URL + '">' + SITE_URL.replace('https://', '') + '</a>') +
     p(escapeHtml_(T.bye) + '<br>Margaux &amp; Henri') + '</div>';
 
   var message = { to: to.join(','), name: CONFIRM_SENDER_NAME, subject: T.subject, body: body, htmlBody: html };
   if (cc) message.cc = cc;
   return message;
+}
+
+// Le compte de la cagnotte, lu dans les Propriétés du script ; null s'il n'y a pas d'IBAN.
+// L'IBAN est remis en groupes de 4 (« XX00 0000 0000 … ») pour qu'il soit facile à recopier.
+function giftAccount_() {
+  var props = PropertiesService.getScriptProperties();
+  var get = function (k) { return String(props.getProperty(k) || '').trim(); };
+  var iban = get('GIFT_IBAN').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!iban) return null;
+  return { holder: get('GIFT_HOLDER'), iban: iban.replace(/(.{4})(?=.)/g, '$1 '), bic: get('GIFT_BIC').toUpperCase().replace(/\s+/g, '') };
 }
 
 // Le nom du pays dans la langue de l'e-mail (si Google ne sait pas le traduire, en français)
